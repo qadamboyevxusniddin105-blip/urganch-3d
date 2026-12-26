@@ -212,6 +212,9 @@ const CITY_CONFIG = {
     { name: 'Vokzal maydoni favvorasi',   x: 123, z: 413,  r: 5 },
   ],
 
+  // Г shaklidagi sanagichli svetoforlar: chorraha markazi, [katta, kesuvchi] ko'cha yashili (s)
+  signals: [{ x: -225, z: -376.6, green: [20, 14] }],
+
   greenZones: [
     { name: "Avesto bog'i",        x: -4,   z: 20 },
     { name: "Jaloliddin bog'i",    x: 175,  z: 122 },
@@ -833,6 +836,29 @@ const onAsphalt = (() => {
   });
 })();
 
+/* Sanagichli svetofor chorrahalari: har kirish yo'lida to'xtash chizig'i kesib o'tuvchi zebra yoki yo'lakdan oldin turadi.
+   s — chiziqdan chorraha nuqtasigacha, in0 — zebraning ichki cheti (birlikda) */
+const SIGNALS = CITY_CONFIG.signals.map(J => {
+  const near = p => Math.hypot(p[0] - J.x, p[1] - J.z) < 5, arms = [], feet = ROADS.filter(r => (r.cls === 9 || r.cls === 7) && r.pts.some(p => Math.hypot(p[0] - J.x, p[1] - J.z) < 22));
+  for (const r of ROADS) if (r.cls <= 4) for (const P of r.oneway ? [r.pts] : [r.pts, [...r.pts].reverse()]) {
+    if (!near(P.at(-1)) || near(P[0])) continue;
+    let s = 2.5, in0 = 1.2, run = 0; const cross = [];
+    for (let i = P.length - 1; i > 0 && run < 12; i--) {
+      const b = P[i], a = P[i - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (a[0] - b[0]) / L, uz = (a[1] - b[1]) / L;
+      for (const f of feet) for (let k = 1; k < f.pts.length; k++) {
+        const c = f.pts[k - 1], vx = f.pts[k][0] - c[0], vz = f.pts[k][1] - c[1], D = ux * vz - uz * vx; if (Math.abs(D) < 1e-6) continue;
+        const t = ((c[0] - b[0]) * vz - (c[1] - b[1]) * vx) / D, u = ((c[0] - b[0]) * uz - (c[1] - b[1]) * ux) / D; if (t < 0 || t > L || u < 0 || u > 1 || run + t > 12 || run + t < 1) continue;
+        const sin = Math.abs(D) / Math.hypot(vx, vz), w = (f.cls === 9 ? 1.7 : 1.2) * M / sin + Math.sqrt(1 - sin * sin) / sin * r.w * (r.oneway ? .5 : .25) * M;
+        if (run + t + w + .35 > s) { s = run + t + w + .35; in0 = run + t - w; } if (f.cls === 9) cross.push(f);
+      }
+      run += L;
+    }
+    const at = d => { let q = d, j = P.length - 1; for (;; j--) { const L = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); if (q <= L || j === 1) { const dx = (P[j][0] - P[j - 1][0]) / L, dz = (P[j][1] - P[j - 1][1]) / L; return { x: P[j][0] - dx * q, z: P[j][1] - dz * q, dx, dz }; } q -= L; } };
+    arms.push({ r, end: P.at(-1), s, in0, cross, at });
+  }
+  return { ...J, arms };
+});
+
 function buildRoadNetwork() {
   const T = { asphalt: groundTexture('asphalt'), soil: groundTexture('soil'), grass: groundTexture('grass'), pave: groundTexture('pave'), rail: groundTexture('rail') };
   const soil = new FlatLayer(9), park = new FlatLayer(6), lawn = new FlatLayer(6), pitch = new FlatLayer(6);
@@ -860,11 +886,11 @@ function buildRoadNetwork() {
       for (let i = 0; i < pts.length - 1; i++) {
         const [a, b] = [pts[i], pts[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
         for (let s = 0.2; s + 0.2 < L; s += 1.05 * M) {
-          const x = a[0] + dx * s, z = a[1] + dz * s, h = 1.7 * M, e = 0.5 * M;
+          const x = a[0] + dx * s, z = a[1] + dz * s, h = 1.7 * M, e = 0.5 * M; if (!onAsphalt(x + dx * e / 2, z + dz * e / 2, 0)) continue;      // chiziq faqat asfaltda
           paint.quad([x - dz * h, z + dx * h], [x + dz * h, z - dx * h], [x + dz * h + dx * e, z - dx * h + dz * e], [x - dz * h + dx * e, z + dx * h + dz * e]);
         }
       }
-      occupancy.line(pts, 4 * M); continue;
+      path.ribbon(pts, 3.4 * M); occupancy.line(pts, 4 * M); continue;
     }
     if (t.path) { path.ribbon(pts, w); if (pts.length > 1) { path.disc(pts[0], w / 2); path.disc(pts.at(-1), w / 2); } occupancy.line(pts, w + 1.2 * M); continue; }
 
@@ -892,6 +918,10 @@ function buildRoadNetwork() {
         }
       }
     }
+  }
+  for (const J of SIGNALS) for (const { r, s, at } of J.arms) {      // to'xtash chizig'i
+    const { x, z, dx, dz } = at(s), P = (o, f) => [x - dz * o * M + dx * f * M, z + dx * o * M + dz * f * M], a = r.oneway ? .55 - r.w / 2 : .1, b = r.w / 2 - .55;
+    paint.quad(P(a, 0), P(b, 0), P(b, -.4), P(a, -.4));
   }
   // Manguberdi maydoni: tosh yotqizilgan sahn
   const plaza = new FlatLayer(2.3), ring = [];
@@ -1160,7 +1190,7 @@ const round = (x, z, r, n = 12) => Array.from({ length: n }, (_, i) => [x + Math
 const sprays = [-1, 1].flatMap(q => front('avesto', [[q * 6, 32.6], [q * 9, 35.8], [q * 11.6, 32.8]]).map(([x, z]) => [x, .8 * M, z]));
 const temurPlaza = [[-246.6, -435.7], [-242.1, -434.6], [-218.2, -421.8], [-219.6, -415.9], [-222.8, -410.5], [-225.7, -402.4], [-227.6, -396.9], [-233.6, -394.6], [-239.5, -399.9], [-244.6, -404.3], [-249.4, -409.6], [-253, -414.8], [-253.4, -420.2], [-251.0, -427.3]];
 /* Tasodifiy daraxt tushmaydigan joylar: alohida bezatilgan */
-const clearings = [temurPlaza, round(-253, -415.5, 9), round(-266, -431, 5), round(-264.2, -423.4, 3.4), round(-259, -424, 4.4), round(-315, -377.5, 7),
+const clearings = [...CITY_CONFIG.signals.map(q => round(q.x, q.z, 15, 24)), temurPlaza, round(-253, -415.5, 9), round(-266, -431, 5), round(-264.2, -423.4, 3.4), round(-259, -424, 4.4), round(-315, -377.5, 7),
   round(57.2, 23.9, 7, 16), front('avesto', [[-19, 0], [19, 0], [19, 50], [-19, 50]]), front('avesto', [[-13, -62], [13, -62], [13, 0], [-13, 0]]), front('tomaris', [[-37, -37], [37, -37], [37, 63], [-37, 63]]),
   front('ranch', [[-62, -64], [61, -64], [61, 54], [-62, 54]]), front('ranch', [[-46, -92], [13, -92], [13, -64], [-46, -64]]),
   front('itpark', [[-50, -25], [-28.7, -2], [28.5, -2], [48, -28], [61, -20], [4.3, 47], [-63, -20]]), round(130.3, 128.4, 14, 20), round(200.1, 127.1, 10.2, 20), front('mbog', [[-15, -30], [13.6, -30], [10.4, -172], [-18, -172]]), front('mbog', [[-25, 5], [25, 5], [25, 48], [-25, 48]]),
@@ -3097,17 +3127,26 @@ function buildTraffic() {
 
   /* ── Svetoforlar: yaqin tugunlar bitta chorrahaga birlashadi, ikki yo'nalish navbat bilan yuradi ── */
   const clusters = [], poles = [];
+  /* Г ustun joyi: o'ng trotuarda, zebraning chorraha tomonida; band bo'lsa to'xtash chizig'i yonida */
+  function gantry(arm, s) {
+    const half = arm.r.w / 2, feet = ROADS.filter(r => r.cls === 9 || r.cls === 7).flatMap(r => r.pts.slice(1).map((b, i) => [r.pts[i], b, r.cls === 9 ? 1.7 * M : 1.2 * M])).filter(([a, b]) => Math.min(Math.hypot(a[0] - arm.end[0], a[1] - arm.end[1]), Math.hypot(b[0] - arm.end[0], b[1] - arm.end[1])) < 40);
+    const clear = (x, z) => !onAsphalt(x, z, .45 * M) && !pushOut(x, z, .4 * M, 0, 2 * M).hit && feet.every(([a, b, w]) => { const ux = b[0] - a[0], uz = b[1] - a[1], t = clamp(((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz), 0, 1); return Math.hypot(x - a[0] - ux * t, z - a[1] - uz * t) > w + .35 * M; });
+    const list = []; for (const d of [arm.in0 - .4, arm.in0 - .8, arm.in0 - 1.3, arm.in0 - 1.8, arm.s, arm.s + .5, arm.s + 1]) for (const o of [1.3, 1.8, 2.4, 3.1, 4]) if (d > .4) list.push([d, half + o]);
+    for (const [d, o] of list) { const q = arm.at(d), x = q.x - q.dz * o * M, z = q.z + q.dx * o * M; if (!clear(x, z)) continue; poles.push({ x, z, h: Math.atan2(q.dx, q.dz) + Math.PI, s, arm: arm.r.oneway ? o + half / 2 : o - half * .3, heads: arm.r.oneway ? 2 : 1 }); addCollider(x, z, .4 * M, .4 * M, 0, -.1, 6.4 * M, 'thin'); return; }
+  }
   {
-    const big = n => n.ends.filter(([l]) => l.cls <= 2).length >= 3 && Math.max(Math.abs(n.x), Math.abs(n.z)) < 495 && !CITY_CONFIG.roundabouts.some(q => Math.hypot(n.x - q.x, n.z - q.z) < q.r + 9);
+    const own = n => SIGNALS.find(J => n.cars > 2 && Math.hypot(n.x - J.x, n.z - J.z) < 5), big = n => own(n) || n.ends.filter(([l]) => l.cls <= 2).length >= 3 && Math.max(Math.abs(n.x), Math.abs(n.z)) < 495 && !CITY_CONFIG.roundabouts.some(q => Math.hypot(n.x - q.x, n.z - q.z) < q.r + 9);
     for (const n of nodes) {
       if (n.cluster >= 0 || !big(n)) continue;
-      const c = { id: clusters.length, nodes: [], phase: 0, state: -1 }, stack = [n]; n.cluster = c.id; clusters.push(c);
+      const c = { id: clusters.length, nodes: [], phase: 0, state: -1, J: own(n), green: own(n)?.green ?? [9, 9] }, stack = [n]; n.cluster = c.id; clusters.push(c);
       while (stack.length) { const m = stack.pop(); c.nodes.push(m); for (const [l, d] of m.ends) { const o = d > 0 ? l.b : l.a; if (l.car && l.len < 9 && o.cluster < 0 && o.cars > 2) { o.cluster = c.id; stack.push(o); } } }
     }
     for (const c of clusters) {
       const inc = arcs.filter(a => a.to.cluster === c.id && a.from.cluster !== c.id && a.link.cls <= 4 && a.link.len > 3); if (!inc.length) continue;
       const main = inc.reduce((a, b) => b.link.cls < a.link.cls ? b : a).h1, ph = inc.map(a => Math.abs(Math.sin(a.h1 - main)) < .707 ? 0 : 1); if (new Set(ph).size < 2) continue;
       inc.forEach((a, i) => { a.signal = { c, ph: ph[i] };
+        const arm = c.J?.arms.find(q => Math.hypot(q.end[0] - a.to.x, q.end[1] - a.to.z) < .3 && Math.cos(Math.atan2(q.at(.1).dx, q.at(.1).dz) - a.h1) > .9);
+        if (arm) { a.signal.back = arm.s - a.to.rad; for (const f of arm.cross) for (const l of links) if (l.cls === 9 && Math.hypot(l.a.x - f.pts[0][0], l.a.z - f.pts[0][1]) < .6 && Math.hypot(l.b.x - f.pts.at(-1)[0], l.b.z - f.pts.at(-1)[1]) < .6) l.gate = a.signal; gantry(arm, a.signal); return; }
         if (a.link.cls > 2) return;
         const q = onTrack(laneTrack(a, 0), laneTrack(a, 0).len, {}), half = (a.link.oneway ? a.link.w / a.lanes : a.link.w / 2 / a.lanes) / 2;
         for (const off of [half + .9, half + 2.2, -(half + .9 + (a.link.oneway ? a.link.w - a.link.w / a.lanes : a.link.w - half * 2))]) {      // o'ng chet, band bo'lsa chap chet
@@ -3116,7 +3155,8 @@ function buildTraffic() {
         } });
     }
   }
-  const GREEN = 9, GAP = 3.4, light = (g, now) => { const t = (now + g.c.id * 5.3) % ((GREEN + GAP) * 2), k = t - g.ph * (GREEN + GAP); return k >= 0 && k < GREEN ? 2 : k >= GREEN && k < GREEN + 1.4 ? 1 : 0; };     // 2 yashil, 1 sariq, 0 qizil
+  // tick: [chiroq, almashishigacha necha soniya]; 2 yashil, 1 sariq, 0 qizil
+  const GAP = 3.4, YEL = 1.4, tick = (g, now) => { const [a, b] = g.c.green, all = a + b + GAP * 2, G = g.ph ? b : a, k = ((now + g.c.id * 5.3 - (g.ph ? a + GAP : 0)) % all + all) % all; return k < G ? [2, G - k] : k < G + YEL ? [1, G + YEL - k] : [0, all - k]; }, light = (g, now) => tick(g, now)[0];
 
   /* ── Ko'rinish ── */
   const kinds = T.models.map(k => ({ ...k, ...trafficCar(k), lite: trafficCar(k, true).geo })), MAX = Object.values(CITY_CONFIG.quality).reduce((a, q) => [Math.max(a[0], q.npc[0]), Math.max(a[1], q.npc[1])], [0, 0]);
@@ -3141,10 +3181,26 @@ function buildTraffic() {
   const TOP = pal(T.clothes), PANTS = pal(T.pants), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]];
   // Svetofor ustunlari va chiroqlari
   const post = instanced(tagged([{ geo: new THREE.CylinderGeometry(.05, .07, 3.4, 6), m: mat4(0, 1.7, 0), color: '#4b5358' }, boxAt(.30, .92, .2, 0, 3.0, .06, '#15181b')]), crowd, Math.max(1, poles.length), { b: true });
-  const lamp = instanced(new THREE.CircleGeometry(.105, 10), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, poles.length * 3));
-  for (const p of poles) { const s = Math.sin(p.h), c = Math.cos(p.h); rgb(post.instanceColor, put(post, p.x, 0, p.z, s, c, M), [1, 1, 1]); for (let i = 0; i < 3; i++) put(lamp, p.x + s * .17 * M, (3.28 - i * .28) * M, p.z + c * .17 * M, s, c, M); }
+  const bulbs = [], frames = [], digits = [], lamp = instanced(new THREE.CircleGeometry(.105, 10), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, poles.reduce((n, p) => n + 3 * (p.heads ?? 1), 0)));
+  const led = instanced(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, poles.filter(p => p.arm).length * 14));
+  for (const p of poles) if (p.arm) {            // Г ustun: qo'l, soyabonli chiroqlar, sanagich, kameralar
+    const s = Math.sin(p.h), c = Math.cos(p.h), A = p.arm, base = mat4(p.x, 0, p.z, M, M, M, 0, p.h), rise = .035, y = x => 5.95 - x * rise, steel = '#8f999d', dark = '#17191c', Q = 1.22;      // Q — chiroq va sanagich kattaligi
+    const add = (geo, color, x = 0, h = 0, z = 0, rx = 0, rz = 0) => frames.push({ geo, color, m: base.clone().multiply(mat4(x, h, z, 1, 1, 1, rx, 0, rz)) }), at = (x, h, z) => [p.x + (x * c + z * s) * M, h * M, p.z + (z * c - x * s) * M];
+    add(new THREE.CylinderGeometry(.13, .19, 6.6, 8), steel, 0, 3.3); add(new THREE.CylinderGeometry(.17, .17, .06, 8), '#6f797d', 0, 6.62); add(new THREE.CylinderGeometry(.3, .34, .35, 8), '#9a9c98', 0, .17); add(new THREE.CylinderGeometry(.075, .12, A, 6), steel, -A / 2, y(-A / 2), 0, 0, Math.PI / 2 - rise);
+    const head = x => {
+      const h = y(x) - .05; add(new THREE.BoxGeometry(.46 * Q, 1.3 * Q, .2), dark, x, h, .2); add(new THREE.BoxGeometry(.07, 1.38 * Q, .05), '#5f8794', x + .27 * Q, h, .06);
+      for (let j = 0; j < 3; j++) { const v = h + (.42 - j * .42) * Q; add(new THREE.CylinderGeometry(.18 * Q, .2 * Q, .32, 10, 1, true, Math.PI / 2 + .25, Math.PI - .5), dark, x, v, .44, -Math.PI / 2 + .12); const [X, Y, Z] = at(x, v, .306); put(lamp, X, Y, Z, s, c, M * 1.5 * Q); bulbs.push([p.s, j]); }
+    };
+    head(-A + .25); if (p.heads > 1) head(-A + 4.1);
+    const X0 = p.heads > 1 ? -A + 2.17 : -A + 1.55, h = y(X0); add(new THREE.BoxGeometry(1.04 * Q, .98 * Q, .16), dark, X0, h, .2); add(new THREE.BoxGeometry(1.12 * Q, .05, .42), dark, X0, h + .5 * Q, .36, .12); for (const q of [-1, 1]) add(new THREE.BoxGeometry(.04, .9 * Q, .32), dark, X0 + q * .53 * Q, h + .04, .34);
+    const cells = []; for (const q of [-1, 1]) for (const [u, v, w, t] of [[0, .33, .24, .075], [.15, .165, .075, .26], [.15, -.165, .075, .26], [0, -.33, .24, .075], [-.15, -.165, .075, .26], [-.15, .165, .075, .26], [0, 0, .24, .075]]) cells.push(put(led, ...at(X0 + (q * .235 + u) * Q, h + v * Q, .29), s, c, t * Q * M, 0, w * Q * M));
+    digits.push({ s: p.s, cells, last: '' });
+    for (const x of [X0 - .75, -.55]) { add(new THREE.BoxGeometry(.14, .14, .42), '#b9c0c2', x, y(x) - .28, .15, .15); add(new THREE.BoxGeometry(.05, .2, .05), '#6f797d', x, y(x) - .14, .05); }
+  }
+  if (frames.length) { const m = new THREE.Mesh(mergeGeo(frames), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; scene.add(m); led.instanceMatrix.needsUpdate = true; }
+  for (const p of poles) if (!p.arm) { const s = Math.sin(p.h), c = Math.cos(p.h); rgb(post.instanceColor, put(post, p.x, 0, p.z, s, c, M), [1, 1, 1]); for (let i = 0; i < 3; i++) put(lamp, p.x + s * .17 * M, (3.28 - i * .28) * M, p.z + c * .17 * M, s, c, M); for (let i = 0; i < 3; i++) bulbs.push([p.s, i]); }
   post.frustumCulled = lamp.frustumCulled = false; for (const a of [post.instanceMatrix, post.instanceColor, lamp.instanceMatrix]) a.needsUpdate = true;
-  const LAMP = [lin('#ff2a1c'), lin('#ffb310'), lin('#27e06a')], OFF = [lin('#3a0f0c'), lin('#3a2a08'), lin('#0a3318')];
+  const LAMP = [lin('#ff2a1c'), lin('#ffb310'), lin('#27e06a')], OFF = [lin('#3a0f0c'), lin('#3a2a08'), lin('#0a3318')], DIM = lin('#2b2c30'), SEG = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
 
   /* ── Holat ── */
   const npc = [], peds = [], near = { arcs: [], aw: [], links: [], lw: [] }, C = { x: 0, z: 0, fx: 0, fz: 1 }, q = {}, q2 = {}, eye = { on: false };
@@ -3241,8 +3297,9 @@ function buildTraffic() {
         }
       }
       if (i + 1 < seg.length && g.lane !== undefined && g.arc.to.cars > 2) {
-        if (end > n.hl - .12) {                    // svetofor va chorrahadan chiqish joyi
-          const stop = (end - n.hl) / M, sg = g.arc.signal, L = sg ? light(sg, now) : 2;
+        const sg = g.arc.signal, line = end - (sg?.back ?? 0), past = line <= n.hl - .12, edge = past ? end : line;      // chiziqdan o'tgan mashina chorrahani bo'shatadi
+        if (edge > n.hl - .12) {                   // svetofor va chorrahadan chiqish joyi
+          const stop = (edge - n.hl) / M, L = sg && !past ? light(sg, now) : 2;
           if (L === 0 || L === 1 && stop > v * v / 7) n.red = true;
           if (n.red || stop < 6 && !g.arc.ring && !pushy && exitBusy(n, i)) { n.gap = Math.max(.05, stop); break; }
         }
@@ -3354,7 +3411,9 @@ function buildTraffic() {
       if (v && !p.flee) { const o = pushOut(p.x, p.z, .1, .3 * M, 1.7 * M); if (o.hit) { p.x = o.x; p.z = o.z; if ((p.hold += dt) > 1.5) { p.tx = p.x; p.tz = p.z; p.hold = 0; } } }
     } else {
       const g = p.segs; onPath(p, p.s, q);
-      const next = g[1]; if (next?.cross && p.s > g[0].t.len - .1 && p.hold < 6) { let busy = false; onTrack(next.t, next.t.len / 2, q2); for (const e of ents) if (!e.ped && Math.abs(e.v) > 2.5) { const dx = q2.x - e.x, dz = q2.z - e.z, a = dx * e.s + dz * e.c; if (a > 0 && a < e.v * M * 2.6 && Math.abs(dx * e.c - dz * e.s) < next.t.len / 2 + .5) { busy = true; break; } } if (busy) { v = 0; p.hold += dt; } }
+      const next = g[1], sg = next?.cross && next.link.gate;
+      if (sg && p.s > g[0].t.len - .12 - (p.jit * 37 % 1 + 1) % 1 * 1.3) { const [k, t] = tick(sg, now); if (k || t < next.link.len * .55 / (p.v0 * 1.35 * M)) { v = 0; p.hold = 0; } }      // mashinalarga qizil yonguncha kutadi
+      if (next?.cross && p.s > g[0].t.len - .1 && p.hold < 6) { let busy = false; onTrack(next.t, next.t.len / 2, q2); for (const e of ents) if (!e.ped && Math.abs(e.v) > 2.5) { const dx = q2.x - e.x, dz = q2.z - e.z, a = dx * e.s + dz * e.c; if (a > 0 && a < e.v * M * 2.6 && Math.abs(dx * e.c - dz * e.s) < next.t.len / 2 + .5) { busy = true; break; } } if (busy) { v = 0; p.hold += dt; } }
       if (g[0].cross) { v *= 1.35; p.hold = 0; }
       p.road = !!g[0].cross || p.flee > 0; p.s += v * M * dt;
       while (p.segs.length > 1 && p.s > p.segs[0].t.len) { p.s -= p.segs[0].t.len; p.segs.shift(); }
@@ -3395,7 +3454,11 @@ function buildTraffic() {
       if (d < 45) { const o = shade.count; if (put(shade, p.x, p.y + .007, p.z, 0, 1, .82 * M, 0, .95 * M) >= 0) shade.instanceMatrix.array[o * 16 + 5] = M; }
     }
     for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); } flush(seated); flush(shade); folk.forEach(flush);
-    const st = poles.map(p => light(p.s, now)).join(''); if (st !== lastState && poles.length) { lastState = st; poles.forEach((p, i) => { for (let j = 0; j < 3; j++) rgb(lamp.instanceColor, i * 3 + j, light(p.s, now) === j ? LAMP[j] : OFF[j]); }); lamp.instanceColor.needsUpdate = true; }
+    const st = poles.map(p => light(p.s, now)).join(''); if (st !== lastState && poles.length) { lastState = st; bulbs.forEach(([g, j], i) => rgb(lamp.instanceColor, i, light(g, now) === j ? LAMP[j] : OFF[j])); lamp.instanceColor.needsUpdate = true; }
+    for (const d of digits) {                      // sanagich: qizil va yashilda qolgan soniya
+      const [k, t] = tick(d.s, now), n = Math.min(99, Math.ceil(t)), id = k + '.' + n; if (id === d.last) continue; d.last = id;
+      const on = k === 1 ? [0, 0] : [n > 9 ? SEG[n / 10 | 0] : 0, SEG[n % 10]]; d.cells.forEach((c, i) => rgb(led.instanceColor, c, on[i / 7 | 0] >> i % 7 & 1 ? LAMP[k] : DIM)); led.instanceColor.needsUpdate = true;
+    }
   }
 
   function update(dt) {
@@ -3429,7 +3492,7 @@ function buildTraffic() {
   }
   const each = (x, z, r, fn) => { if (enabled) for (const n of npc) if (n.live && Math.abs(n.pos.x - x) < r && Math.abs(n.pos.z - z) < r) fn(n); };
   function clear() { enabled = false; for (const n of npc) n.live = false; for (const p of peds) p.live = false; draw(); }
-  return { update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
+  return { update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
 }
 
 
