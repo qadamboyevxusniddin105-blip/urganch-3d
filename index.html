@@ -2,13 +2,18 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2f45">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if(matchMedia("(hover:none) and (pointer:coarse)").matches)document.documentElement.classList.add("touch")</script>
 <title>Urganch — ochiq dunyo</title>
 <meta name="claude:search" content="Urganch shahri markazining 3D ochiq dunyo o'yini (GTA uslubida, 1-bosqich). Kepka va oynali ko'zoynakdagi qahramon haqiqiy xarita asosidagi ko'chalarda piyoda yuradi, oq sedan haydaydi, Shovot kanali, Avesto bog'i, Manguberdi maydoni va vokzalni ko'radi. Three.js open-world driving prototype with minimap, tunnel and low-poly city.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Russo+One&display=swap">
 <style>
-:root{--tile:#0fa3a8;--deep:#0b2f45;--sun:#ffc53d;--paper:#fff;--ink:#0c2231}
+:root{--tile:#0fa3a8;--deep:#0b2f45;--sun:#ffc53d;--paper:#fff;--ink:#0c2231;
+  --sl:max(18px,env(safe-area-inset-left));--sr:max(18px,env(safe-area-inset-right));--st:max(12px,env(safe-area-inset-top));--sb:max(18px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#cfd8d8;color:var(--paper);font:16px/1.45 Rubik,system-ui,sans-serif}
 canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
@@ -32,9 +37,9 @@ body.play #place.on{opacity:1}
 #big{position:fixed;inset:0;background:#071f2ef2;display:none;place-items:center;z-index:4}
 #big.on{display:grid}
 #big canvas{width:min(94vw,90vh);height:min(94vw,90vh);border-radius:10px}
-#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(75deg,#07283cf2 0%,#07283cb8 34%,#07283c00 66%);transition:opacity .6s}
+#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;overflow-y:auto;padding:clamp(20px,5vw,64px);background:linear-gradient(75deg,#07283cf2 0%,#07283cb8 34%,#07283c00 66%);transition:opacity .6s}
 #menu.off{opacity:0;pointer-events:none}
-#menu h1{font:400 clamp(54px,11vw,132px)/.92 "Russo One",Rubik,sans-serif;margin:0;letter-spacing:-.01em}
+#menu h1{font:400 clamp(54px,11vw,132px)/.92 "Russo One",Rubik,sans-serif;margin:auto 0 0;letter-spacing:-.01em}
 #menu>p:first-of-type{margin:14px 0 22px;max-width:46ch;font-size:17px}
 #keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:9px 14px;margin:0 0 26px;max-width:640px;align-items:center;font-size:15px}
 #go{align-self:flex-start;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 19px/1 Rubik,sans-serif;padding:18px 30px;cursor:pointer}
@@ -52,10 +57,63 @@ body.play #place.on{opacity:1}
 #osm{margin:18px 0 0;font-size:13px;opacity:.85}#osm a{color:inherit}
 @media(max-height:760px){#menu{padding-block:22px}#menu h1{font-size:clamp(40px,min(11vw,13vh),96px)}#menu>p:first-of-type{margin:8px 0 14px;font-size:15px}#keys{gap:6px 14px;margin-bottom:16px;font-size:14px}#quality{margin-bottom:14px}#slow{margin-bottom:14px;font-size:14px;max-width:72ch}#go{padding:15px 26px}#osm{margin-top:12px}}
 @media(max-width:1000px){#menu{background:linear-gradient(0deg,#07283cf5 0%,#07283ce0 52%,#07283c00 88%)}}
-#touch{display:none;background:#0b2f45;border-radius:10px;padding:12px 16px;max-width:46ch}
-@media(hover:none) and (pointer:coarse){#touch{display:block}}
+#touch{display:none;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center;margin:0 0 20px;font-size:15px}#touch b{font-weight:500;font-size:13px;line-height:1;background:var(--paper);color:var(--ink);border-radius:5px;padding:5px 8px;justify-self:start}
+#pad,#tools,#closeMap{display:none}
 @media(max-width:700px){#keys{grid-template-columns:auto 1fr}#help{display:none}#place{font-size:26px}#mini{width:168px}#mini canvas{width:168px;height:122px}#speed b{font-size:44px}#bar{width:130px}}
 @media(prefers-reduced-motion:reduce){.hud,#menu,#place{transition:none}}
+
+/* ── Telefon va planshet ── */
+.touch,.touch body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.touch #keys,.touch #help{display:none}.touch #touch{display:grid}
+.touch #menu{padding:max(18px,env(safe-area-inset-top)) var(--sr) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+.touch #quality button{min-height:44px}
+.touch .play #pad{display:block;position:fixed;inset:0;touch-action:none}
+#stick{position:absolute;left:calc(var(--sl) + 6px);bottom:calc(var(--sb) + 4px);width:124px;height:124px;border-radius:50%;border:2px solid #ffffff80;background:#07283c59;pointer-events:none;opacity:.75}
+#stick.held{opacity:1}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#ffffffe0;transform:translate(var(--kx,0px),var(--ky,0px))}
+#stick.run{border-color:var(--sun)}#stick.run i{background:var(--sun)}
+.drive #stick{width:164px;height:68px;border-radius:34px}
+.drive #stick::before,.drive #stick::after{content:"";position:absolute;top:50%;margin-top:-8px;border:8px solid transparent}
+.drive #stick::before{left:4px;border-right-color:#fff}.drive #stick::after{right:4px;border-left-color:#fff}
+#pad button{position:absolute;display:grid;place-items:center;border:2px solid #ffffffa6;border-radius:14px;background:#07283ca6;color:var(--paper);font:700 14px/1 Rubik,sans-serif;touch-action:none;text-shadow:0 1px 3px #0009}
+#pad button.on{background:var(--paper);color:var(--ink);text-shadow:none;transform:translateY(2px)}
+#pad .pedal{display:none;align-items:end;padding-bottom:12px;background:repeating-linear-gradient(0deg,#ffffff2e 0 3px,#fff0 3px 11px) 50% 12px/58% calc(100% - 48px) no-repeat,#07283ca6}
+#pad .pedal.on{background:var(--paper)}
+.drive #pad .pedal,.drive #hand{display:grid}
+#pad #gas{right:var(--sr);bottom:var(--sb);width:80px;height:122px;border-color:var(--sun)}#pad #gas.on{background:var(--sun)}
+#pad #brake{right:calc(var(--sr) + 94px);bottom:var(--sb);width:94px;height:84px}
+#pad #hand{display:none;right:calc(var(--sr) + 94px);bottom:calc(var(--sb) + 98px);width:94px;height:50px;border-radius:25px}
+.drive #pad #hand{display:grid}
+#pad #ride{right:var(--sr);bottom:calc(var(--sb) + 22px);height:60px;padding:0 24px;border:0;border-radius:30px;background:var(--sun);color:var(--ink);font-size:17px;text-shadow:none;box-shadow:0 6px 20px #0006}
+.drive #pad #ride{bottom:calc(var(--sb) + 136px);height:46px;min-width:80px;padding:0 12px;border:2px solid #ffffffa6;background:#07283ca6;color:var(--paper);font-size:14px;box-shadow:none}
+#pad #ride[hidden]{display:none}
+#tools{position:fixed;right:var(--sr);top:var(--st);gap:8px;z-index:2}.touch .play #tools{display:flex}
+#tools button{min-width:44px;height:44px;padding:0 12px;border:0;border-radius:10px;background:#07283ca6;color:var(--paper);font:500 13px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+#tools svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.touch #mini{left:var(--sl);top:var(--st);bottom:auto;width:136px}.touch .play #mini{pointer-events:auto;touch-action:none}
+.touch #mini canvas{width:136px;height:98px;border-width:2px}.touch #street{margin-top:4px;font-size:13px;line-height:1.25}
+.touch #speed{left:50%;right:auto;top:var(--st);bottom:auto;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.touch #speed b{font-size:42px}.touch #speed span{font-size:13px}.touch #bar{width:116px;height:6px;margin:2px auto 0}
+.touch #hint{top:calc(var(--st) + 84px);bottom:auto}
+.touch #place{right:var(--sr);top:calc(var(--st) + 62px);bottom:auto;font-size:24px;max-width:44vw}
+.touch #closeMap{display:block;position:absolute;right:var(--sr);top:var(--st);height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 16px/1 Rubik,sans-serif}
+@media(orientation:portrait){
+  .touch #quality{gap:7px}.touch #quality span{flex-basis:100%}.touch #quality button{padding:0 14px}
+  .touch #tools{flex-direction:column-reverse;align-items:flex-end}
+  .touch #mini{width:118px}.touch #mini canvas{width:118px;height:85px}
+  .touch #speed{left:calc(50% + 12px)}.touch #speed b{font-size:36px}.touch #bar{width:88px}
+  .touch #place{top:calc(var(--st) + 150px);left:var(--sl);right:var(--sr);max-width:none;text-align:center}.touch #hint{top:calc(var(--st) + 220px)}
+}
+@media(orientation:landscape) and (max-height:480px){
+  .touch #menu{background:linear-gradient(90deg,#07283cf5 0%,#07283cd9 46%,#07283c00 78%)}
+  .touch #menu h1{font-size:44px}.touch #menu>p:first-of-type{display:none}.touch #touch{margin:14px 0 12px;font-size:14px;gap:5px 10px;max-width:52vw}
+  .touch #quality{margin-bottom:12px;gap:6px;max-width:60vw}.touch #quality button{padding:0 13px;font-size:14px}.touch #go{padding:15px 26px;font-size:17px}.touch #osm{margin-top:9px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:345px){
+  .touch #menu{padding-block:10px}.touch #menu h1{font-size:34px}.touch #touch{font-size:13px;line-height:1.3;gap:4px 10px;margin:8px 0 9px;max-width:66vw}
+  .touch #quality{max-width:none;margin-bottom:9px}.touch #quality span{display:none}.touch #go{padding:13px 24px}.touch #osm{margin-top:7px}
+}
+@media(max-width:400px){.drive #stick{width:128px;left:14px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}
@@ -63,6 +121,15 @@ body.play #place.on{opacity:1}
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="Urganch 3D shahri"></canvas>
+
+<!-- Telefon boshqaruvi: faqat sensorli ekranda ko'rinadi -->
+<div id="pad">
+  <div id="stick"><i></i></div>
+  <button id="hand" data-hold="hand">Drift</button>
+  <button id="brake" class="pedal" data-hold="brake">Tormoz</button>
+  <button id="gas" class="pedal" data-hold="gas">Gaz</button>
+  <button id="ride" hidden></button>
+</div>
 
 <div class="hud" id="help">
   <kbd>W A S D</kbd><p>yurish / haydash</p>
@@ -77,7 +144,8 @@ body.play #place.on{opacity:1}
 <div class="hud" id="place"></div>
 <div class="hud" id="mini"><canvas width="464" height="336"></canvas><div id="street"></div></div>
 <div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
-<div id="big"><canvas width="1" height="1"></canvas></div>
+<div id="big"><canvas width="1" height="1"></canvas><button id="closeMap">Yopish</button></div>
+<div id="tools"><button id="gfx" aria-label="Grafika rejimi"></button><button id="full" aria-label="To'liq ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 
 <div id="lost" role="alert" hidden><p>Videokarta to'xtab qoldi</p><p id="lostText"></p><button id="reload" hidden>Sahifani yangilash</button><small id="lostInfo"></small></div>
 
@@ -89,9 +157,13 @@ body.play #place.on{opacity:1}
     <kbd>Shift</kbd><span>yugurish</span><kbd>F</kbd><span>mashinaga chiqish / tushish</span>
     <kbd>Probel</kbd><span>qo'l tormozi</span><kbd>M</kbd><span>katta xarita</span>
   </div>
+  <div id="touch">
+    <b>Ekranning chapi</b><span>yurish va rul, chetigacha sursangiz yuguradi</span>
+    <b>Ekranning o'ngi</b><span>kamerani burish</span>
+    <b>Kichik xarita</b><span>bossangiz, katta xarita ochiladi</span>
+  </div>
   <div id="quality" role="radiogroup" aria-label="Grafika"><span>Grafika</span><button role="radio" data-q="yengil">Yengil</button><button role="radio" data-q="tez">Tez</button><button role="radio" data-q="orta">O'rtacha</button><button role="radio" data-q="chiroyli">Chiroyli</button></div>
   <p id="slow" hidden>Brauzeringizda videokartadan foydalanish o'chiq, shuning uchun o'yin juda sekin ishlaydi. Chrome'da Sozlamalar → Tizim bo'limida «Grafik tezlashtirish»ni (graphics acceleration) yoqing va brauzerni qayta oching.</p>
-  <p id="touch">Bu bosqich klaviatura va sichqoncha bilan boshqariladi. O'ynash uchun kompyuterda oching.</p>
   <button id="go" disabled>Shahar qurilmoqda…</button>
   <p id="osm">Xarita ma'lumoti: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> hissadorlari, Overture Maps (ODbL)</p>
 </div>
@@ -1319,10 +1391,10 @@ const keys = new Set();
 const input = {
   yaw: 0, pitch: 0.16, idle: 9,
   axis: (p, n) => (p.some(k => keys.has(k)) ? 1 : 0) - (n.some(k => keys.has(k)) ? 1 : 0),
-  get fwd() { return this.axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']); },
-  get side() { return this.axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']); },
-  get run() { return keys.has('ShiftLeft') || keys.has('ShiftRight'); },
-  get brake() { return keys.has('Space'); },
+  get fwd() { return clamp(this.axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']) + (driving ? touch.gas - touch.brake : -touch.y), -1, 1); },
+  get side() { return clamp(this.axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']) + touch.x, -1, 1); },
+  get run() { return keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.run; },
+  get brake() { return keys.has('Space') || !!touch.hand; },
 };
 let playing = false;
 addEventListener('keydown', e => {
@@ -1332,7 +1404,7 @@ addEventListener('keydown', e => {
   keys.add(e.code);
   if (e.code === 'KeyF') toggleCar();
   if (e.code === 'KeyM') hud.toggleMap();
-  if (e.code === 'KeyG') { setTier(TIERS[(TIERS.indexOf(tier) + 1) % TIERS.length]); hud.say(`Grafika: ${quality.label}`, 1.6); }
+  if (e.code === 'KeyG') nextTier();
   if (e.code === 'KeyH') { const h = document.getElementById('help'); h.style.display = h.style.display === 'none' ? '' : 'none'; }
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -1348,6 +1420,64 @@ addEventListener('pointermove', e => {
   input.pitch = clamp(input.pitch + clamp(e.movementY, -120, 120) * 0.0019, -0.32, 1.15);
   input.idle = 0;
 });
+
+/* Sensorli boshqaruv: chapda joystik (mashinada rul), o'ngda kamera va pedallar.
+   Har barmoq o'z pointerId'si bilan kuzatiladi, shuning uchun bir vaqtda ishlaydi. */
+const touch = { on: false, x: 0, y: 0, gas: 0, brake: 0, hand: 0, run: false, stick: null, look: null };
+const pad = document.getElementById('pad'), stick = document.getElementById('stick');
+function releaseStick() {
+  Object.assign(touch, { x: 0, y: 0, run: false, stick: null }); stick.className = ''; stick.style.cssText = '';
+}
+function releasePad() {
+  releaseStick(); touch.look = null; touch.gas = touch.brake = touch.hand = 0;
+  for (const b of pad.querySelectorAll('.on')) b.classList.remove('on');
+}
+function setTouch(on) {
+  if (touch.on === on) return;
+  touch.on = on; document.documentElement.classList.toggle('touch', on); releasePad();
+  const mini = document.querySelector('#mini canvas'); mini.width = on ? 272 : 464; mini.height = on ? 196 : 336;
+}
+setTouch(matchMedia('(hover:none) and (pointer:coarse)').matches);
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); }, true);      // sensorli noutbuk: barmoq bilan —
+addEventListener('keydown', e => { if (/^(Key|Arrow|Space)/.test(e.code)) setTouch(false); }, true);   // sensorli, tugma bilan — klaviatura
+
+function moveStick(e) {
+  const R = driving ? stick.offsetWidth / 2 - 27 : 58, s = touch.stick; let dx = e.clientX - s.x, dy = driving ? 0 : e.clientY - s.y; const len = Math.hypot(dx, dy), k = Math.min(1, R / (len || 1));
+  dx *= k; dy *= k; stick.style.setProperty('--kx', `${dx}px`); stick.style.setProperty('--ky', `${dy}px`);
+  const a = Math.min(1, len / R), live = a < .12 ? 0 : (a - .12) / .88, n = Math.hypot(dx, dy) || 1;     // o'rtada kichik sokin zona
+  touch.x = dx / n * live; touch.y = dy / n * live; touch.run = !driving && len > R * .97; stick.classList.toggle('run', touch.run);
+}
+pad.addEventListener('pointerdown', e => {
+  if (e.target !== pad) return;
+  pad.setPointerCapture(e.pointerId);
+  if (!touch.stick && e.clientX < innerWidth * .45) {
+    const w = stick.offsetWidth / 2, h = stick.offsetHeight / 2, x = Math.max(e.clientX, w + 8), y = clamp(e.clientY, h + 8, innerHeight - h - 8);
+    touch.stick = { id: e.pointerId, x, y }; stick.style.cssText = `left:${x - w}px;top:${y - h}px;bottom:auto`; stick.classList.add('held'); moveStick(e);
+  } else if (!touch.look) touch.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+pad.addEventListener('pointermove', e => {
+  if (e.pointerId === touch.stick?.id) return moveStick(e);
+  const l = touch.look; if (e.pointerId !== l?.id) return;
+  input.yaw -= (e.clientX - l.x) * .0056; input.pitch = clamp(input.pitch + (e.clientY - l.y) * .0042, -.32, 1.15); input.idle = 0; l.x = e.clientX; l.y = e.clientY;
+});
+const padUp = e => { if (e.pointerId === touch.stick?.id) releaseStick(); if (e.pointerId === touch.look?.id) touch.look = null; };
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, padUp);
+for (const b of pad.querySelectorAll('[data-hold]')) {
+  b.addEventListener('pointerdown', () => { touch[b.dataset.hold] = 1; b.classList.add('on'); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => { touch[b.dataset.hold] = 0; b.classList.remove('on'); });
+}
+/* Boshqa barmoq bosib turganda brauzer click yubormaydi, shuning uchun pointerup tinglanadi */
+const tap = (id, fn) => { const el = document.getElementById(id); el.addEventListener('pointerup', e => { if (el.contains(document.elementFromPoint(e.clientX, e.clientY))) fn(); }); };
+tap('ride', () => { toggleCar(); releasePad(); });
+tap('mini', () => { if (touch.on) hud.toggleMap(); }); tap('closeMap', () => hud.toggleMap());
+tap('gfx', () => nextTier()); tap('full', () => document.fullscreenElement ? document.exitFullscreen() : fullScreen());
+pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+addEventListener('contextmenu', e => { if (touch.on) e.preventDefault(); });
+addEventListener('blur', releasePad); document.addEventListener('visibilitychange', releasePad);
+document.getElementById('full').hidden = !document.fullscreenEnabled;
+async function fullScreen() {                     // iPhone'da bu imkoniyat yo'q: o'yin oddiy oynada qoladi
+  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { /* ruxsat berilmadi */ }
+}
 
 /* ════════════════════════════════════════════════════════════════════
    10. Qahramon modeli — kepka + oynali ko'zoynak, naqshli ko'ylak,
@@ -1590,7 +1720,7 @@ class Player {
     scene.add(this.root);
   }
   update(dt) {
-    const f = input.fwd, r = input.side, len = Math.hypot(f, r), speed = len ? (input.run ? 7.4 : 2.9) : 0;
+    const f = input.fwd, r = input.side, len = Math.hypot(f, r), speed = len ? (input.run ? 7.4 : 2.9 * Math.min(1, len)) : 0;
     const s = Math.sin(input.yaw), c = Math.cos(input.yaw);
     const tx = len ? (s * f - c * r) / len * speed : 0, tz = len ? (c * f + s * r) / len * speed : 0;
     this.vel.x = damp(this.vel.x, tx, 11, dt); this.vel.z = damp(this.vel.z, tz, 11, dt);
@@ -1949,7 +2079,9 @@ function updateCamera(dt) {
   const v = driving ? Math.abs(car.vf) : 0, obj = driving ? car : player;
   if (driving && input.idle > 1.1 && v > 1.5) input.yaw += wrap(car.heading + (car.vf < -2 ? Math.PI : 0) - input.yaw) * (1 - Math.exp(-3.4 * dt));
   if (driving && input.idle > 1.6) input.pitch = damp(input.pitch, .17, 2, dt);
-  const want = driving ? lerp(6.0, 9.6, clamp(v / 36, 0, 1)) : input.run && player.speed > 4 ? 5.0 : 4.2;
+  if (!driving && touch.stick && !touch.look && input.idle > .8) input.yaw -= touch.x * 1.1 * dt;      // bir qo'lda: yonga yursa, kamera ham buriladi
+  const tall = clamp((1 - camera.aspect) / .5, 0, 1);         // tik ushlangan telefonda ko'rish kengroq
+  const want = (driving ? lerp(6.0, 9.6, clamp(v / 36, 0, 1)) : input.run && player.speed > 4 ? 5.0 : 4.2) * (1 + .2 * tall);
   const sy = Math.sin(input.yaw), cy = Math.cos(input.yaw), cp = Math.cos(input.pitch), sp = Math.sin(input.pitch), off = driving ? 0 : .42 * M;
   rig.target.set(obj.pos.x - cy * off, obj.pos.y + (driving ? car.spec.eye : 1.62) * M, obj.pos.z + sy * off);
   let max = want * M;
@@ -1964,7 +2096,7 @@ function updateCamera(dt) {
   if (inTunnel(camera.position.x, camera.position.z, rig.target.y - 1.7 * M)) camera.position.y = Math.min(camera.position.y, -.46);
   if (driving && car.shake > .02) { camera.position.x += (Math.random() - .5) * car.shake * .1; camera.position.y += (Math.random() - .5) * car.shake * .1; }
   camera.lookAt(rig.target);
-  rig.fov = damp(rig.fov, driving ? lerp(60, 76, clamp(v / 38, 0, 1)) : 60, 4, dt);
+  rig.fov = damp(rig.fov, (driving ? lerp(60, 76, clamp(v / 38, 0, 1)) : 60) + 13 * tall, 4, dt);
   if (Math.abs(camera.fov - rig.fov) > .02) { camera.fov = rig.fov; camera.updateProjectionMatrix(); }
 }
 
@@ -2003,7 +2135,7 @@ const hud = (() => {
   const carIcon = (c, x, y, a, color) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = color; c.strokeStyle = '#0b2f45'; c.lineWidth = 3; c.beginPath(); c.roundRect(-8, -13, 16, 26, 5); c.fill(); c.stroke(); c.restore(); };
 
   function drawMini() {
-    const o = driving ? car : player, phi = input.yaw - Math.PI, z = driving ? 1.9 : 2.9, W = mini.width, H = mini.height, cy = H * .62;
+    const o = driving ? car : player, phi = input.yaw - Math.PI, z = (driving ? 1.9 : 2.9) * (touch.on ? .72 : 1), W = mini.width, H = mini.height, cy = H * .62;
     const co = Math.cos(phi), si = Math.sin(phi);
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1b3341'; g.fillRect(0, 0, W, H);
     g.translate(W / 2, cy); g.rotate(phi); g.scale(z, z); g.translate(-o.pos.x, -o.pos.z); g.drawImage(base, -R, -R, R * 2, R * 2);
@@ -2039,6 +2171,8 @@ const hud = (() => {
     if (l && l.name !== lastPlace) { lastPlace = l.name; place.textContent = l.name; place.classList.add('on'); placeUntil = now + 4; }
     if (!l) lastPlace = '';
   }
+  let rideText = '';
+  const ride = $('ride');
   return {
     drawBase,
     get mapOpen() { return $('big').classList.contains('on'); },
@@ -2048,7 +2182,11 @@ const hud = (() => {
       now += dt; clock -= dt;
       if (clock < 0) { clock = .3; locate(); if (!base.getContext('2d').getImageData(0, 0, 1, 1).data[3]) drawBase(); }   // videokarta to'xtaganda xarita o'chadi
       if (now > placeUntil) place.classList.remove('on');
-      if (now > sayUntil) { const near = !driving && reachable(); hint.style.visibility = near ? 'visible' : 'hidden'; if (near) hint.textContent = `F — ${near.spec.name}ga o'tirish`; }
+      if (now > sayUntil) { const near = !driving && !touch.on && reachable(); hint.style.visibility = near ? 'visible' : 'hidden'; if (near) hint.textContent = `F — ${near.spec.name}ga o'tirish`; }
+      if (touch.on) {                               // telefonda "F" o'rniga tugma
+        const q = !driving && reachable(), text = driving ? 'Tushish' : q ? `${q.spec.name}ga o'tirish` : '';
+        if (text !== rideText) { rideText = ride.textContent = text; ride.hidden = !text; document.body.classList.toggle('drive', driving); }
+      }
       speed.style.visibility = driving ? 'visible' : 'hidden';
       if (driving) { num.textContent = Math.round(car.kmh); bar.style.width = clamp(car.kmh / car.spec.gauge * 100, 0, 100) + '%'; }
       if ((miniClock -= dt) <= 0) { miniClock = quality.hud < 60 ? 1 / quality.hud : 0; drawMini(); }
@@ -2066,13 +2204,13 @@ function resize() {
   renderer.setDrawingBufferSize(w, h, base * res.dyn);
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); screen.orientation?.addEventListener?.('change', () => setTimeout(resize, 250));
 
 /* Aniqlik FPS'ga ergashadi: 46 dan pastda kamayadi, barqaror 56+ bo'lsa qaytib ko'tariladi */
 function watchFps(dt) {
   res.sum += dt; if (++res.n < 40) return;
   const avg = res.sum / res.n; res.sum = res.n = 0; res.fps = Math.round(1 / avg);
-  document.getElementById('fps').textContent = `${quality.label}, ${res.fps} FPS`;
+  document.getElementById('fps').textContent = `${quality.label}, ${res.fps} FPS`; document.getElementById('gfx').textContent = `${quality.label} · ${res.fps} FPS`;
   if (document.hidden || res.skip-- > 0) return;       // birinchi soniyalarda shaderlar yig'iladi
   if (avg > 1 / 46) {
     res.good = 0;
@@ -2094,9 +2232,11 @@ function applyQuality() {
   scene.traverse(o => { if (o.userData.live) o.castShadow = quality.live; if (o.material) o.material.needsUpdate = true; });
   Object.assign(res, { dyn: 1, cap: 1.01, sum: 0, n: 0, good: 0, skip: 2 }); shadowAt.set(1e9, 0, 0);
   resize();
+  document.getElementById('gfx').textContent = quality.label;
   for (const b of document.querySelectorAll('#quality button')) b.setAttribute('aria-checked', b.dataset.q === tier);
 }
 function setTier(t) { tier = t; quality = CITY_CONFIG.quality[t]; saved.set(t); applyQuality(); }
+function nextTier() { setTier(TIERS[(TIERS.indexOf(tier) + 1) % TIERS.length]); hud.say(`Grafika: ${quality.label}`, 1.6); }
 
 /* "Tez" rejimda soya xaritasi har kadrda emas, nishon 3 birlik siljiganda yangilanadi (shahar qimirlamaydi) */
 const shadowAt = new THREE.Vector3(1e9, 0, 0);
@@ -2145,6 +2285,7 @@ canvas.addEventListener('webglcontextrestored', async () => {
 
 function frame(ms) {
   requestAnimationFrame(frame);
+  if (touch.on && ms - last < 10) return;         // 120 Hz ekranli telefonda batareya va qizishni tejash
   const raw = (ms - last) / 1000; last = ms;
   if (gone.now || gone.paused) return;
   const dt = Math.min(Math.max(raw, 0), 0.05);
@@ -2191,8 +2332,8 @@ async function boot() {
   go.disabled = false; go.textContent = 'Shaharga chiqish';
   go.addEventListener('click', () => {
     player.pos.set(spawn.player.x, 0, spawn.player.z); player.heading = input.yaw = spawn.player.yaw * DEG; player.pose = 0; cars[0].place(spawn.damas); playing = true;
-    document.body.classList.add('play'); document.getElementById('menu').classList.add('off'); go.blur(); canvas.focus(); lockMouse(); });
-  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, player, cars, rig, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
+    document.body.classList.add('play'); document.getElementById('menu').classList.add('off'); go.blur(); canvas.focus(); if (touch.on) fullScreen(); else lockMouse(); });
+  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, touch, player, cars, rig, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(err => {

@@ -4,7 +4,7 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 
 ## Ishga tushirish
 
-`index.html` faylini brauzerda oching. Three.js va shriftlar CDN'dan yuklanadi, shuning uchun internet kerak. O'yin klaviatura va sichqoncha uchun mo'ljallangan.
+`index.html` faylini brauzerda oching. Three.js va shriftlar CDN'dan yuklanadi, shuning uchun internet kerak. O'yin kompyuterda klaviatura va sichqoncha bilan, telefon va planshetda barmoq bilan boshqariladi.
 
 | Tugma | Vazifasi |
 |---|---|
@@ -16,6 +16,18 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | M | katta xarita |
 | G | grafika rejimi: Yengil / Tez / O'rtacha / Chiroyli |
 | H | yordamni yashirish |
+
+### Telefonda
+
+| Joy | Vazifasi |
+|---|---|
+| Ekranning chapi | joystik: yurish, chetigacha sursangiz yugurish; mashinada rul |
+| Ekranning o'ngi | kamerani burish |
+| Gaz, Tormoz, Drift | mashinada chiqadi, Tormoz to'xtagach orqaga yuradi |
+| O'tirish / Tushish | mashina yonida chiqadi |
+| Kichik xarita | bosilsa, katta xarita |
+
+Android'da o'yin to'liq ekranga o'tib, yonboshlatiladi. iPhone'da brauzer bunga ruxsat bermaydi, telefonni o'zingiz yonboshlating.
 
 ## Grafika rejimlari
 
