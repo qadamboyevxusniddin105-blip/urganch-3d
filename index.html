@@ -215,6 +215,9 @@ const CITY_CONFIG = {
   // Г shaklidagi sanagichli svetoforlar: chorraha markazi, [katta, kesuvchi] ko'cha yashili (s)
   signals: [{ x: -225, z: -376.6, green: [20, 14] }],
 
+  // Kamera (metr, daraja): [turganda, tez harakatda]. Mashinada masofa orqa bamperdan o'lchanadi
+  camera: { car: [3.8, 4.2], carFov: [57, 63], walk: [3.1, 3.5], walkFov: [54, 57], eye: 1.46, side: .44, pitch: .19 },
+
   // Shovot kanali ustidagi piyodalar ko'priklari: xaritadagi yo'lakning ikki uchi (shimol, janub)
   footbridges: [{ a: [-57.8, 41.2], b: [-57.2, 71.1] }, { a: [201.3, 56.5], b: [202.5, 95.1] }],
 
@@ -267,8 +270,8 @@ const CITY_CONFIG = {
   },
   // Birliklar: m, m/s, m/s². off/r — to'qnashuv doiralari, base — g'ildiraklar orasi, lean — burilishda og'ish
   vehicles: {
-    damas: { name: 'Damas', accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.55, seat: { x: .33, y: .72, z: .36 }, icon: '#ff5a3c' },
-    sedan: { name: 'Sedan', accel: 6.4, vmax: 43, grip: 9.2, base: 2.69, wheelR: .315, r: .86, off: 1.42, halfW: .90, halfL: 2.28, lean: .0055, gauge: 155, eye: 1.35, seat: null, icon: '#dfe8ec' },
+    damas: { name: 'Damas', accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, seat: { x: .33, y: .72, z: .36 }, icon: '#ff5a3c' },
+    sedan: { name: 'Sedan', accel: 6.4, vmax: 43, grip: 9.2, base: 2.69, wheelR: .315, r: .86, off: 1.42, halfW: .90, halfL: 2.28, lean: .0055, gauge: 155, eye: 1.5, seat: null, icon: '#dfe8ec' },
   },
 
   /* Harakat. Massivlar yo'l turi bo'yicha (roadClasses tartibida). speed — m/s, *Weight — qayerda ko'proq bo'lishi.
@@ -2226,7 +2229,7 @@ const reachable = () => cars.map(q => [Math.hypot(player.pos.x - q.pos.x, player
 function toggleCar() {
   if (!driving) {
     const q = reachable(); if (!q) return;
-    car = q; driving = true; player.board(q); input.yaw = car.heading; input.pitch = .16; input.idle = 9; return;
+    car = q; driving = true; player.board(q); input.yaw = car.heading; input.pitch = CITY_CONFIG.camera.pitch; input.idle = 9; return;
   }
   if (car.kmh > 25) { hud.say("Avval sekinlashtiring", 1.6); return; }
   // Chap eshik → o'ng eshik → orqa: birinchi bo'sh joyga tushadi
@@ -3704,7 +3707,7 @@ function buildTraffic() {
    14. Kamera — 3-shaxs, binoga kirib ketmaydi, tezlikda orqaga siljiydi
    ════════════════════════════════════════════════════════════════════ */
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rig = { dist: 4.4 * M, target: new THREE.Vector3(), fov: 60, orbit: 0 };
+const rig = { dist: 3.1 * M, target: new THREE.Vector3(), fov: 60, orbit: 0, side: 0 };
 function updateCamera(dt) {
   input.idle += dt;
   if (!playing) {                                // menyu: yodgorlik atrofida aylanish
@@ -3719,25 +3722,30 @@ function updateCamera(dt) {
   }
   const v = driving ? Math.abs(car.vf) : 0, obj = driving ? car : player;
   if (driving && input.idle > 1.1 && v > 1.5) input.yaw += wrap(car.heading + (car.vf < -2 ? Math.PI : 0) - input.yaw) * (1 - Math.exp(-3.4 * dt));
-  if (driving && input.idle > 1.6) input.pitch = damp(input.pitch, .17, 2, dt);
+  if (driving && input.idle > 1.6) input.pitch = damp(input.pitch, CITY_CONFIG.camera.pitch, 2, dt);
   if (!driving && touch.stick && !touch.look && input.idle > .8) input.yaw -= touch.x * 1.1 * dt;      // bir qo'lda: yonga yursa, kamera ham buriladi
   const tall = clamp((1 - camera.aspect) / .5, 0, 1);         // tik ushlangan telefonda ko'rish kengroq
-  const want = (driving ? lerp(6.0, 9.6, clamp(v / 36, 0, 1)) : input.run && player.speed > 4 ? 5.0 : 4.2) * (1 + .2 * tall);
-  const sy = Math.sin(input.yaw), cy = Math.cos(input.yaw), cp = Math.cos(input.pitch), sp = Math.sin(input.pitch), off = driving ? 0 : .42 * M;
-  rig.target.set(obj.pos.x - cy * off, obj.pos.y + (driving ? car.spec.eye : 1.62) * M, obj.pos.z + sy * off);
+  const K = CITY_CONFIG.camera, fast = driving ? clamp(v / 36, 0, 1) : input.run && player.speed > 4 ? 1 : 0;      // tezlikda ozgina uzoqlashadi xolos
+  const want = (driving ? car.spec.halfL + lerp(...K.car, fast) : lerp(...K.walk, fast)) * (1 + .2 * tall);
+  const sy = Math.sin(input.yaw), cy = Math.cos(input.yaw), cp = Math.cos(input.pitch), sp = Math.sin(input.pitch);
+  let side = driving ? 0 : K.side * M;                         // yelka ortidan; yonida devor bo'lsa, kamera markazga qaytadi
+  if (side && solidAt(obj.pos.x - cy * (side + .12 * M), obj.pos.y + K.eye * M, obj.pos.z + sy * (side + .12 * M))) side = 0;
+  const off = rig.side = side < rig.side ? side : damp(rig.side, side, 5, dt);
+  rig.target.set(obj.pos.x - cy * off, obj.pos.y + (driving ? car.spec.eye : K.eye) * M, obj.pos.z + sy * off);
   let max = want * M;
   for (let i = 1; i <= 14; i++) {
     const k = want * M * i / 14 + .12 * M;
-    if (solidAt(rig.target.x - sy * cp * k, rig.target.y + sp * k, rig.target.z - cy * cp * k)) { max = Math.max(.55 * M, want * M * (i - 1) / 14); break; }
+    if (solidAt(rig.target.x - sy * cp * k, rig.target.y + sp * k, rig.target.z - cy * cp * k)) { max = Math.max(.05 * M, want * M * (i - 1) / 14); break; }
   }
   rig.dist = max < rig.dist ? max : damp(rig.dist, max, 3.2, dt);
   camera.position.set(rig.target.x - sy * cp * rig.dist, rig.target.y + sp * rig.dist, rig.target.z - cy * cp * rig.dist);
+  if (!driving) player.root.visible = rig.dist > .6 * M;       // devorga taqalganda qahramon ekranni to'smaydi
   const floor = groundAt(camera.position.x, camera.position.z, rig.target.y);
   camera.position.y = Math.max(camera.position.y, floor + .32 * M);
   if (inTunnel(camera.position.x, camera.position.z, rig.target.y - 1.7 * M)) camera.position.y = Math.min(camera.position.y, -.46);
   if (driving && car.shake > .02) { camera.position.x += (Math.random() - .5) * car.shake * .1; camera.position.y += (Math.random() - .5) * car.shake * .1; }
   camera.lookAt(rig.target);
-  rig.fov = damp(rig.fov, (driving ? lerp(60, 76, clamp(v / 38, 0, 1)) : 60) + 13 * tall, 4, dt);
+  rig.fov = damp(rig.fov, lerp(...(driving ? K.carFov : K.walkFov), fast) + 13 * tall, 4, dt);
   if (Math.abs(camera.fov - rig.fov) > .02) { camera.fov = rig.fov; camera.updateProjectionMatrix(); }
 }
 
