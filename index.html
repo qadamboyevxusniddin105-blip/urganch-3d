@@ -34,9 +34,20 @@ kbd{font:500 13px/1 Rubik,sans-serif;background:var(--paper);color:var(--ink);bo
 #place{right:26px;bottom:150px;font:400 38px/1.05 "Russo One",Rubik,sans-serif;text-align:right;text-shadow:0 3px 10px #000b;max-width:60vw;transition:opacity .8s}
 body.play #place{opacity:0}
 body.play #place.on{opacity:1}
-#big{position:fixed;inset:0;background:#071f2ef2;display:none;place-items:center;z-index:4}
-#big.on{display:grid}
-#big canvas{width:min(94vw,90vh);height:min(94vw,90vh);border-radius:10px}
+#big{position:fixed;inset:0;background:#23404f;display:none;z-index:4}
+#big.on{display:block}
+#big canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#big button{border:0;border-radius:10px;background:#0b2f45f0;color:var(--paper);font:700 16px/1 Rubik,sans-serif;cursor:pointer}
+#big button:hover{background:#17496a}#big button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#closeMap{position:absolute;right:var(--sr);top:var(--st);height:48px;padding:0 20px;box-shadow:0 4px 14px #0005}
+#zoom{position:absolute;right:var(--sr);top:50%;transform:translateY(-60%);display:grid;gap:8px}
+#zoom button{width:48px;height:48px;display:grid;place-items:center;box-shadow:0 4px 14px #0005}#zoom svg,#nav svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#zoom svg{width:22px;height:22px}
+#trip{position:absolute;left:50%;bottom:var(--sb);transform:translateX(-50%);width:min(620px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:12px 10px;padding:14px 16px;border-radius:14px;background:#0b2f45f5;box-shadow:0 8px 28px #0006}
+#trip div{flex:1 1 230px;min-width:0}#trip b{display:block;font-size:18px;line-height:1.25}#trip span{display:block;white-space:pre-line;margin-top:3px;font-size:14px;line-height:1.35;color:#cfe0e8}
+#trip button{display:none;height:48px;padding:0 20px;flex:0 1 auto}#trip.set button{display:block}#big #tripGo{background:var(--sun);color:var(--ink)}#big #tripGo:hover{background:#ffd566}#big #tripOff{background:#1c4d6b}
+#nav{left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:min(430px,calc(100vw - 40px));padding:9px 16px 9px 9px;border-radius:14px;background:#0b2f45eb}
+#nav[hidden]{display:none}#nav i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:10px;background:#a63dff}#nav svg{width:32px;height:32px;stroke-width:2.8;transition:transform .15s}
+#nav b{display:block;font:400 25px/1.05 "Russo One",Rubik,sans-serif;font-variant-numeric:tabular-nums}#nav p{margin:2px 0 0;font-size:14px;line-height:1.25}#nav small{align-self:flex-start;margin-left:auto;padding:4px 0 0 8px;font-size:13px;line-height:1;white-space:nowrap;color:#cfe0e8}
 #menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;overflow-y:auto;padding:clamp(20px,5vw,64px);background:linear-gradient(75deg,#07283cf2 0%,#07283cb8 34%,#07283c00 66%);transition:opacity .6s}
 #menu.off{opacity:0;pointer-events:none}
 #menu h1{font:400 clamp(54px,11vw,132px)/.92 "Russo One",Rubik,sans-serif;margin:auto 0 0;letter-spacing:-.01em}
@@ -58,7 +69,7 @@ body.play #place.on{opacity:1}
 @media(max-height:760px){#menu{padding-block:22px}#menu h1{font-size:clamp(40px,min(11vw,13vh),96px)}#menu>p:first-of-type{margin:8px 0 14px;font-size:15px}#keys{gap:6px 14px;margin-bottom:16px;font-size:14px}#quality{margin-bottom:14px}#slow{margin-bottom:14px;font-size:14px;max-width:72ch}#go{padding:15px 26px}#osm{margin-top:12px}}
 @media(max-width:1000px){#menu{background:linear-gradient(0deg,#07283cf5 0%,#07283ce0 52%,#07283c00 88%)}}
 #touch{display:none;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center;margin:0 0 20px;font-size:15px}#touch b{font-weight:500;font-size:13px;line-height:1;background:var(--paper);color:var(--ink);border-radius:5px;padding:5px 8px;justify-self:start}
-#pad,#tools,#closeMap{display:none}
+#pad,#tools{display:none}
 @media(max-width:700px){#keys{grid-template-columns:auto 1fr}#help{display:none}#place{font-size:26px}#mini{width:168px}#mini canvas{width:168px;height:122px}#speed b{font-size:44px}#bar{width:130px}}
 @media(prefers-reduced-motion:reduce){.hud,#menu,#place{transition:none}}
 
@@ -94,15 +105,17 @@ body.play #place.on{opacity:1}
 .touch #mini canvas{width:136px;height:98px;border-width:2px}.touch #street{margin-top:4px;font-size:13px;line-height:1.25}
 .touch #speed{left:50%;right:auto;top:var(--st);bottom:auto;transform:translateX(-50%);text-align:center;white-space:nowrap}
 .touch #speed b{font-size:42px}.touch #speed span{font-size:13px}.touch #bar{width:116px;height:6px;margin:2px auto 0}
-.touch #hint{top:calc(var(--st) + 84px);bottom:auto}
+.touch #hint{top:calc(var(--st) + 84px);bottom:auto;white-space:normal;width:max-content;max-width:min(420px,calc(100vw - 36px));text-align:center}
 .touch #place{right:var(--sr);top:calc(var(--st) + 62px);bottom:auto;font-size:24px;max-width:44vw}
-.touch #closeMap{display:block;position:absolute;right:var(--sr);top:var(--st);height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 16px/1 Rubik,sans-serif}
+.touch #nav{left:var(--sl);top:calc(var(--st) + 128px);transform:none;max-width:min(300px,42vw);gap:9px;padding:6px 11px 6px 6px}.touch #nav i{width:40px;height:40px}.touch #nav svg{width:26px;height:26px}.touch #nav b{font-size:20px}.touch #nav p{font-size:12.5px}.touch #nav small{font-size:12px}
 @media(orientation:portrait){
   .touch #quality{gap:7px}.touch #quality span{flex-basis:100%}.touch #quality button{padding:0 14px}
   .touch #tools{flex-direction:column-reverse;align-items:flex-end}
   .touch #mini{width:118px}.touch #mini canvas{width:118px;height:85px}
   .touch #speed{left:calc(50% + 12px)}.touch #speed b{font-size:36px}.touch #bar{width:88px}
   .touch #place{top:calc(var(--st) + 150px);left:var(--sl);right:var(--sr);max-width:none;text-align:center}.touch #hint{top:calc(var(--st) + 220px)}
+  .touch #nav{top:calc(var(--st) + 116px);right:var(--sr);max-width:none}.touch .nav #place{top:calc(var(--st) + 186px)}
+  #trip button{flex:1 1 40%}
 }
 @media(orientation:landscape) and (max-height:480px){
   .touch #menu{background:linear-gradient(90deg,#07283cf5 0%,#07283cd9 46%,#07283c00 78%)}
@@ -136,7 +149,7 @@ body.play #place.on{opacity:1}
   <kbd>Shift</kbd><p>yugurish</p>
   <kbd>F</kbd><p>mashinaga chiqish / tushish</p>
   <kbd>Probel</kbd><p>qo'l tormozi (drift)</p>
-  <kbd>M</kbd><p>katta xarita</p>
+  <kbd>M</kbd><p>xarita, yo'l ko'rsatkich</p>
   <kbd>G</kbd><p>grafika: <span id="fps"></span></p>
   <kbd>H</kbd><p>yordamni yashirish</p>
 </div>
@@ -144,7 +157,10 @@ body.play #place.on{opacity:1}
 <div class="hud" id="place"></div>
 <div class="hud" id="mini"><canvas width="464" height="336"></canvas><div id="street"></div></div>
 <div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
-<div id="big"><canvas width="1" height="1"></canvas><button id="closeMap">Yopish</button></div>
+<div class="hud" id="nav" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></i><div><b></b><p></p></div><small></small></div>
+<div id="big"><canvas width="1" height="1" aria-label="Shahar xaritasi: joyni bossangiz, yo'l chiziladi"></canvas><button id="closeMap">Yopish</button>
+  <div id="zoom"><button id="zin" aria-label="Kattalashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Kichraytirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zme" aria-label="Turgan joyim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 20l7-4 7 4z"/></svg></button></div>
+  <div id="trip"><div><b id="tripName"></b><span id="tripInfo"></span></div><button id="tripOff">O'chirish</button><button id="tripGo">Boshlash</button></div></div>
 <div id="tools"><button id="gfx" aria-label="Grafika rejimi"></button><button id="full" aria-label="To'liq ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 
 <div id="lost" role="alert" hidden><p>Videokarta to'xtab qoldi</p><p id="lostText"></p><button id="reload" hidden>Sahifani yangilash</button><small id="lostInfo"></small></div>
@@ -155,12 +171,12 @@ body.play #place.on{opacity:1}
   <div id="keys">
     <kbd>W A S D</kbd><span>yurish / haydash</span><kbd>Sichqoncha</kbd><span>kamera</span>
     <kbd>Shift</kbd><span>yugurish</span><kbd>F</kbd><span>mashinaga chiqish / tushish</span>
-    <kbd>Probel</kbd><span>qo'l tormozi</span><kbd>M</kbd><span>katta xarita</span>
+    <kbd>Probel</kbd><span>qo'l tormozi</span><kbd>M</kbd><span>xarita: joyni belgilang, yo'l chiziladi</span>
   </div>
   <div id="touch">
     <b>Ekranning chapi</b><span>yurish va rul, chetigacha sursangiz yuguradi</span>
     <b>Ekranning o'ngi</b><span>kamerani burish</span>
-    <b>Kichik xarita</b><span>bossangiz, katta xarita ochiladi</span>
+    <b>Kichik xarita</b><span>bosing, joyni belgilang — yo'l chizib beradi</span>
   </div>
   <div id="quality" role="radiogroup" aria-label="Grafika"><span>Grafika</span><button role="radio" data-q="yengil">Yengil</button><button role="radio" data-q="tez">Tez</button><button role="radio" data-q="orta">O'rtacha</button><button role="radio" data-q="chiroyli">Chiroyli</button></div>
   <p id="slow" hidden>Brauzeringizda videokartadan foydalanish o'chiq, shuning uchun o'yin juda sekin ishlaydi. Chrome'da Sozlamalar → Tizim bo'limida «Grafik tezlashtirish»ni (graphics acceleration) yoqing va brauzerni qayta oching.</p>
@@ -253,6 +269,10 @@ const CITY_CONFIG = {
 
   // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)
   custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7]],
+
+  // Navigator: yo'l sinflari narxi (kichigi afzal), burilishlar jarimasi (birlikda), yo'ldan chiqish chegarasi
+  // [mashina, piyoda], o'rtacha tezlik m/s [mashina, piyoda]
+  nav: { color: '#a63dff', cost: [1, 1.04, 1.12, 1.45, 1.9, 2.7], left: 16, right: 7, light: 7, turnBack: 46, off: [6.5, 7.5], pace: [13, 5.2], edge: 494 },
 
   // Al-Xorazmiy ko'chasi tunneli: o'q chizig'i, yarim eni va yopiq qismi
   tunnel: { ax: 96.52, az: -221, bx: 102.09, bz: -36, hw: 4.1, depth: 6 * M, roof0: -173.5, roof1: -81 },
@@ -1595,7 +1615,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'KeyF') toggleCar();
-  if (e.code === 'KeyM') hud.toggleMap();
+  if (e.code === 'KeyM' || e.code === 'Escape' && hud.mapOpen) hud.toggleMap();
   if (e.code === 'KeyG') nextTier();
   if (e.code === 'KeyH') { const h = document.getElementById('help'); h.style.display = h.style.display === 'none' ? '' : 'none'; }
 });
@@ -3735,7 +3755,7 @@ function buildTraffic() {
   const nodes = [], links = [], arcs = [];
   {
     const key = p => Math.round(p[0] * 10) * 20011 + Math.round(p[1] * 10), use = new Map(), roads = ROADS.filter(r => !r.type.rail && r.pts.length > 1).map(r => ({ r, pts: r.pts.map(p => [p[0], p[1]]) }));
-    for (const pts of [[[94.2, -221], [99.9, -36]], [[104.2, -36], [98.9, -221]]]) roads.push({ r: { cls: 0, type: {}, w: 8, oneway: true, deep: true }, pts });      // tunnel ichidagi yo'llar
+    for (const pts of [[[94.2, -221], [99.9, -36]], [[104.2, -36], [98.9, -221]]]) roads.push({ r: { cls: 0, type: {}, w: 8, oneway: true, deep: true, name: "Al-Xorazmiy ko'chasi" }, pts });      // tunnel ichidagi yo'llar
     const count = p => use.get(key(p)) ?? 0;
     for (const q of roads) for (const p of q.pts) use.set(key(p), count(p) + 1);
     // Boshqa yo'lning o'rtasiga tekkan, lekin umumiy nuqtasi yo'q uchlar: o'sha yo'lga nuqta qo'shiladi
@@ -3757,7 +3777,7 @@ function buildTraffic() {
       if (j < pts.length - 1 && count(pts[j]) < 2) continue;
       const p = pts.slice(i, j + 1); i = j; let len = 0; for (let k = 1; k < p.length; k++) len += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]);
       if (len < .05) continue;
-      const l = { a: node(p[0]), b: node(p.at(-1)), pts: p, cls: r.cls, w: r.w, sw: r.type.sw ?? 0, oneway: r.oneway, len, car: r.cls < 6, deep: r.deep, tracks: {} };
+      const l = { a: node(p[0]), b: node(p.at(-1)), pts: p, cls: r.cls, w: r.w, sw: r.type.sw ?? 0, oneway: r.oneway, len, car: r.cls < 6, deep: r.deep, name: r.name ?? '', tracks: {} };
       links.push(l); l.a.ends.push([l, 1]); l.b.ends.push([l, -1]); if (l.car) { l.a.cars++; l.b.cars++; }
     }
     for (const n of nodes) for (const [l] of n.ends) if (l.car) { if (n.cars > 2) n.rad = Math.max(n.rad, l.w / 2 * M + .45); if (n.ends.length > 2) n.prad = Math.max(n.prad, (l.w / 2 + l.sw * .5) * M); }
@@ -4168,8 +4188,192 @@ function buildTraffic() {
   }
   const each = (x, z, r, fn) => { if (enabled) for (const n of npc) if (n.live && Math.abs(n.pos.x - x) < r && Math.abs(n.pos.z - z) < r) fn(n); };
   function clear() { enabled = false; for (const n of npc) n.live = false; for (const p of peds) p.live = false; draw(); }
-  return { update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
+  return { track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
 }
+
+
+/* ════════════════════════════════════════════════════════════════════
+   14b. Navigator — xaritada belgilangan joygacha yo'l topadi va olib boradi.
+   Mashinada: polosalar grafi (bir tomonlama yo'l, burilish va svetofor hisobda),
+   piyoda: yo'lak va ko'chalar grafi. Yo'ldan chiqilsa, marshrut qayta tuziladi
+   ════════════════════════════════════════════════════════════════════ */
+const metres = u => { const m = u / M; return m >= 995 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : (m >= 95 ? Math.round(m / 10) * 10 : Math.max(5, Math.round(m / 5) * 5)) + ' m'; };
+const nav = (() => {
+  const N = CITY_CONFIG.nav, COLOR = N.color, me = () => (driving ? car : player);
+  let graph = null, goal = null, path = null, at = 0, lost = 0, wait = 0, mode = false, step = null, version = 0;
+
+  /* ── Graf: yopiq (ichida to'siq bor) va shahar bilan bog'lanmagan yo'llar chiqarib tashlanadi ── */
+  function prepare() {
+    const { arcs, links, nodes } = traffic, E = N.edge, inside = l => l.pts.every(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) < E);
+    /* Chiziq bo'ylab o'tib bo'lmaydigan joy bormi: hamma yon siljishda ham to'siqqa uriladi */
+    const shut = (n, at, r, sides) => { for (let k = 0; k <= n; k++) { const [x, z, dx, dz] = at(k); if (Math.max(Math.abs(x), Math.abs(z)) < E + 6 && sides.every(o => pushOut(x + dz * o, z - dx * o, r, .1, .5).hit)) return true; } return false; };
+    const along = (t, r, sides) => { const n = Math.ceil(t.len / .6), q = {}; return shut(n, k => { traffic.onTrack(t, t.len * k / n, q); return [q.x, q.z, q.dx, q.dz]; }, r, sides); };
+    const open = arcs.filter(a => a.link.deep || !along(traffic.laneTrack(a, 0), .3, [0, .35]) || !along(traffic.track(a.link.pts), .33, [0])), free = open.filter(a => inside(a.link)), into = new Map(nodes.map(n => [n, []])), from = new Map(nodes.map(n => [n, []]));
+    for (const a of free) { into.get(a.to).push(a.from); from.get(a.from).push(a.to); }
+    const flood = (s, next) => { const S = new Set([s]), q = [s]; while (q.length) for (const n of next(q.pop())) if (!S.has(n)) { S.add(n); q.push(n); } return S; };
+    const seed = free.filter(a => !a.link.cls && !a.link.deep).sort((a, b) => b.link.len - a.link.len)[0].from, out = flood(seed, n => from.get(n)), back = flood(seed, n => into.get(n)), core = n => out.has(n) && back.has(n);
+    // Chegaradan chiqib ketadigan yo'l: u yerdan shaharga qaytish yoki unga borib to'xtash mumkin, lekin orqali o'tilmaydi
+    open.forEach((a, i) => { a.id = i; a.through = inside(a.link) && core(a.from) && core(a.to); a.first = a.through || core(a.to); a.last = a.through || core(a.from); });
+    nodes.forEach((n, i) => { n.id = i; }); const g = { drive: open, start: [...new Set(open.filter(a => a.first).map(a => a.link))], stop: [...new Set(open.filter(a => a.last).map(a => a.link))] };
+    const pass = links.filter(l => {                // o'ng trotuar band bo'lsa chapi, u ham band bo'lsa yo'l cheti
+      if (l.cls > 7 || l.deep || !inside(l)) return false; l.foot = {};
+      for (const d of [1, -1]) l.foot[d] = (side(l) ? [1, -1, .6, -.6] : [0]).find(k => !along(footLine(l, d, k), .1, [0, .3, -.3])); return l.foot[1] !== undefined && l.foot[-1] !== undefined;
+    }), ends = new Map(nodes.map(n => [n, []])); for (const l of pass) { ends.get(l.a).push(l.b); ends.get(l.b).push(l.a); }
+    const feet = flood(seed, n => ends.get(n)), water = MAP.water.map(w => { const r = w.slice(1).map(r => unpack(r)), xs = r[0].map(p => p[0]), zs = r[0].map(p => p[1]); return { r, b: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] }; }); g.walk = pass.filter(l => feet.has(l.a)); g.size = nodes.length;
+    g.wet = (x, z) => water.some(({ r: rings, b }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && rings.reduce((odd, r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; }, false));
+    return g;
+  }
+  /* Piyoda chizig'i: katta ko'chada o'ng trotuar, qolganida yo'l o'rtasi */
+  const side = l => (l.car && l.cls < 4 ? l.w / 2 + Math.max(l.sw, 1) * .5 : 0) * M;
+  const footLine = (l, d, k = l.foot[d]) => { const o = side(l) * k; return traffic.shifted(l, d, o, o ? Math.min(l.len * .3, (d > 0 ? l.a : l.b).prad) : 0, o ? Math.min(l.len * .3, (d > 0 ? l.b : l.a).prad) : 0); };
+  /* Eng yaqin yo'l: orada bino yoki suv bo'lmagani afzal. yaw berilsa, mashina qarab turgan yo'nalishdagisi yaxshiroq */
+  function nearest(list, x, z, yaw) {
+    const top = []; let limit = 1e9;
+    for (const l of list) {
+      let best = limit, hit = null;
+      for (let i = 1; i < l.pts.length; i++) {
+        const [a, b] = [l.pts[i - 1], l.pts[i]], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), px = a[0] + dx * t, pz = a[1] + dz * t;
+        let d = Math.max(0, Math.hypot(x - px, z - pz) - (l.car ? l.w / 2 * M : 0)); if (d > best) continue;
+        if (yaw !== undefined) { const c = Math.cos(yaw - Math.atan2(dx, dz)); d += l.oneway ? (1 - c) * .9 : (1 - Math.abs(c)) * .9; }
+        if (d < best) { best = d; hit = { l, x: px, z: pz, d }; }
+      }
+      if (hit) { top.push(hit); top.sort((a, b) => a.d - b.d); if (top.length > 7) top.pop(); limit = Math.min(top[0].d * 1.6 + 6, top.length > 6 ? top[6].d : 1e9); }
+    }
+    for (const h of top) h.wall = h.d > .3 && walled(h.x, h.z, x, z); return top.find(h => !h.wall && h.d < top[0].d * 1.6 + 6) ?? top[0];
+  }
+  function walled(x0, z0, x1, z1) { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .5), sea = !graph.wet(x0, z0); for (let i = 1; i < n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, i / n); if (solidAt(x, .45, z) || sea && i % 3 === 0 && graph.wet(x, z)) return true; } return solidAt(x1, .45, z1); }
+  const project = (t, x, z, from = 0, to = 1e9) => {      // izdagi eng yaqin nuqta: [masofa, s]
+    let best = 1e9, s = from; const { p, c, n } = t;
+    for (let i = 1; i < n; i++) { if (c[i] < from || c[i - 1] > to) continue; const a = i * 2 - 2, dx = p[a + 2] - p[a], dz = p[a + 3] - p[a + 1], k = clamp(((x - p[a]) * dx + (z - p[a + 1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(x - p[a] - dx * k, z - p[a + 1] - dz * k); if (d < best) { best = d; s = c[i - 1] + (c[i] - c[i - 1]) * k; } }
+    return [best, s];
+  };
+  const heap = () => { const h = []; return { get size() { return h.length; },
+    push(k, v) { let i = h.push([k, v]) - 1; while (i) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } },
+    pop() { const r = h[0], e = h.pop(); if (h.length) { h[0] = e; let i = 0; for (;;) { let c = i * 2 + 1; if (c >= h.length) break; if (c + 1 < h.length && h[c + 1][0] < h[c][0]) c++; if (h[i][0] <= h[c][0]) break; [h[c], h[i]] = [h[i], h[c]]; i = c; } } return r; } }; };
+  const cut = (t, a, b) => { const o = traffic.onTrack(t, a, {}), e = traffic.onTrack(t, b, {}), r = [[o.x, o.z]]; for (let i = 0; i < t.n; i++) if (t.c[i] > a + .01 && t.c[i] < b - .01) r.push([t.p[i * 2], t.p[i * 2 + 1]]); r.push([e.x, e.z]); return r; };
+  const whole = t => cut(t, 0, t.len);
+
+  function byCar(x, z, yaw, G) {
+    const { laneTrack, joint, track } = traffic, A = nearest(graph.start, x, z, yaw), B = nearest(graph.stop, G.x, G.z), of = (l, k) => graph.drive.filter(a => a.link === l && a[k]), ends = new Map(of(B.l, 'last').map(b => [b, project(laneTrack(b, 0), G.x, G.z)[1]]));
+    const cost = new Float64Array(graph.drive.length).fill(1e18), prev = new Array(graph.drive.length), h = heap(), w = a => N.cost[a.link.cls]; let best = 1e18, last = null, lastPrev = null;
+    const finish = (b, c, p) => { if (c < best) { best = c; last = b; lastPrev = p; } }, start = new Map();
+    for (const a of of(A.l, 'first')) {
+      const t = laneTrack(a, 0), s = project(t, x, z)[1], q = traffic.onTrack(t, s, {}), against = yaw !== undefined && q.dx * Math.sin(yaw) + q.dz * Math.cos(yaw) < -.2 ? N.turnBack : 0; start.set(a, s);
+      if (ends.has(a) && ends.get(a) >= s) finish(a, against + (ends.get(a) - s) * w(a), null);
+      const c = against + (t.len - s) * w(a); if (c < cost[a.id]) { cost[a.id] = c; h.push(c, a); }
+    }
+    while (h.size) {
+      const [c, a] = h.pop(); if (c > cost[a.id]) continue; if (c >= best) break;
+      for (const b of a.to.out) {
+        if (b.id === undefined || graph.drive[b.id] !== b) continue; const t = wrap(b.h0 - a.h1), k = a.to.cars > 2, turn = b.link === a.link ? N.turnBack : Math.abs(t) > 2.6 ? N.turnBack * .7 : !k ? 0 : t > .6 ? N.left : t < -.6 ? N.right : 1;
+        const e = c + turn + (a.signal ? N.light : 0); if (ends.has(b)) finish(b, e + ends.get(b) * w(b), a); if (!b.through) continue;
+        const f = e + b.link.len * w(b); if (f < cost[b.id]) { cost[b.id] = f; prev[b.id] = a; h.push(f, b); }
+      }
+    }
+    if (!last) return null;
+    const list = [last]; for (let a = lastPrev; a; a = prev[a.id]) { list.unshift(a); if (list.length > 4000) return null; }
+    // Izlar va burilishlar bitta silliq chiziqqa ulanadi
+    const pts = [], marks = [], add = r => { for (const p of r) if (!pts.length || Math.hypot(p[0] - pts.at(-1)[0], p[1] - pts.at(-1)[1]) > .03) pts.push(p); }, length = () => { let s = 0; for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return s; };
+    let lane = 0, s0 = start.get(list[0]);
+    const lanes = list.map((a, i) => { const b = list[i + 1], t = b ? wrap(b.h0 - a.h1) : -1; return lane = b && Math.abs(t) < .6 ? Math.min(lane, a.lanes - 1) : t > 0 ? a.lanes - 1 : 0; });
+    list.forEach((a, i) => {
+      const t = laneTrack(a, lanes[i]), e = i === list.length - 1 ? clamp(ends.get(a), .05, t.len) : t.len; add(cut(t, i ? 0 : Math.min(s0, e - .02), e));
+      const b = list[i + 1]; if (!b) return; const j = joint(t, laneTrack(b, lanes[i + 1])), from = length(); if (j) add(whole(j));
+      if (a.to.cars > 2 || b.link === a.link) marks.push({ a: from, b: length(), ring: a.ring || b.ring, name: b.link.name, deep: b.link.deep && !a.link.deep });
+      else if (marks.length && !marks.at(-1).name) marks.at(-1).name = b.link.name;
+    });
+    const T = track(pts), H = s => { const q = traffic.onTrack(T, clamp(s, 0, T.len), {}); return Math.atan2(q.dx, q.dz); }, steps = [];
+    for (let i = 0; i < marks.length;) {           // yaqin tugunlar bitta chorraha hisoblanadi
+      const g = { ...marks[i++] }; while (i < marks.length && (marks[i].a - g.b < 5 || g.ring && marks[i].ring)) { g.b = marks[i].b; g.ring ||= marks[i].ring; g.deep ||= marks[i].deep; g.name = marks[i].name; i++; }
+      let turn = 0, y = H(g.a - 2.5); for (let s = g.a - 2; s <= g.b + 2.5; s += .4) { const v = H(s); turn += wrap(v - y); y = v; }
+      if (g.ring) turn = wrap(turn); const k = Math.abs(turn), side = turn > 0 ? 'chap' : "o'ng";
+      const kind = g.deep ? 'tunnel' : k > 2.5 ? 'orqa' : k < .5 ? (g.ring ? 'togri' : '') : side, soft = k < .95;
+      if (kind) steps.push({ s: g.a, end: g.b, turn, kind, name: g.name, text: kind === 'tunnel' ? 'Tunnelga tushing' : (g.ring ? 'Aylanmadan ' : '') + (kind === 'orqa' ? 'orqaga qayting' : kind === 'togri' ? "to'g'riga" : `${soft && !g.ring ? 'sal ' : ''}${side === 'chap' ? 'chapga' : "o'ngga"} buriling`) });
+    }
+    return { t: T, steps, leg: Math.hypot(G.x - pts.at(-1)[0], G.z - pts.at(-1)[1]), wall: !!B.wall };
+  }
+
+  function onFoot(x, z, G) {
+    const { walk } = graph, A = nearest(walk, x, z), B = nearest(walk, G.x, G.z), { track } = traffic, ok = new Set(walk), line = footLine;
+    const cost = new Float64Array(graph.size).fill(1e18), prev = [], h = heap(), to = (l, d) => (d > 0 ? l.b : l.a), w = l => (l.cls > 5 ? 1 : l.cls === 0 ? 1.12 : 1.04), dirs = [1, -1]; let best = 1e18, end = null;
+    const first = dirs.map(d => { const t = line(A.l, d); return { d, t, s: project(t, x, z)[1] }; }), final = dirs.map(d => { const t = line(B.l, d); return { d, t, s: project(t, G.x, G.z)[1] }; });
+    for (const f of first) { const n = to(A.l, f.d), c = (f.t.len - f.s) * w(A.l); if (c < cost[n.id]) { cost[n.id] = c; prev[n.id] = { l: A.l, d: f.d, first: f }; h.push(c, n); } if (A.l === B.l) { const e = final.find(e => e.d === f.d); if (e.s >= f.s && e.s - f.s < best) { best = e.s - f.s; end = { direct: [f, e] }; } } }
+    while (h.size) {
+      const [c, n] = h.pop(); if (c > cost[n.id]) continue; if (c >= best) break;
+      for (const [l, d] of n.ends) if (ok.has(l)) { if (l === B.l) { const e = final.find(e => e.d === d), k = c + e.s; if (k < best) { best = k; end = { n, e }; } } const m = to(l, d), k = c + l.len * w(l); if (k < cost[m.id]) { cost[m.id] = k; prev[m.id] = { l, d, from: n }; h.push(k, m); } }
+    }
+    if (!end) return null;
+    let parts = []; if (end.direct) parts = [cut(end.direct[0].t, end.direct[0].s, end.direct[1].s)];
+    else { parts.unshift(cut(end.e.t, 0, end.e.s)); for (let n = end.n, i = 0; n && i < 4000; i++) { const p = prev[n.id]; parts.unshift(p.first ? cut(p.first.t, p.first.s, p.first.t.len) : whole(line(p.l, p.d))); n = p.from; } }
+    const pts = []; for (const q of parts.flat()) if (!pts.length || Math.hypot(q[0] - pts.at(-1)[0], q[1] - pts.at(-1)[1]) > .03) pts.push(q); 
+    for (let k = 0; k < 3; k++) for (let i = 1; i < pts.length - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], u = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]); if (Math.min(u, v) < 3 && ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (u * v || 1) < -.1) pts.splice(i--, 1); }
+    if (pts.length < 2) pts.push([pts[0][0] + .05, pts[0][1]]);
+    return { t: track(pts), steps: [], leg: Math.hypot(G.x - pts.at(-1)[0], G.z - pts.at(-1)[1]), wall: !!B.wall };
+  }
+  const plan = (byWheels, o, G) => { graph ??= prepare(); return byWheels ? byCar(o.pos.x, o.pos.z, driving ? o.heading : undefined, G) : onFoot(o.pos.x, o.pos.z, G); };
+  function route() { const o = me(); mode = driving; path = plan(driving, o, goal); at = lost = 0; step = null; wait = 1; version++; }
+
+  /* ── Yerdagi strelkalar va manzil ustuni ── */
+  const chev = new THREE.BufferGeometry(), MAX = 26; { const y = 0, v = [[-1, -1.25], [0, .15], [1, -1.25], [1, -.2], [0, 1.25], [-1, -.2]].map(([x, z]) => [x, y, z]).flat(); chev.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); chev.setIndex([0, 5, 1, 5, 4, 1, 1, 4, 2, 4, 3, 2]); }
+  const paint = new THREE.MeshBasicMaterial({ color: COLOR, transparent: true, opacity: .9, depthWrite: false, side: THREE.DoubleSide }), arrows = new THREE.InstancedMesh(chev, paint, MAX); arrows.frustumCulled = false; arrows.count = 0; arrows.renderOrder = 2; arrows.visible = false;
+  const pillar = new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, .5, 0), tint = new THREE.Color(COLOR), rgba = []; for (let i = 0; i < pillar.attributes.position.count; i++) rgba.push(tint.r, tint.g, tint.b, pillar.attributes.position.getY(i) > .5 ? 0 : .42); pillar.setAttribute('color', new THREE.Float32BufferAttribute(rgba, 4));
+  const beam = new THREE.Mesh(pillar, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })), ring = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 36).rotateX(-Math.PI / 2), paint); beam.renderOrder = ring.renderOrder = 6; beam.visible = ring.visible = false; beam.frustumCulled = false;
+  scene.add(arrows, beam, ring);
+  const m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P3 = new THREE.Vector3(), S3 = new THREE.Vector3(), q0 = {}, q1 = {};
+  function ground() {
+    const o = me(), gap = driving ? 2.7 : 1.3, size = driving ? .66 : .30, near = driving ? 3.2 : 1.6, T = path?.t; let n = 0, y = o.pos.y;
+    if (T) for (let s = Math.ceil((at + near) / gap) * gap; s < T.len - .4 && n < MAX; s += gap) {
+      traffic.onTrack(T, s, q0); traffic.onTrack(T, Math.min(T.len, s + .6), q1); y = groundAt(q0.x, q0.z, y); const y1 = groundAt(q1.x, q1.z, y), k = size * clamp((s - at - near + .6) / 1.5, .25, 1) * clamp((MAX - n) / 7, .2, 1);
+      E.set(-Math.atan2(y1 - y, .6), Math.atan2(q0.dx, q0.dz), 0); arrows.setMatrixAt(n++, m4.compose(P3.set(q0.x, y + .045, q0.z), Q.setFromEuler(E), S3.set(k, k, k)));
+    }
+    arrows.count = n; arrows.visible = n > 0; arrows.instanceMatrix.needsUpdate = true;
+  }
+  function flag() { beam.visible = ring.visible = !!goal; if (!goal) return; const y = groundAt(goal.x, goal.z, 0), r = Math.max(1.1, Math.min(goal.free, 6)); beam.position.set(goal.x, y, goal.z); beam.scale.set(r, 62, r); ring.position.set(goal.x, y + .05, goal.z); ring.scale.set(r * 1.25, 1, r * 1.25); }
+
+  const box = document.getElementById('nav'), big = box.querySelector('b'), sub = box.querySelector('p'), left = box.querySelector('small'), icon = box.querySelector('path'); let shown = '';
+  const ICON = { chap: 'M17 20v-7a4 4 0 0 0-4-4H5M10 4 5 9l5 5', "o'ng": 'M7 20v-7a4 4 0 0 1 4-4h8M14 4l5 5-5 5', orqa: 'M17 20V10a5 5 0 0 0-10 0v7M3 13l4 4 4-4', togri: 'M12 20V4M6 10l6-6 6 6', tunnel: 'M4 20v-7a8 8 0 0 1 16 0v7M12 10v9M9 16l3 3 3-3', manzil: 'M6 21V4h12l-3 4 3 4H6' };
+  function banner(kind, head, text, rest, spin = 0) {
+    const k = [kind, head, text, rest, Math.round(spin / 5)].join('|'); if (k === shown) return; shown = k;
+    if (icon.getAttribute('d') !== ICON[kind]) icon.setAttribute('d', ICON[kind]); icon.parentNode.style.transform = spin ? `rotate(${Math.round(spin / 5) * 5}deg)` : ''; big.textContent = head; sub.textContent = text; left.textContent = rest;
+  }
+  function visible() { box.hidden = !goal; document.body.classList.toggle('nav', !!goal); if (!goal) shown = ''; }
+  function clear() { goal = path = step = null; arrows.visible = false; version++; flag(); visible(); }
+
+  return {
+    color: COLOR, get goal() { return goal; }, get path() { return path; }, get at() { return at; }, get version() { return version; }, get step() { return step; }, get graph() { return graph ??= prepare(); }, ready() { graph ??= prepare(); }, plan, clear,
+    /* Belgi: bino ichi bo'lsa, yetib borish radiusi bino chetigacha kattalashadi; suv ustida bo'lsa, eng yaqin yo'lga suriladi */
+    set(x, z, name = '', reach = 0) {
+      graph ??= prepare(); x = clamp(x, -N.edge, N.edge); z = clamp(z, -N.edge, N.edge);
+      if (!name && graph.wet(x, z)) { const q = nearest(graph.walk, x, z); x = q.x; z = q.z; }
+      let free = 0; if (pushOut(x, z, .15, .1, .6).hit) for (free = .5; free < 30; free += .5) { let ok = false; for (let i = 0; i < 16 && !ok; i++) ok = !pushOut(x + Math.cos(i / 8 * Math.PI) * free, z + Math.sin(i / 8 * Math.PI) * free, .15, .1, .6).hit; if (ok) break; }
+      const road = nearest(graph.stop, x, z); goal = { x, z, name: name || (road.l.name && Math.hypot(road.x - x, road.z - z) < 14 ? road.l.name : ''), title: name || road.l.name || 'Belgilangan joy', free, r: Math.max(2.2, free + 1.4, Math.min(reach, 18) * .75) };
+      route(); flag(); visible(); return goal;
+    },
+    /* Ikki xil yurish uchun masofa va taxminiy vaqt */
+    trip() {
+      if (!goal) return null; const o = me(), c = plan(true, o, goal), w = plan(false, o, goal), len = p => p.t.len + p.leg, mins = (p, v) => Math.max(1, Math.round(len(p) / M / v / 60)); return { car: c && { len: c.t.len, min: mins(c, N.pace[0]) }, walk: w && { len: len(w), min: mins(w, N.pace[1]) } };
+    },
+    update(dt) {
+      if (!goal) return; const o = me(), x = o.pos.x, z = o.pos.z, far = Math.hypot(goal.x - x, goal.z - z); wait -= dt;
+      if (mode !== driving) route();
+      if (path) {
+        const [d, s] = project(path.t, x, z, at - 3, at + 14); if (d < N.off[driving ? 0 : 1]) at = Math.max(at - 6, s);
+        lost = d > N.off[driving ? 0 : 1] || driving && car.vf > 2 && s < at - .5 ? lost + dt : 0; const start = at < .5 && d > 3;      // yo'l boshiga yetguncha qayta tuzilmaydi
+        if (lost > (start ? 4 : .9) && wait < 0) route();
+      }
+      const T = path?.t, rest = T ? T.len - at : far, leg = path?.leg ?? 0;
+      if (far < goal.r + (driving ? 2.5 : 0) || !driving && path?.wall && rest < 1.6 && leg < 34 || driving && rest < 3.2 && leg < goal.r + 9 && car.kmh < 60) { const n = goal.name; clear(); hud.say(n ? `Yetib keldingiz: ${n}` : 'Yetib keldingiz', 4.5); return; }
+      ground(); step = path?.steps.find(g => g.end > at + .2) ?? null; const total = metres(rest + leg);
+      if (driving && step) banner(step.kind, metres(Math.max(0, step.s - at)), step.text[0].toUpperCase() + step.text.slice(1) + (step.name && step.kind !== 'orqa' ? `, ${step.name}` : ''), total);
+      else if (driving && rest < 6 && leg >= goal.r + 9) banner('manzil', metres(far), "Yo'l shu yerda tugaydi, u yog'iga piyoda boring", total);
+      else if (driving) banner('manzil', metres(rest), goal.title, total);
+      else {                                       // piyoda: strelka kameraga nisbatan qayerga yurishni ko'rsatadi
+        let tx = goal.x, tz = goal.z; if (T && rest > 2.5) { traffic.onTrack(T, Math.min(T.len, at + 4), q0); tx = q0.x; tz = q0.z; }
+        const a = wrap(Math.atan2(tx - x, tz - z) - input.yaw); banner('togri', total, goal.title, 'piyoda', -a / DEG);
+      }
+    },
+  };
+})();
 
 
 /* ════════════════════════════════════════════════════════════════════
@@ -4224,31 +4428,45 @@ function updateCamera(dt) {
 const hud = (() => {
   const $ = id => document.getElementById(id);
   const mini = $('mini').querySelector('canvas'), g = mini.getContext('2d', { willReadFrequently: true }), big = $('big').querySelector('canvas'), bg = big.getContext('2d', { willReadFrequently: true });
-  const R = 545, S = quality.tex < 1 ? 1.4 : 2, base = canvasOf(R * 2 * S);
+  const GROUND = '#23404f', R = 545, S = quality.tex < 1 ? 1.4 : 2, base = canvasOf(R * 2 * S);
   const speed = $('speed'), num = speed.querySelector('b'), bar = speed.querySelector('i'), street = $('street'), hint = $('hint'), place = $('place');
   const named = ROADS.filter(r => r.name && r.cls < 8);
-  let clock = 0, miniClock = 0, bigClock = 0, lastPlace = '', placeUntil = 0, sayUntil = 0, now = 0;
+  let clock = 0, miniClock = 0, lastPlace = '', placeUntil = 0, sayUntil = 0, now = 0;
 
-  function drawBase() {
-    base.width = base.height = R * 2 * S;
-    const c = base.getContext('2d'); c.fillStyle = '#23404f'; c.fillRect(0, 0, base.width, base.height);
-    c.setTransform(S, 0, 0, S, R * S, R * S); c.lineJoin = c.lineCap = 'round';
-    const trace = pts => { pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
-    const fill = (rings, k) => { c.fillStyle = k; c.beginPath(); rings.forEach(r => { trace(r); c.closePath(); }); c.fill('evenodd'); };
-    const line = (pts, w, k) => { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); trace(pts); c.stroke(); };
+  /* Shahar xaritasi: c allaqachon dunyo koordinatasiga sozlangan. win berilsa, faqat ko'rinadigan qismi chiziladi */
+  function paint(c, win) {
+    c.lineJoin = c.lineCap = 'round';
+    const trace = pts => { pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); }, out = b => win && (b[0] > win[2] || b[2] < win[0] || b[1] > win[3] || b[3] < win[1]);
+    const span = pts => { const b = [1e9, 1e9, -1e9, -1e9]; for (const [x, z] of pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], z); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], z); } return b; };
+    const fill = (rings, k) => { if (out(span(rings[0]))) return; c.fillStyle = k; c.beginPath(); rings.forEach(r => { trace(r); c.closePath(); }); c.fill('evenodd'); };
+    const line = (pts, w, k) => { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); trace(pts); c.stroke(); }, road = (r, w, k) => { if (!out(r.box ??= span(r.pts))) line(r.pts, w, k); };
     for (const p of MAP.greens) fill([unpack(p, 1)], p[0] === 2 ? '#3f7d5c' : '#3d7350');
     for (const w of MAP.water) fill(w.slice(1).map(r => unpack(r)), '#3aa6cf');
-    for (const r of ROADS) if (r.type.path) line(r.pts, .7, '#5e7f77');
-    for (const r of ROADS) if (r.type.rail) line(r.pts, 1, '#12242e');
+    for (const r of ROADS) if (r.type.path) road(r, .7, '#5e7f77');
+    for (const r of ROADS) if (r.type.rail) road(r, 1, '#12242e');
     const q = MAP.rects;
     c.fillStyle = '#4e6b7a';
-    for (let i = 0; i < q.length; i += 7) { c.save(); c.translate(q[i] / 10, q[i + 1] / 10); c.rotate(-q[i + 4] * DEG); c.fillRect(-q[i + 2] / 20, -q[i + 3] / 20, q[i + 2] / 10, q[i + 3] / 10); c.restore(); }
+    for (let i = 0; i < q.length; i += 7) { const x = q[i] / 10, z = q[i + 1] / 10, e = (q[i + 2] + q[i + 3]) / 20; if (out([x - e, z - e, x + e, z + e])) continue; c.save(); c.translate(x, z); c.rotate(-q[i + 4] * DEG); c.fillRect(-q[i + 2] / 20, -q[i + 3] / 20, q[i + 2] / 10, q[i + 3] / 10); c.restore(); }
     for (const p of MAP.polys) fill([unpack(p, 2)], '#4e6b7a');
     for (const v of Object.values(MAP.lm)) fill([unpack(v[5])], '#e08b57');
-    for (let k = 5; k >= 0; k--) for (const r of ROADS) if (r.cls === k) line(r.pts, r.type.mw, r.type.mini);
+    for (let k = 5; k >= 0; k--) for (const r of ROADS) if (r.cls === k) road(r, r.type.mw, r.type.mini);
     for (const b of BRIDGES) line([-1, 1].map(q => [b.x + b.s * b.e * q * M, b.z + b.c * b.e * q * M]), 2.4, '#eef2f0');
     c.setLineDash([3, 3]); line([[TUN.ax, TUN.az], [TUN.bx, TUN.bz]], 5, '#f6b73c'); c.setLineDash([]);
   }
+  function drawBase() {
+    base.width = base.height = R * 2 * S;
+    const c = base.getContext('2d'); c.fillStyle = GROUND; c.fillRect(0, 0, base.width, base.height); c.setTransform(S, 0, 0, S, R * S, R * S); paint(c);
+  }
+  /* Marshrutning qolgan qismi: to = dunyo → ekran */
+  function drawRoute(c, to, w, end = 1e9) {
+    const p = nav.path, G = nav.goal, o = driving ? car : player; if (!G) return; c.lineJoin = c.lineCap = 'round';
+    const stroke = (pts, dash) => { c.setLineDash(dash ? [.1, w * 1.9] : []); for (const [k, col] of [[1.75, '#fff'], [1, nav.color]]) { c.strokeStyle = col; c.lineWidth = w * k; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.stroke(); } c.setLineDash([]); };
+    if (!p) return stroke([to(o.pos.x, o.pos.z), to(G.x, G.z)], true);
+    const t = p.t, a = traffic.onTrack(t, nav.at, {}), first = to(a.x, a.z), pts = [first]; for (let i = 0; i < t.n && t.c[i] < nav.at + end; i++) if (t.c[i] > nav.at) pts.push(to(t.p[i * 2], t.p[i * 2 + 1]));
+    if (Math.hypot(a.x - o.pos.x, a.z - o.pos.z) > 4) stroke([to(o.pos.x, o.pos.z), first], true);
+    if (p.leg > 2.5 && t.len - nav.at < end) stroke([pts.at(-1), to(G.x, G.z)], true); if (pts.length > 1) stroke(pts);
+  }
+  const pin = (c, x, y, r) => { c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - r * .5, y - r * .9, x - r, y - r * 1.2, x - r, y - r * 1.9); c.arc(x, y - r * 1.9, r, Math.PI, 0); c.bezierCurveTo(x + r, y - r * 1.2, x + r * .5, y - r * .9, x, y); c.closePath(); c.fillStyle = nav.color; c.strokeStyle = '#fff'; c.lineWidth = r * .28; c.fill(); c.stroke(); c.beginPath(); c.arc(x, y - r * 1.9, r * .38, 0, 7); c.fillStyle = '#fff'; c.fill(); };
   const arrow = (c, r, color) => { c.beginPath(); c.moveTo(0, -r); c.lineTo(r * .72, r * .8); c.lineTo(0, r * .42); c.lineTo(-r * .72, r * .8); c.closePath(); c.fillStyle = color; c.strokeStyle = '#0b2f45'; c.lineWidth = r * .22; c.stroke(); c.fill(); };
   const dot = (c, x, y, r, color) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = color; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); };
   const carIcon = (c, x, y, a, color) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = color; c.strokeStyle = '#0b2f45'; c.lineWidth = 3; c.beginPath(); c.roundRect(-8, -13, 16, 26, 5); c.fill(); c.stroke(); c.restore(); };
@@ -4260,24 +4478,93 @@ const hud = (() => {
     g.translate(W / 2, cy); g.rotate(phi); g.scale(z, z); g.translate(-o.pos.x, -o.pos.z); g.drawImage(base, -R, -R, R * 2, R * 2);
     g.setTransform(1, 0, 0, 1, 0, 0);
     const to = (x, y) => { const dx = (x - o.pos.x) * z, dy = (y - o.pos.z) * z; return [W / 2 + dx * co - dy * si, cy + dx * si + dy * co]; };
+    drawRoute(g, to, touch.on ? 5 : 7, 220);
     for (const l of CITY_CONFIG.landmarks) { const [x, y] = to(l.x, l.z); if (x > 10 && x < W - 10 && y > 10 && y < H - 10) dot(g, x, y, 8, '#ffc53d'); }
     for (const q of cars) if (!driving || q !== car) { const [x, y] = to(q.pos.x, q.pos.z); carIcon(g, clamp(x, 18, W - 18), clamp(y, 18, H - 18), phi - q.heading + Math.PI, q.spec.icon); }
+    if (nav.goal) { const [x, y] = to(nav.goal.x, nav.goal.z), r = touch.on ? 11 : 15; pin(g, clamp(x, 20, W - 20), clamp(y, r * 3 + 4, H - 6), r); }
     const [nx, ny] = to(o.pos.x, o.pos.z - 1000); const k = Math.min((W / 2 - 18) / Math.abs(nx - W / 2 || 1), (ny < cy ? cy - 18 : H - cy - 18) / Math.abs(ny - cy || 1));
     g.fillStyle = '#fff'; g.font = '700 24px Rubik, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeStyle = '#0b2f45'; g.lineWidth = 5;
     g.strokeText('Sh', W / 2 + (nx - W / 2) * k, cy + (ny - cy) * k); g.fillText('Sh', W / 2 + (nx - W / 2) * k, cy + (ny - cy) * k);
     g.save(); g.translate(W / 2, cy); g.rotate(phi - o.heading + Math.PI); arrow(g, 15, '#fff'); g.restore();
   }
-  function drawBig() {
-    const W = big.width, k = W / 1040, to = (x, z) => [W / 2 + x * k, W / 2 + z * k], o = driving ? car : player;
-    bg.setTransform(1, 0, 0, 1, 0, 0); bg.fillStyle = '#23404f'; bg.fillRect(0, 0, W, W); bg.drawImage(base, W / 2 - R * k, W / 2 - R * k, R * 2 * k, R * 2 * k);
-    bg.font = '700 21px Rubik, sans-serif'; bg.textBaseline = 'middle'; bg.lineJoin = 'round';
-    for (const l of CITY_CONFIG.landmarks) {
-      const [x, y] = to(l.x, l.z), left = x > W * .72 || l.id === 'hokimiyat' || l.id === 'muzey' || l.id === 'bozor' || l.id === 'temur' || l.id === 'mbog'; dot(bg, x, y, 9, '#ffc53d');
-      bg.textAlign = left ? 'right' : 'left'; bg.strokeStyle = '#0b2f45'; bg.lineWidth = 6; const tx = x + (left ? -16 : 16);
-      bg.strokeText(l.name, tx, y); bg.fillStyle = '#fff'; bg.fillText(l.name, tx, y);
+
+  /* ── Katta xarita: surish, kattalashtirish (ikki barmoq, g'ildirak, tugma), bosilgan joyga belgi ── */
+  const view = { x: 0, z: 0, k: 1, fly: null, still: 0, crisp: false, dirty: true }, sheet = canvasOf(1), fingers = new Map(), spots = []; let VW = 1, VH = 1, pr = 1, moved = 0, since = 0, fresh = false;
+  const least = () => Math.min(VW, VH) / 1030, screen = (x, z) => [(x - view.x) * view.k + VW / 2, (z - view.z) * view.k + VH / 2];
+  function settle() {
+    view.k = clamp(view.k, least(), 7); const ex = Math.max(0, 515 - VW / 2 / view.k), ez = Math.max(0, 515 + 100 / view.k - VH / 2 / view.k); view.x = clamp(view.x, -ex, ex); view.z = clamp(view.z, -ez, ez);
+    view.dirty = true; view.crisp = false; view.still = 0;
+  }
+  function sizeBig() { VW = innerWidth; VH = innerHeight; pr = Math.min(devicePixelRatio || 1, quality.tex < 1 ? 1.5 : 2); big.width = VW * pr | 0; big.height = VH * pr | 0; settle(); }
+  function zoomAt(x, y, f) { const wx = view.x + (x - VW / 2) / view.k, wz = view.z + (y - VH / 2) / view.k; view.k = clamp(view.k * f, least(), 7); view.x = wx - (x - VW / 2) / view.k; view.z = wz - (y - VH / 2) / view.k; view.fly = null; settle(); }
+  function flyTo(x, z, k) { k = clamp(k, least(), 7); if (calm) { Object.assign(view, { x, z, k }); settle(); } else view.fly = { t: 0, from: [view.x, view.z, view.k], to: [x, z, k] }; }
+  function frameRoute(force) {                     // marshrut to'liq ko'rinsin
+    const o = (driving ? car : player).pos, b = [Math.min(o.x, nav.goal.x), Math.min(o.z, nav.goal.z), Math.max(o.x, nav.goal.x), Math.max(o.z, nav.goal.z)], t = nav.path?.t;
+    if (t) for (let i = 0; i < t.n; i++) if (t.c[i] >= nav.at) { b[0] = Math.min(b[0], t.p[i * 2]); b[2] = Math.max(b[2], t.p[i * 2]); b[1] = Math.min(b[1], t.p[i * 2 + 1]); b[3] = Math.max(b[3], t.p[i * 2 + 1]); }
+    const top = 78, foot = $('trip').offsetHeight + 40, side = VW > 700 ? 90 : 34, [ax, ay] = screen(b[0], b[1]), [bx, by] = screen(b[2], b[3]); if (!force && ax > side - 12 && bx < VW - side + 12 && ay > top - 12 && by < VH - foot + 12) return;
+    const k = Math.min((VW - side * 2) / Math.max(20, b[2] - b[0]), (VH - top - foot) / Math.max(20, b[3] - b[1]), 2.4); flyTo((b[0] + b[2]) / 2, (b[1] + b[3]) / 2 + (foot - top) / 2 / Math.max(k, least()), k);
+  }
+  function trip() {
+    const G = nav.goal, T = G && nav.trip(), way = (label, w) => (w ? `${label} ${metres(w.len)}, ${w.min} daqiqa` : ''); $('trip').classList.toggle('set', !!G);
+    $('tripName').textContent = G ? G.title : 'Qayerga boramiz?'; $('tripInfo').textContent = G ? [way('Mashinada', T.car), way('Piyoda', T.walk)][driving ? 'slice' : 'reverse']().filter(Boolean).join('\n') : "Xaritada joyni bosing, yo'lni o'zim chizib beraman";
+    $('tripGo').textContent = fresh ? 'Boshlash' : 'Davom etish'; view.dirty = true;
+  }
+  function pick(x, y) {
+    const G = nav.goal, near = touch.on ? 27 : 18; if (G) { const [gx, gy] = screen(G.x, G.z); if (Math.hypot(x - gx, y - gy + 16) < near + 2) { nav.clear(); trip(); return; } }
+    let hit = null, best = near; for (const l of CITY_CONFIG.landmarks) { const [lx, ly] = screen(l.x, l.z), d = Math.hypot(x - lx, y - ly); if (d < best) { best = d; hit = l; } } hit ??= spots.find(s => x > s.b[0] && x < s.b[2] && y > s.b[1] && y < s.b[3])?.l;
+    fresh = true; if (hit) nav.set(hit.x, hit.z, hit.name, hit.r); else nav.set(view.x + (x - VW / 2) / view.k, view.z + (y - VH / 2) / view.k);
+    trip(); frameRoute();
+  }
+  big.addEventListener('pointerdown', e => { big.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) { moved = 0; since = performance.now(); } else moved = 99; view.fly = null; });
+  big.addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId); if (!f) return; const dx = e.clientX - f[0], dy = e.clientY - f[1];
+    if (fingers.size > 1) { const o = [...fingers].find(([id]) => id !== e.pointerId)[1], d0 = Math.hypot(f[0] - o[0], f[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]); f[0] = e.clientX; f[1] = e.clientY; view.x -= dx / 2 / view.k; view.z -= dy / 2 / view.k; zoomAt((f[0] + o[0]) / 2, (f[1] + o[1]) / 2, d1 / Math.max(d0, 1)); return; }
+    if (moved < 8 && Math.hypot(dx, dy) < 8) return; moved = 99; f[0] = e.clientX; f[1] = e.clientY; view.x -= dx / view.k; view.z -= dy / view.k; settle();
+  });
+  for (const t of ['pointerup', 'pointercancel']) big.addEventListener(t, e => { if (!fingers.delete(e.pointerId)) return; view.still = 0; if (t === 'pointerup' && !fingers.size && moved < 8 && performance.now() - since < 700) pick(e.clientX, e.clientY); });
+  big.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY * (e.deltaMode ? 18 : 1), -240, 240) * .0022)); }, { passive: false });
+  $('zin').addEventListener('click', () => flyTo(view.x, view.z, (view.fly?.to[2] ?? view.k) * 1.7)); $('zout').addEventListener('click', () => flyTo(view.x, view.z, (view.fly?.to[2] ?? view.k) / 1.7)); $('zme').addEventListener('click', () => { const o = (driving ? car : player).pos; flyTo(o.x, o.z, Math.max(view.k, 1.4)); });
+  $('tripGo').addEventListener('click', () => toggleMap()); $('tripOff').addEventListener('click', () => { nav.clear(); trip(); });
+
+  function tag(c, text, x, y, px, k, color = '#fff') { c.font = `${k} ${px}px Rubik, sans-serif`; c.strokeStyle = '#0b2f45'; c.lineWidth = px * .3; c.strokeText(text, x, y); c.fillStyle = color; c.fillText(text, x, y); }
+  function drawBig(dt) {
+    if (innerWidth !== VW || innerHeight !== VH) sizeBig();
+    if (view.fly) { const f = view.fly; f.t = Math.min(1, f.t + dt / .38); const u = smooth(0, 1, f.t); view.x = lerp(f.from[0], f.to[0], u); view.z = lerp(f.from[1], f.to[1], u); view.k = f.from[2] * (f.to[2] / f.from[2]) ** u; if (f.t === 1) view.fly = null; const done = !view.fly; settle(); if (!done) view.still = -1; else view.still = .2; }
+    view.still += dt;
+    if (!view.crisp && !fingers.size && view.still > .14 && view.k * pr > S * .9) {      // harakat to'xtagach, xarita shu masshtabda tiniq qayta chiziladi
+      if (sheet.width !== big.width || sheet.height !== big.height) { sheet.width = big.width; sheet.height = big.height; }
+      const c = sheet.getContext('2d'), k = view.k * pr; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = GROUND; c.fillRect(0, 0, sheet.width, sheet.height); c.setTransform(k, 0, 0, k, sheet.width / 2 - view.x * k, sheet.height / 2 - view.z * k);
+      const hw = VW / 2 / view.k + 4, hh = VH / 2 / view.k + 4; paint(c, [view.x - hw, view.z - hh, view.x + hw, view.z + hh]); view.crisp = view.dirty = true;
     }
-    for (const q of cars) { const [x, y] = to(q.pos.x, q.pos.z); carIcon(bg, x, y, Math.PI - q.heading, q.spec.icon); }
-    const [x, y] = to(o.pos.x, o.pos.z); bg.save(); bg.translate(x, y); bg.rotate(Math.PI - o.heading); arrow(bg, 20, '#fff'); bg.restore();
+    if (!view.dirty) return; view.dirty = false;
+    const c = bg, o = driving ? car : player, k = view.k, [ox, oy] = screen(-R, -R); c.setTransform(pr, 0, 0, pr, 0, 0); c.fillStyle = GROUND; c.fillRect(0, 0, VW, VH); c.imageSmoothingQuality = 'high';
+    if (view.crisp) c.drawImage(sheet, 0, 0, VW, VH); else c.drawImage(base, ox, oy, R * 2 * k, R * 2 * k);
+    { const [x0, y0] = screen(-512, -512), [x1, y1] = screen(512, 512); c.beginPath(); c.rect(0, 0, VW, VH); c.rect(x0, y0, x1 - x0, y1 - y0); c.fillStyle = '#152a36'; c.fill('evenodd'); c.strokeStyle = '#4b6a7a'; c.lineWidth = 1.5; c.strokeRect(x0, y0, x1 - x0, y1 - y0); }      // o'yin shahri chegarasi
+    c.textBaseline = 'middle'; c.lineJoin = 'round'; const names = [], boxes = ['closeMap', 'zoom', 'trip'].map(id => { const b = $(id).getBoundingClientRect(); return [b.left - 4, b.top - 4, b.right + 4, b.bottom + 4]; }), free = b => boxes.every(q => b[0] > q[2] || b[2] < q[0] || b[1] > q[3] || b[3] < q[1]); spots.length = 0;
+    drawRoute(c, screen, 5);
+    const px = 13, seen = CITY_CONFIG.landmarks.map(l => [l, ...screen(l.x, l.z)]).filter(([, x, y]) => x > -20 && x < VW + 20 && y > -20 && y < VH + 20); c.font = `700 ${px}px Rubik, sans-serif`;
+    for (const [, x, y] of seen) { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = '#ffc53d'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); boxes.push([x - 7, y - 7, x + 7, y + 7]); }
+    if (nav.goal) { const [x, y] = screen(nav.goal.x, nav.goal.z); boxes.push([x - 12, y - 36, x + 12, y]); }
+    for (const [l, x, y] of seen) {
+      c.font = `700 ${px}px Rubik, sans-serif`; const w = c.measureText(l.name).width; for (const [ax, ay] of [[11, 0], [-11 - w, 0], [-w / 2, -16], [-w / 2, 16]]) {
+        const b = [x + ax - 2, y + ay - 9, x + ax + w + 2, y + ay + 9]; if (b[0] < 4 || b[2] > VW - 4 || !free(b)) continue; boxes.push(b); spots.push({ l, b }); c.textAlign = 'left'; tag(c, l.name, x + ax, y + ay, px, 700); break;
+      }
+    }
+    if (view.crisp || k > .75) for (const r of ROADS) if (r.name && r.cls < 4 && k > (r.cls < 2 ? .75 : 1.3)) {      // ko'cha nomlari yo'l bo'ylab
+      const t = r.track ??= traffic.track(r.pts); c.font = '500 11px Rubik, sans-serif'; const w = c.measureText(r.name).width / k; if (t.len < w * 1.15) continue;
+      const mid = traffic.onTrack(t, t.len / 2, {}); if (Math.max(Math.abs(mid.x), Math.abs(mid.z)) > 500 || names.some(n => n[0] === r.name && Math.hypot(n[1] - mid.x, n[2] - mid.z) * k < 300)) continue;
+      const a = traffic.onTrack(t, (t.len - w) / 2, {}), b = traffic.onTrack(t, (t.len + w) / 2, {}); if (Math.hypot(b.x - a.x, b.z - a.z) < w * .97) continue;
+      const [ax, ay] = screen(a.x, a.z), [bx, by] = screen(b.x, b.z), q = [Math.min(ax, bx) - 6, Math.min(ay, by) - 6, Math.max(ax, bx) + 6, Math.max(ay, by) + 6]; if (q[2] < 0 || q[0] > VW || q[3] < 0 || q[1] > VH || !free(q)) continue; boxes.push(q); names.push([r.name, mid.x, mid.z]);
+      let an = Math.atan2(by - ay, bx - ax); if (Math.abs(an) > Math.PI / 2) an += Math.PI; c.save(); c.translate((ax + bx) / 2, (ay + by) / 2); c.rotate(an); c.textAlign = 'center'; tag(c, r.name, 0, 0, 11, 500, '#eaf3f6'); c.restore();
+    }
+    for (const q of cars) { const [x, y] = screen(q.pos.x, q.pos.z); c.save(); c.translate(x, y); c.scale(.72, .72); carIcon(c, 0, 0, Math.PI - q.heading, q.spec.icon); c.restore(); }
+    if (nav.goal) pin(c, ...screen(nav.goal.x, nav.goal.z), 11);
+    const [x, y] = screen(o.pos.x, o.pos.z); c.save(); c.translate(x, y); c.rotate(Math.PI - o.heading); arrow(c, 14, '#fff'); c.restore();
+  }
+  function toggleMap() {
+    const on = $('big').classList.toggle('on'), o = (driving ? car : player).pos; releasePad(); fingers.clear();
+    if (!on) { big.width = big.height = sheet.width = sheet.height = 1; canvas.focus(); if (!touch.on) lockMouse(); return; }      // yopiq xarita xotira egallamaydi
+    document.exitPointerLock?.(); sayUntil = 0; fresh = false; Object.assign(view, { x: o.x, z: o.z, k: .8, fly: null }); sizeBig(); trip(); if (nav.goal) { frameRoute(true); if (view.fly) view.fly.t = .999; }
   }
   function locate() {
     const p = (driving ? car : player).pos; let best = 15, name = '';
@@ -4295,7 +4582,7 @@ const hud = (() => {
   return {
     drawBase,
     get mapOpen() { return $('big').classList.contains('on'); },
-    toggleMap() { const on = $('big').classList.toggle('on'); big.width = big.height = on ? (quality.tex < 1 ? 1000 : 1400) : 1; bigClock = 0; },   // yopiq xarita xotira egallamaydi
+    toggleMap, screen,
     say(text, sec) { hint.textContent = text; hint.style.visibility = 'visible'; sayUntil = now + sec; },
     update(dt) {
       now += dt; clock -= dt;
@@ -4308,8 +4595,8 @@ const hud = (() => {
       }
       speed.style.visibility = driving ? 'visible' : 'hidden';
       if (driving) { num.textContent = Math.round(car.kmh); bar.style.width = clamp(car.kmh / car.spec.gauge * 100, 0, 100) + '%'; }
+      if (this.mapOpen) return drawBig(dt);
       if ((miniClock -= dt) <= 0) { miniClock = quality.hud < 60 ? 1 / quality.hud : 0; drawMini(); }
-      if (this.mapOpen && (bigClock -= dt) <= 0) { bigClock = .1; drawBig(); }
     },
   };
 })();
@@ -4409,6 +4696,7 @@ function frame(ms) {
   const raw = (ms - last) / 1000; last = ms;
   if (gone.now || gone.paused) return;
   const dt = Math.min(Math.max(raw, 0), 0.05);
+  if (playing && hud.mapOpen) return hud.update(dt);      // xarita ochiq: o'yin kutib turadi
   waterTime.value += dt;
   for (const f of animated) f(waterTime.value, dt);
   if (playing) { if (!driving) player.update(dt); for (const q of cars) q.update(dt, driving && q === car); if (driving) player.ride(dt, car); }
@@ -4424,8 +4712,8 @@ function frame(ms) {
     c.mesh.visible = near && !!c.ready;
     if (c.lod) c.mesh.geometry = c.lod[d < quality.lod ? 0 : 1];
   }
-  if (playing) { hud.update(dt); if (raw < .5) watchFps(raw); }
-  if (!hud.mapOpen) renderer.render(scene, camera);
+  if (playing) { nav.update(dt); hud.update(dt); if (raw < .5) watchFps(raw); }
+  renderer.render(scene, camera);
 }
 
 async function boot() {
@@ -4444,7 +4732,7 @@ async function boot() {
   await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildCanal(); });
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic);
-  await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); hud.drawBase(); });
+  await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); hud.drawBase(); nav.ready(); });
   const { spawn } = CITY_CONFIG;
   car = new Car('byd', CITY_CONFIG.menuStage.car); new Car('damas', spawn.damas); player = new Player(CITY_CONFIG.menuStage); player.animate(1, 1);
   for (const r of [player.root, ...cars.map(q => q.root)]) r.traverse(o => { if (o.castShadow) { o.userData.live = true; o.castShadow = quality.live; } });
@@ -4453,8 +4741,9 @@ async function boot() {
   go.disabled = false; go.textContent = 'Shaharga chiqish';
   go.addEventListener('click', () => {
     player.pos.set(spawn.player.x, 0, spawn.player.z); player.heading = input.yaw = spawn.player.yaw * DEG; player.pose = 0; cars[0].place(spawn.byd); playing = true;
-    document.body.classList.add('play'); document.getElementById('menu').classList.add('off'); go.blur(); canvas.focus(); if (touch.on) fullScreen(); else lockMouse(); });
-  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, rig, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
+    document.body.classList.add('play'); document.getElementById('menu').classList.add('off'); go.blur(); canvas.focus(); if (touch.on) fullScreen(); else lockMouse();
+    setTimeout(() => { if (!nav.goal && !hud.mapOpen && !driving) hud.say(touch.on ? "Kichik xaritani bosing: joyni belgilasangiz, yo'l chizib beraman" : "M — xarita: joyni belgilasangiz, yo'l chizib beraman", 6); }, 2500); });
+  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, nav, hud, rig, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(err => {

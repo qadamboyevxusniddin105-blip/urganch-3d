@@ -13,7 +13,7 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Sichqoncha | kamera |
 | F | mashinaga chiqish / tushish |
 | Probel | qo'l tormozi (drift) |
-| M | katta xarita |
+| M | katta xarita, yo'l ko'rsatkich |
 | G | grafika rejimi: Yengil / Tez / O'rtacha / Chiroyli |
 | H | yordamni yashirish |
 
@@ -25,7 +25,7 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Ekranning o'ngi | kamerani burish |
 | Gaz, Tormoz, Drift | mashinada chiqadi, Tormoz to'xtagach orqaga yuradi |
 | O'tirish / Tushish | mashina yonida chiqadi |
-| Kichik xarita | bosilsa, katta xarita |
+| Kichik xarita | bosilsa, katta xarita va yo'l ko'rsatkich |
 
 Android'da o'yin to'liq ekranga o'tib, yonboshlatiladi. iPhone'da brauzer bunga ruxsat bermaydi, telefonni o'zingiz yonboshlating.
 
@@ -36,6 +36,12 @@ To'rtta rejim bor: Yengil, Tez, O'rtacha, Chiroyli. Rejim xotira va videokartaga
 Brauzerda videokarta to'xtab qolsa (WebGL context lost), o'yin xabar chiqaradi, "Yengil" rejimga o'tadi va grafika qaytgach shu joydan davom etadi.
 
 Rejimlar sozlamasi `index.html` ichida, `CITY_CONFIG.quality` bo'limida.
+
+## Xarita va yo'l ko'rsatkich
+
+M tugmasi (telefonda kichik xarita) katta xaritani ochadi, bu paytda o'yin kutib turadi. Xaritani surish, g'ildirak yoki ikki barmoq bilan kattalashtirish mumkin. Joyni bossangiz, belgi qo'yiladi va ko'chalar bo'ylab yo'l chiziladi: mashinada bir tomonlama yo'l va burilishlar hisobga olinadi, piyodada yo'laklardan boradi.
+
+Yo'lda binafsha strelkalar, tepada keyingi burilish va masofa ko'rinadi. Yo'ldan chiqib ketsangiz, marshrut o'zi qayta tuziladi. Belgini yana bossangiz yoki "O'chirish"ni tanlasangiz, u o'chadi. Sozlamalari `CITY_CONFIG.nav` da.
 
 ## Harakat
 
