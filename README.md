@@ -68,6 +68,10 @@ Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada y
 
 Xalq Banki, Hamkorbank, Amir Temur istirohat bog'ining kirish qismi (darvoza, favvora maydoni, attraksionlar), Avesto yodgorligi, To'maris Nur gipermarketi, RANCH texnologiya universiteti kampusi, IT Park binosi hamda Manguberdi nomidagi bog' (ustunli darvoza, yulduz favvora, haykal) suratlarga qarab alohida modellashtirilgan. O'rni xaritadan, balandligi suratdan taxmin qilingan. Kodi `index.html` dagi `buildDowntown()` funksiyasida. Shovot kanali sohili (qiya beton qirg'oq, temir panjara, sharli chiroqlar) va ikki piyodalar ko'prigi ham suratdan olingan: joyi `CITY_CONFIG.footbridges` da, kodi `buildCanal()` da.
 
+### Manguberdi maydoni va tunnel
+
+Haykal (qoya bilan 25 m), gilam naqshli sahn, yoy xiyobonlar, kesilgan butalar, pavilyonlar, ko'cha o'rtasidagi sharli panjara va oq gumbaz `CITY_CONFIG.square` ichidagi o'lchamlardan quriladi. Oq gumbazning joyi suratga qarab taxminan olingan. Tunnel devorida plitka, sariq-qora bamper, qaytargichlar, tepasida bayroqlar bor.
+
 ## Xarita ma'lumoti
 
 © [OpenStreetMap](https://www.openstreetmap.org/copyright) hissadorlari, [Overture Maps](https://overturemaps.org/) orqali, ODbL litsenziyasi. Bino balandliklarining ko'pi va fasadlar taxminiy.
