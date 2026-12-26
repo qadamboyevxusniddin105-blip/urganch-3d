@@ -31,11 +31,24 @@ Android'da o'yin to'liq ekranga o'tib, yonboshlatiladi. iPhone'da brauzer bunga 
 
 ## Grafika rejimlari
 
-To'rtta rejim bor: Yengil, Tez, O'rtacha, Chiroyli. Rejim xotira va videokartaga qarab o'zi tanlanadi: 4 GB RAM bo'lsa "Yengil", Intel UHD bo'lsa "Tez". Uni menyuda yoki G tugmasi bilan almashtirish mumkin, tanlov saqlanadi. Havolaga `?sifat=yengil`, `tez`, `orta` yoki `chiroyli` qo'shsa ham bo'ladi. FPS pasaysa, o'yin tasvir aniqligini o'zi kamaytiradi va keyin qaytaradi. Chetlarni silliqlash (MSAA) va yaltiroq materiallar sahifa yangilangandan keyin o'zgaradi.
+To'rtta rejim bor: Yengil, Tez, O'rtacha, Chiroyli. Rejim xotira va videokartaga qarab o'zi tanlanadi: 4 GB RAM bo'lsa "Yengil", Intel UHD bo'lsa "Tez". Uni menyuda yoki G tugmasi bilan almashtirish mumkin, tanlov saqlanadi. Havolaga `?sifat=yengil`, `tez`, `orta` yoki `chiroyli` qo'shsa ham bo'ladi. FPS pasaysa, o'yin tasvir aniqligini o'zi kamaytiradi va keyin qaytaradi. Bu yetmasa, mashina va odamlarni ham kamaytiradi. Chetlarni silliqlash (MSAA) va yaltiroq materiallar sahifa yangilangandan keyin o'zgaradi.
 
 Brauzerda videokarta to'xtab qolsa (WebGL context lost), o'yin xabar chiqaradi, "Yengil" rejimga o'tadi va grafika qaytgach shu joydan davom etadi.
 
 Rejimlar sozlamasi `index.html` ichida, `CITY_CONFIG.quality` bo'limida.
+
+## Harakat
+
+Ko'chalarda haydovchili mashinalar (Gentra, Nexia, Spark, Damas va avtobus uslubida), yo'lak va maydonlarda piyodalar yuradi. Ular o'yinchi atrofida yashaydi: uzoqda qolgani ko'rinmaydigan joydan oldinga ko'chadi.
+
+| Rejim | Mashina | Piyoda |
+|---|---|---|
+| Yengil | 150 | 250 |
+| Tez | 185 | 310 |
+| O'rtacha | 230 | 400 |
+| Chiroyli | 300 | 560 |
+
+Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da.
 
 ## Xarita ma'lumoti
 
