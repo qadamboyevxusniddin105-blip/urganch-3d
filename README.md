@@ -9,10 +9,11 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Tugma | Vazifasi |
 |---|---|
 | W A S D | yurish / haydash |
-| Shift | yugurish |
+| Shift | tez yugurish (bosib turiladi) |
 | Sichqoncha | kamera |
-| F | mashinaga chiqish / tushish |
-| Probel | qo'l tormozi (drift) |
+| Probel | sakrash; mashinada qo'l tormozi (drift) |
+| C | yerga o'tirish / turish |
+| F | mashina eshigini ochib o'tirish / tushish |
 | M | katta xarita, yo'l ko'rsatkich |
 | G | grafika rejimi: Yengil / Tez / O'rtacha / Chiroyli |
 | H | yordamni yashirish |
@@ -22,9 +23,10 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Joy | Vazifasi |
 |---|---|
 | Ekranning chapi | joystik: yurish, chetigacha sursangiz yugurish; mashinada rul |
+| Yugurish, Sakrash, O'tirish | piyoda yurganda chiqadi, Yugurish bosilsa yoqilib turadi |
 | Ekranning o'ngi | kamerani burish |
 | Gaz, Tormoz, Drift | mashinada chiqadi, Tormoz to'xtagach orqaga yuradi |
-| O'tirish / Tushish | mashina yonida chiqadi |
+| BYDga (Damasga) o'tirish / Tushish | mashina yonida chiqadi |
 | Kichik xarita | bosilsa, katta xarita va yo'l ko'rsatkich |
 
 Android'da o'yin to'liq ekranga o'tib, yonboshlatiladi. iPhone'da brauzer bunga ruxsat bermaydi, telefonni o'zingiz yonboshlating.
@@ -44,6 +46,10 @@ M tugmasi (telefonda kichik xarita) katta xaritani ochadi, bu paytda o'yin kutib
 Yo'lda binafsha strelkalar, tepada keyingi burilish va masofa ko'rinadi. Yo'ldan chiqib ketsangiz, marshrut o'zi qayta tuziladi. Belgini yana bossangiz yoki "O'chirish"ni tanlasangiz, u o'chadi. Sozlamalari `CITY_CONFIG.nav` da.
 
 ## Harakat
+
+Qahramon yuradi, yuguradi (Shift bilan taxminan 38 km/h), sakraydi (0,95 m) va chordana qurib o'tiradi. Past to'siqning ustiga chiqib turishi mumkin, suvga sakrab tushmaydi. Tezliklar, sakrash kuchi va tortishish `CITY_CONFIG.walker` da.
+
+F bosilganda qahramon eshik oldiga boradi, uni ochib o'tiradi, eshik o'zi yopiladi. Haydovchi tomoni to'silgan bo'lsa, o'ng eshikdan foydalanadi. Eshikka yetguncha F yana bosilsa, bekor bo'ladi. Eshikning oshiq-moshig'i, ochilish burchagi va turish joyi `CITY_CONFIG.vehicles` dagi `door` da.
 
 O'yinchining ikkita mashinasi bor: qora BYD Song Plus (asosiysi) va oq Damas Deluxe. Ikkalasi suratlarga qarab yasalgan, haydovchisi rulda ko'rinadi. Tezligi, boshqaruvi va turadigan joyi `CITY_CONFIG.vehicles` va `CITY_CONFIG.spawn` da.
 
