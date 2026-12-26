@@ -39,7 +39,7 @@ Rejimlar sozlamasi `index.html` ichida, `CITY_CONFIG.quality` bo'limida.
 
 ## Harakat
 
-Ko'chalarda haydovchili mashinalar (Gentra, Nexia, Spark, Damas va avtobus uslubida), yo'lak va maydonlarda piyodalar yuradi. Ular o'yinchi atrofida yashaydi: uzoqda qolgani ko'rinmaydigan joydan oldinga ko'chadi.
+Ko'chalarda haydovchili mashinalar (Gentra, Nexia, Spark, Damas, sariq taksi va avtobus uslubida), yo'lak va maydonlarda piyodalar yuradi. Ular o'yinchi atrofida yashaydi: uzoqda qolgani ko'rinmaydigan joydan oldinga ko'chadi.
 
 | Rejim | Mashina | Piyoda |
 |---|---|---|
@@ -49,6 +49,10 @@ Ko'chalarda haydovchili mashinalar (Gentra, Nexia, Spark, Damas va avtobus uslub
 | Chiroyli | 300 | 560 |
 
 Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da.
+
+## Suratga qarab qurilgan joylar
+
+Xalq Banki, Hamkorbank va Amir Temur istirohat bog'ining kirish qismi (darvoza, favvora maydoni, attraksionlar) ko'cha suratlariga qarab alohida modellashtirilgan. O'rni xaritadan, balandligi suratdan taxmin qilingan. Kodi `index.html` dagi `buildDowntown()` funksiyasida.
 
 ## Xarita ma'lumoti
 
