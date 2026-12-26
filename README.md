@@ -48,7 +48,7 @@ Ko'chalarda haydovchili mashinalar (Gentra, Nexia, Spark, Damas, sariq taksi va 
 | O'rtacha | 230 | 400 |
 | Chiroyli | 300 | 560 |
 
-Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da.
+Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
 
 ## Suratga qarab qurilgan joylar
 
