@@ -46,6 +46,9 @@ body.play #place.on{opacity:1}
 #quality button:hover{border-color:#fff}#quality button[aria-checked=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 #quality button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #slow{background:#7a2b12;border-radius:10px;padding:12px 16px;margin:0 0 20px;max-width:56ch}
+#lost{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:#07283cf2}
+#lost[hidden]{display:none}#lost p{margin:0;max-width:48ch}#lost p:first-child{font:400 28px/1.2 "Russo One",Rubik,sans-serif}#lost small{opacity:.75;max-width:80ch}
+#reload{border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 17px/1 Rubik,sans-serif;padding:15px 26px;cursor:pointer}#reload:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #osm{margin:18px 0 0;font-size:13px;opacity:.85}#osm a{color:inherit}
 @media(max-height:760px){#menu{padding-block:22px}#menu h1{font-size:clamp(40px,min(11vw,13vh),96px)}#menu>p:first-of-type{margin:8px 0 14px;font-size:15px}#keys{gap:6px 14px;margin-bottom:16px;font-size:14px}#quality{margin-bottom:14px}#slow{margin-bottom:14px;font-size:14px;max-width:72ch}#go{padding:15px 26px}#osm{margin-top:12px}}
 @media(max-width:1000px){#menu{background:linear-gradient(0deg,#07283cf5 0%,#07283ce0 52%,#07283c00 88%)}}
@@ -76,6 +79,8 @@ body.play #place.on{opacity:1}
 <div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
 <div id="big"><canvas width="1" height="1"></canvas></div>
 
+<div id="lost" role="alert" hidden><p>Videokarta to'xtab qoldi</p><p id="lostText"></p><button id="reload" hidden>Sahifani yangilash</button><small id="lostInfo"></small></div>
+
 <div id="menu">
   <h1>Urganch</h1>
   <p>Shahar markazining 2,8 × 2,8 km qismi: haqiqiy ko'chalar, binolar, Shovot kanali va maydon ostidagi tunnel o'z joyida.</p>
@@ -84,7 +89,7 @@ body.play #place.on{opacity:1}
     <kbd>Shift</kbd><span>yugurish</span><kbd>F</kbd><span>mashinaga chiqish / tushish</span>
     <kbd>Probel</kbd><span>qo'l tormozi</span><kbd>M</kbd><span>katta xarita</span>
   </div>
-  <div id="quality" role="radiogroup" aria-label="Grafika"><span>Grafika</span><button role="radio" data-q="tez">Tez</button><button role="radio" data-q="orta">O'rtacha</button><button role="radio" data-q="chiroyli">Chiroyli</button></div>
+  <div id="quality" role="radiogroup" aria-label="Grafika"><span>Grafika</span><button role="radio" data-q="yengil">Yengil</button><button role="radio" data-q="tez">Tez</button><button role="radio" data-q="orta">O'rtacha</button><button role="radio" data-q="chiroyli">Chiroyli</button></div>
   <p id="slow" hidden>Brauzeringizda videokartadan foydalanish o'chiq, shuning uchun o'yin juda sekin ishlaydi. Chrome'da Sozlamalar → Tizim bo'limida «Grafik tezlashtirish»ni (graphics acceleration) yoqing va brauzerni qayta oching.</p>
   <p id="touch">Bu bosqich klaviatura va sichqoncha bilan boshqariladi. O'ynash uchun kompyuterda oching.</p>
   <button id="go" disabled>Shahar qurilmoqda…</button>
@@ -168,9 +173,10 @@ const CITY_CONFIG = {
   /* Grafika rejimlari. pixels — kadrdagi piksellar chegarasi, range — soya radiusi, live — mashina va qahramon
      soyasi har kadrda, lod — daraxt soddalashadigan masofa, tex — katta teksturalar o'lchami, hud — xarita Hz */
   quality: {
-    tez:      { label: 'Tez',       pixels: 0.92e6, aa: false, shadow: 1024, range: 48, soft: false, live: false, view: 260, fog: 0.0066, lod: 130, tex: .5, hud: 20 },
-    orta:     { label: "O'rtacha",  pixels: 1.5e6,  aa: true,  shadow: 1536, range: 60, soft: false, live: true,  view: 340, fog: 0.0053, lod: 170, tex: .75, hud: 30 },
-    chiroyli: { label: 'Chiroyli',  pixels: 4.5e6,  aa: true,  shadow: 2048, range: 64, soft: true,  live: true,  view: 400, fog: 0.0046, lod: 230, tex: 1, hud: 60 },
+    yengil:   { label: 'Yengil',    pixels: 0.75e6, aa: false, env: false, cast: false, shadow: 512, range: 48, soft: false, live: false, view: 230, fog: 0.0074, lod: 90, tex: .5, hud: 15 },
+    tez:      { label: 'Tez',       pixels: 0.92e6, aa: false, env: false, cast: true, shadow: 1024, range: 48, soft: false, live: false, view: 260, fog: 0.0066, lod: 130, tex: .5, hud: 20 },
+    orta:     { label: "O'rtacha",  pixels: 1.5e6,  aa: true,  env: true,  cast: true, shadow: 1536, range: 60, soft: false, live: true,  view: 340, fog: 0.0053, lod: 170, tex: .75, hud: 30 },
+    chiroyli: { label: 'Chiroyli',  pixels: 4.5e6,  aa: true,  env: true,  cast: true, shadow: 2048, range: 64, soft: true,  live: true,  view: 400, fog: 0.0046, lod: 230, tex: 1, hud: 60 },
   },
   // Birliklar: m, m/s, m/s². off/r — to'qnashuv doiralari, base — g'ildiraklar orasi, lean — burilishda og'ish
   vehicles: {
@@ -208,7 +214,14 @@ const unpack = (arr, from = 0) => {          // [x*10,z*10,…] → [[x,z],…]
   return out;
 };
 
-const canvasOf = (w, h = w) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const canvasOf = (w, h = w) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d', { willReadFrequently: true }); return c; };
+/* Tekstura oddiy piksel massividan yuklanadi: videokarta to'xtab qayta yonsa, brauzer canvas'larni
+   tozalab yuboradi, massiv esa qoladi va tekstura o'zi tiklanadi */
+function pixelTexture(c) {
+  const t = new THREE.DataTexture(new Uint8Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer), c.width, c.height);
+  t.flipY = t.generateMipmaps = t.needsUpdate = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
+}
 
 /* Yer qoplamalari uchun takrorlanuvchi tekstura; tile = metrda bitta plitka o'lchami */
 function groundTexture(kind) {
@@ -239,7 +252,7 @@ function groundTexture(kind) {
     g.fillStyle = '#cfd3d6'; g.fillRect(70, 0, 9, n); g.fillRect(177, 0, 9, n);
     g.fillStyle = '#4b4038'; g.fillRect(66, 0, 4, n); g.fillRect(186, 0, 4, n);
   }
-  const t = new THREE.CanvasTexture(c);
+  const t = pixelTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = quality.aa ? 8 : 4;
@@ -277,16 +290,14 @@ const mat4 = (x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) =>
    ════════════════════════════════════════════════════════════════════ */
 const canvas = document.getElementById('game');
 /* Videokarta va xotiraga qarab rejim tanlanadi; foydalanuvchi tanlovi (yoki ?sifat=tez) ustun turadi */
-const gpu = (() => {
-  const g = document.createElement('canvas').getContext('webgl'), x = g?.getExtension('WEBGL_debug_renderer_info');
-  const name = g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '';
-  g?.getExtension('WEBGL_lose_context')?.loseContext();
+const gpuInfo = g => {
+  const x = g?.getExtension('WEBGL_debug_renderer_info'), name = g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '';
   return { name, software: /swiftshader|llvmpipe|basic render|software/i.test(name), weak: /intel.*\bu?hd graphics|mali|adreno|powervr/i.test(name), strong: /geforce|nvidia|rtx|gtx|quadro|radeon (rx|pro)|arc\W+a\d|apple m\d/i.test(name) };
-})();
+};
 const TIERS = Object.keys(CITY_CONFIG.quality);
-const saved = { get() { try { return localStorage.getItem('urganch-sifat'); } catch { return null; } }, set(v) { try { localStorage.setItem('urganch-sifat', v); } catch { /* ramkada xotira yopiq bo'lishi mumkin */ } } };
-let tier = [new URLSearchParams(location.search).get('sifat'), saved.get()].find(t => TIERS.includes(t))
-  ?? (gpu.software || gpu.weak || (navigator.deviceMemory ?? 8) <= 4 || matchMedia('(hover:none) and (pointer:coarse)').matches ? 'tez' : gpu.strong ? 'chiroyli' : 'orta');
+const saved = { get() { try { return localStorage.getItem('urganch-grafika'); } catch { return null; } }, set(v) { try { localStorage.setItem('urganch-grafika', v); } catch { /* ramkada xotira yopiq bo'lishi mumkin */ } } };
+const chosen = [new URLSearchParams(location.search).get('sifat'), saved.get()].find(t => TIERS.includes(t));
+let tier = chosen ?? ((navigator.deviceMemory ?? 8) <= 4 ? 'yengil' : (g => g.software ? 'yengil' : g.weak || matchMedia('(hover:none) and (pointer:coarse)').matches ? 'tez' : g.strong ? 'chiroyli' : 'orta')(gpuInfo(document.createElement('canvas').getContext('webgl'))));
 let quality = CITY_CONFIG.quality[tier];
 
 /* Yengil soya: 17–25 o'rniga 4 ta o'qish, chetlari baribir silliq (tekis interpolyatsiya) */
@@ -295,7 +306,25 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
   shadow = mix( mix( texture2DCompare( shadowMap, sB, shadowCoord.z ), texture2DCompare( shadowMap, sB + vec2( sT.x, 0. ), shadowCoord.z ), sF.x ),
     mix( texture2DCompare( shadowMap, sB + vec2( 0., sT.y ), shadowCoord.z ), texture2DCompare( shadowMap, sB + sT, shadowCoord.z ), sF.x ), sF.y );`);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.aa, stencil: true, powerPreference: 'high-performance' });
+const renderer = (() => {
+  try { return new THREE.WebGLRenderer({ canvas, antialias: quality.aa, stencil: true, powerPreference: 'high-performance' }); }
+  catch (err) {
+    const slow = document.getElementById('slow'); slow.hidden = false;
+    slow.textContent = "Brauzer videokartani ishga tushira olmadi. Brauzerni to'liq yoping va qayta oching. Yordam bermasa, uning sozlamalarida, «Tizim» bo'limida grafik tezlashtirishni yoqing.";
+    document.getElementById('go').textContent = 'Videokarta ishlamayapti'; throw err;
+  }
+})();
+const gpu = gpuInfo(renderer.getContext());
+
+/* Yaltiroq sirtlar. Kuchli rejimda fizik (PBR) material; yengil rejimda Phong va kichik osmon kubi:
+   shaderi bir necha barobar qisqa, shuning uchun kuchsiz videokartada tez yig'iladi */
+const skyCube = new THREE.WebGLCubeRenderTarget(64, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+function glossy(o, reflectivity) {
+  if (quality.env) return new THREE[o.clearcoat ? 'MeshPhysicalMaterial' : 'MeshStandardMaterial'](o);
+  const { metalness = 0, roughness = .5, clearcoat, clearcoatRoughness, envMapIntensity, ...rest } = o, k = (.55 - roughness * .6) * (1 - metalness * .7);
+  rest.color = new THREE.Color(rest.color ?? '#ffffff').multiplyScalar(1 - metalness * .5);
+  return new THREE.MeshPhongMaterial({ ...rest, specular: new THREE.Color(k, k, k), shininess: 12 + 110 * (1 - roughness) ** 2, envMap: skyCube.texture, combine: THREE.MixOperation, reflectivity });
+}
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
@@ -577,8 +606,8 @@ function facadeMaterial(params) {
 }
 const MATS = {
   matte: new THREE.MeshLambertMaterial(),
-  metal: new THREE.MeshStandardMaterial({ metalness: 0.55, roughness: 0.42 }),
-  bronze: new THREE.MeshStandardMaterial({ metalness: 0.35, roughness: 0.55 }),
+  metal: glossy({ metalness: 0.55, roughness: 0.42 }, .16),
+  bronze: glossy({ metalness: 0.35, roughness: 0.55 }, .08),
   glow: new THREE.MeshBasicMaterial(),
   facade: facadeMaterial(),
 };
@@ -1081,7 +1110,7 @@ class Site {
     let size = c.height * .78; g.textAlign = 'center'; g.textBaseline = 'middle';
     do { g.font = `${size}px "Russo One", Rubik, sans-serif`; size *= .95; } while (g.measureText(text).width > 970);
     g.fillStyle = fg; g.fillText(text, 512, c.height * .53);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const t = pixelTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const m = this.mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, transparent: !bg, alphaTest: bg ? 0 : .3 }), x, y, z, ry);
     m.castShadow = false; return m;
   }
@@ -1130,7 +1159,7 @@ function buildLandmarks() {
     f.bezierCurveTo(3.4, .4, 5.4, 3, 4.6, 6.4); f.bezierCurveTo(4.3, 8, 5.2, 9.6, 4.9, 11.2); f.bezierCurveTo(3.6, 10.2, 3.1, 9, 3.2, 7.4);
     f.bezierCurveTo(2.2, 9.4, 3.1, 11.9, 1.7, 14.4); f.bezierCurveTo(1.3, 11.4, -.2, 10.2, .5, 7.2); f.bezierCurveTo(-.4, 5, .6, 2.6, 0, 0);
     const g = new THREE.ExtrudeGeometry(f, { depth: 1.1, bevelEnabled: true, bevelSize: .18, bevelThickness: .18, bevelSegments: 1, curveSegments: 8 });
-    const red = new THREE.MeshStandardMaterial({ color: '#b8301f', roughness: .45, metalness: .05, side: THREE.DoubleSide });
+    const red = glossy({ color: '#b8301f', roughness: .45, metalness: .05, side: THREE.DoubleSide }, .05);
     s.mesh(g, red, .9, 1.9, -1.1, -.25);
     s.mesh(g.clone().scale(-1, 1, 1), red, -.9, 1.9, -1.1, .25);
     s.mesh(g.clone().scale(.8, .86, 1).translate(-1.4, 0, 0), red, 0, 2, -2.6, 0);
@@ -1240,7 +1269,7 @@ function buildLandmarks() {
       const x = 196 - i * 18, y = 20 + row * 20; g.beginPath();
       for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, q = k % 2 ? 2.6 : 6.6; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill();
     }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const t = pixelTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide });
     mat.onBeforeCompile = q => { q.uniforms.uT = waterTime; q.vertexShader = 'uniform float uT;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat k=position.x/24.; transformed.z+=sin(position.x*.42-uT*3.2)*1.5*k+sin(position.y*.3+uT*2.)*.5*k; transformed.y-=k*k*1.6;'); };
     s.mesh(new THREE.PlaneGeometry(24, 12, 24, 6).translate(12, 0, 0), mat, .6, 58.5, 0, .5).frustumCulled = false;
@@ -1353,10 +1382,10 @@ function stripeTexture() {
 function softShadow(w, d, power = .62) {
   const c = canvasOf(64), g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 32);
   q.addColorStop(0, `rgba(10,14,24,${power})`); q.addColorStop(.5, `rgba(10,14,24,${power * .6})`); q.addColorStop(1, 'rgba(10,14,24,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pixelTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 }
 function clothMaterial(cv, u, v, side = THREE.FrontSide) {
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(u, v); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = pixelTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(u, v); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return new THREE.MeshLambertMaterial({ map: t, side });
 }
 /* Lathe UV'si nuqta raqamiga bog'liq — profil uzunligiga o'tkazamiz, naqsh cho'zilmaydi */
@@ -1377,8 +1406,8 @@ function buildHero() {
   const SKIN = '#cc9973', NAVY = '#1c2542', DARK = '#17191d', GOLD = '#dcae4a', SILVER = '#d8dcdf';
   const shirtCv = shirtTexture(), shirt = clothMaterial(shirtCv, 3, 1, THREE.DoubleSide), sleeve = clothMaterial(shirtCv, 1, 1), pants = clothMaterial(stripeTexture(), 2, 1);
   const paint = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  const metal = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .75, roughness: .28 });
-  const mirror = new THREE.MeshStandardMaterial({ color: '#b4bfc6', metalness: .95, roughness: .12, side: THREE.DoubleSide, envMapIntensity: 2.2 });
+  const metal = glossy({ vertexColors: true, metalness: .75, roughness: .28 }, .3);
+  const mirror = glossy({ color: '#b4bfc6', metalness: .95, roughness: .12, side: THREE.DoubleSide, envMapIntensity: 2.2 }, .6);
   const group = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
   const mesh = (parent, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   const ball = (rx, ry, rz, x, y, z, color, o = [0, 0, 0]) => ({ geo: new THREE.SphereGeometry(1, 18, 14), m: mat4(x, y, z, rx, ry, rz, ...o), color });
@@ -1597,7 +1626,7 @@ class Player {
 function plateTexture(region, code) {
   const c = canvasOf(256, 56), g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 56); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(3, 3, 250, 50); g.fillStyle = '#111'; g.font = '700 38px Rubik, Arial'; g.textBaseline = 'middle'; g.fillText(region, 14, 30); g.fillRect(66, 4, 3, 48); g.fillText(code, 78, 30);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = pixelTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 /* Damas: kuzov — bitta egri sirt (4 yon panel + tom). Oynalar va g'ildirak kemerlari
@@ -1697,7 +1726,7 @@ function buildDamas(shell) {
     b.fill([[.32, .905], [-.32, .905], [-.32, .715], [.32, .715]], '#d8dbdc', .02); b.fill([[.16, .945], [-.16, .945], [-.16, .915], [.16, .915]], INK, .01);
     b.text('DAMAS', .53, 1.03, '700 44px Rubik, Arial', '#17191b'); b.text('Deluxe', -.535, 1.03, 'italic 600 30px Rubik, Arial', '#d3321d', 'right');
   }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const tex = pixelTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const uv = (k, v) => { const X = [1900 + (v.x + .75) * S, (1.76 - v.z) * S, 1900 + (.75 - v.x) * S, (v.z + 1.76) * S][k]; return [X / AW, 1 - ((k > 1 ? 1024 : 0) + (1.92 - v.y) * S) / AH]; }, plain = () => [(AW - 8) / AW, 1 - 8 / AH];
 
   const join = list => {
@@ -1708,9 +1737,9 @@ function buildDamas(shell) {
   const add = (geo, mat, shadow = true, parent = shell) => { const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; parent.add(m); return m; };
   const P0 = [-1, 0, -1, 0], fine = quality.aa ? 1 : .6, NU = [30, 48, 24, 48].map(n => Math.round(n * fine)), NW = Math.round(36 * fine), NR = Math.round(14 * fine);
   const body = join([0, 1, 2, 3].flatMap(k => [skin(k, P0[k], 1, NU[k], 0, 1, NW, 0, uv), skin(k, P0[k], 1, NU[k], 1, 2, NR, 0, plain)]));
-  add(body, new THREE.MeshPhysicalMaterial({ map: tex, alphaTest: .5, metalness: .05, roughness: .38, clearcoat: .7, clearcoatRoughness: .18 }));
+  add(body, glossy({ map: tex, alphaTest: .5, metalness: .05, roughness: .38, clearcoat: .7, clearcoatRoughness: .18 }, .1));
   add(body, new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5, side: THREE.BackSide, color: '#6a6f74' }), false);                              // ichki qoplama
-  const glass = add(join([0, 1, 2, 3].map(k => skin(k, P0[k], 1, 16, S1(1.13), S1(1.685), 8, -.012))), new THREE.MeshStandardMaterial({ color: '#0e161b', transparent: true, opacity: .36, roughness: .04, metalness: .1, envMapIntensity: 2.2, depthWrite: false }), false);
+  const glass = add(join([0, 1, 2, 3].map(k => skin(k, P0[k], 1, 16, S1(1.13), S1(1.685), 8, -.012))), glossy({ color: '#0e161b', transparent: true, opacity: .36, roughness: .04, metalness: .1, envMapIntensity: 2.2, depthWrite: false }, .3), false);
   glass.renderOrder = 5;
 
   const box = (w, h, d, x, y, z, color, rx = 0, ry = 0) => ({ geo: new THREE.BoxGeometry(w, h, d), m: mat4(x, y, z, 1, 1, 1, rx, ry), color });
@@ -1780,7 +1809,7 @@ function buildSedan(shell, color = '#f4f5f3') {
     box(.07, .56, .1, .7, 1.14, -1.17, color, .72), box(.07, .56, .1, -.7, 1.14, -1.17, color, .72),
     box(.06, .62, .06, .7, 1.14, .66, color, -.84), box(.06, .62, .06, -.7, 1.14, .66, color, -.84),
     box(.2, .13, .12, .93, .98, .62, color), box(.2, .13, .12, -.93, .98, .62, color)]),
-    new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: .15, roughness: .35, clearcoat: .8, clearcoatRoughness: .15 }));
+    glossy({ vertexColors: true, metalness: .15, roughness: .35, clearcoat: .8, clearcoatRoughness: .15 }, .1));
   add(side([[-1.42, .95], [-.92, 1.37], [.26, 1.37], [.98, .92]], 1.56, .17, .95, 1.4), new THREE.MeshPhongMaterial({ color: '#141d24', specular: '#9fb8c4', shininess: 90 }));
   add(mergeGeo([box(1.5, .16, .06, 0, .36, 2.24, '#1a1d20'), box(.84, .13, .05, 0, .6, 2.265, '#22282c'), box(.16, .1, .03, 0, .61, 2.3, '#d8a93a'),
     box(1.5, .1, .06, 0, .42, -2.24, '#24282b'), box(.02, .56, .02, .872, .64, .3, '#9a9c9a'), box(.02, .56, .02, .872, .64, -.36, '#9a9c9a'), box(.02, .56, .02, -.872, .64, .3, '#9a9c9a'), box(.02, .56, .02, -.872, .64, -.36, '#9a9c9a'),
@@ -1944,13 +1973,14 @@ function updateCamera(dt) {
    ════════════════════════════════════════════════════════════════════ */
 const hud = (() => {
   const $ = id => document.getElementById(id);
-  const mini = $('mini').querySelector('canvas'), g = mini.getContext('2d'), big = $('big').querySelector('canvas'), bg = big.getContext('2d');
+  const mini = $('mini').querySelector('canvas'), g = mini.getContext('2d', { willReadFrequently: true }), big = $('big').querySelector('canvas'), bg = big.getContext('2d', { willReadFrequently: true });
   const R = 545, S = quality.tex < 1 ? 1.4 : 2, base = canvasOf(R * 2 * S);
   const speed = $('speed'), num = speed.querySelector('b'), bar = speed.querySelector('i'), street = $('street'), hint = $('hint'), place = $('place');
   const named = ROADS.filter(r => r.name && r.cls < 8);
   let clock = 0, miniClock = 0, bigClock = 0, lastPlace = '', placeUntil = 0, sayUntil = 0, now = 0;
 
   function drawBase() {
+    base.width = base.height = R * 2 * S;
     const c = base.getContext('2d'); c.fillStyle = '#23404f'; c.fillRect(0, 0, base.width, base.height);
     c.setTransform(S, 0, 0, S, R * S, R * S); c.lineJoin = c.lineCap = 'round';
     const trace = pts => { pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
@@ -2016,7 +2046,7 @@ const hud = (() => {
     say(text, sec) { hint.textContent = text; hint.style.visibility = 'visible'; sayUntil = now + sec; },
     update(dt) {
       now += dt; clock -= dt;
-      if (clock < 0) { clock = .3; locate(); }
+      if (clock < 0) { clock = .3; locate(); if (!base.getContext('2d').getImageData(0, 0, 1, 1).data[3]) drawBase(); }   // videokarta to'xtaganda xarita o'chadi
       if (now > placeUntil) place.classList.remove('on');
       if (now > sayUntil) { const near = !driving && reachable(); hint.style.visibility = near ? 'visible' : 'hidden'; if (near) hint.textContent = `F — ${near.spec.name}ga o'tirish`; }
       speed.style.visibility = driving ? 'visible' : 'hidden';
@@ -2057,7 +2087,7 @@ function watchFps(dt) {
 function applyQuality() {
   const s = sun.shadow, R = quality.range;
   renderer.shadowMap.type = quality.soft ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
-  renderer.shadowMap.autoUpdate = quality.live; sun.castShadow = true;
+  renderer.shadowMap.autoUpdate = quality.live; sun.castShadow = quality.cast;
   s.mapSize.set(quality.shadow, quality.shadow); s.map?.dispose(); s.map = null;
   Object.assign(s.camera, { left: -R, right: R, top: R, bottom: -R }); s.camera.updateProjectionMatrix();
   scene.fog.density = quality.fog;
@@ -2077,9 +2107,46 @@ function updateShadow() {
 }
 
 let last = 0;
+/* Yaltiroq sirtlar aks ettiradigan osmon */
+function buildEnv() {
+  const env = new THREE.Scene(), dome = sky.clone(); dome.position.set(0, 0, 0); dome.renderOrder = -1;
+  env.add(dome, new THREE.Mesh(new THREE.CircleGeometry(500, 24).rotateX(-Math.PI / 2).translate(0, -6, 0), new THREE.MeshBasicMaterial({ color: '#8d836e' })));
+  if (rich) { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0, .1, 1000).texture; scene.environmentIntensity = .55; pm.dispose(); }
+  else new THREE.CubeCamera(.1, 1000, skyCube).update(renderer, env);
+}
+const rich = quality.env;                         // materiallar turi sahifa ochilganda tanlanadi
+
+/* Shaderlar bittalab yig'iladi: hammasi birdan yig'ilsa, kuchsiz kompyuterda brauzer grafikani to'xtatib qo'yishi mumkin */
+async function warmUp(report = () => {}) {
+  const first = new Map(); let i = 0;
+  scene.traverse(o => { if (o.material && !first.has(o.material)) first.set(o.material, o); });
+  for (const o of first.values()) {
+    if (gone.now) return;
+    report(++i / first.size); await Promise.race([renderer.compileAsync(o, camera, scene), new Promise(r => setTimeout(r, 8000))]);
+  }
+}
+
+/* Videokarta to'xtab qolsa (xotira tugashi, drayver qayta yonishi): o'yin to'xtab turadi, "Yengil" rejimga
+   o'tadi va brauzer grafikani qaytarishi bilan shu joydan davom etadi */
+const gone = { now: false, count: 0, timer: 0 };
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); gone.now = true; gone.count++; keys.clear();
+  const $ = id => document.getElementById(id), stage = playing ? "o'yinda" : $('go').disabled ? 'yuklashda' : 'menyuda';
+  $('lostInfo').textContent = [gpu.name, quality.label, stage, `${Math.round(performance.now() / 1000)} s`, `${navigator.deviceMemory ?? '?'} GB`, `${gone.count}-marta`].join(' · ');
+  $('lostText').textContent = "Qayta yoqilyapti, o'yin shu joydan davom etadi."; $('reload').hidden = true; $('lost').hidden = false;
+  saved.set('yengil'); clearTimeout(gone.timer);
+  gone.timer = setTimeout(() => { document.exitPointerLock?.(); $('reload').hidden = false; $('lostText').textContent = "Brauzer grafikani qaytarmadi. Boshqa tablarni yoping va sahifani yangilang. Yordam bermasa, brauzerni to'liq yopib qayta oching."; }, 6000);
+});
+canvas.addEventListener('webglcontextrestored', async () => {
+  clearTimeout(gone.timer); gone.now = false;
+  setTier('yengil'); buildEnv(); gone.paused = true; await warmUp(); gone.paused = false; for (const c of cullables) c.ready = false;
+  if (!gone.now) document.getElementById('lost').hidden = true;
+});
+
 function frame(ms) {
   requestAnimationFrame(frame);
   const raw = (ms - last) / 1000; last = ms;
+  if (gone.now || gone.paused) return;
   const dt = Math.min(Math.max(raw, 0), 0.05);
   waterTime.value += dt;
   for (const f of animated) f(waterTime.value, dt);
@@ -2088,9 +2155,12 @@ function frame(ms) {
   updateCamera(dt);
   updateShadow();
   sky.position.copy(camera.position);
+  let fresh = 12;                                 // yangi bo'laklar videokartaga birdan emas, kadrma-kadr yuklanadi
   for (const c of cullables) {
     const d = Math.hypot(c.x - camera.position.x, c.z - camera.position.z);
-    c.mesh.visible = d < Math.min(c.far, quality.view + 60);
+    const near = d < Math.min(c.far, quality.view + 60);
+    if (near && !c.ready && fresh-- > 0) c.ready = true;
+    c.mesh.visible = near && !!c.ready;
     if (c.lod) c.mesh.geometry = c.lod[d < quality.lod ? 0 : 1];
   }
   if (playing) { hud.update(dt); if (raw < .5) watchFps(raw); }
@@ -2104,9 +2174,8 @@ async function boot() {
   applyQuality();
   if (gpu.software) document.getElementById('slow').hidden = false;
   document.getElementById('quality').addEventListener('click', e => { const t = e.target.dataset?.q; if (t) setTier(t); });
-  const env = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), dome = sky.clone(); dome.position.set(0, 0, 0); dome.renderOrder = -1;
-  env.add(dome, new THREE.Mesh(new THREE.CircleGeometry(500, 24).rotateX(-Math.PI / 2).translate(0, -6, 0), new THREE.MeshBasicMaterial({ color: '#8d836e' })));
-  scene.environment = pm.fromScene(env, 0, .1, 1000).texture; scene.environmentIntensity = .55; pm.dispose();
+  document.getElementById('reload').addEventListener('click', () => location.reload());
+  buildEnv();
 
   const tex = await step("Ko'chalar yotqizilmoqda…", buildRoadNetwork);
   await step('Shovot kanali toʻldirilmoqda…'.replace('ʻ', "'"), () => buildGroundMask([...buildWater(), ...buildTunnel(tex)]));
@@ -2117,12 +2186,13 @@ async function boot() {
   const { spawn } = CITY_CONFIG;
   car = new Car('damas', CITY_CONFIG.menuStage.car); new Car('sedan', spawn.sedan); player = new Player(CITY_CONFIG.menuStage); player.animate(1, 1);
   for (const r of [player.root, ...cars.map(q => q.root)]) r.traverse(o => { if (o.castShadow) { o.userData.live = true; o.castShadow = quality.live; } });
-  markOpaque(scene); updateCamera(0); updateShadow(); renderer.compile(scene, camera);
+  markOpaque(scene); updateCamera(0); updateShadow();
+  await warmUp(k => { go.textContent = `Grafika tayyorlanmoqda… ${Math.round(k * 100)}%`; });
   go.disabled = false; go.textContent = 'Shaharga chiqish';
   go.addEventListener('click', () => {
     player.pos.set(spawn.player.x, 0, spawn.player.z); player.heading = input.yaw = spawn.player.yaw * DEG; player.pose = 0; cars[0].place(spawn.damas); playing = true;
     document.body.classList.add('play'); document.getElementById('menu').classList.add('off'); go.blur(); canvas.focus(); lockMouse(); });
-  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, player, cars, rig, res, setTier, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
+  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, player, cars, rig, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(err => {
