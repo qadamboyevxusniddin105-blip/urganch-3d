@@ -40,7 +40,14 @@ body.play #place.on{opacity:1}
 #go{align-self:flex-start;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 19px/1 Rubik,sans-serif;padding:18px 30px;cursor:pointer}
 #go:hover{background:#ffd566}#go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #go:disabled{background:#8fa6b1;cursor:default}
+#quality{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px;font-size:15px}
+#quality span{margin-right:6px}
+#quality button{border:1px solid #ffffff73;border-radius:8px;background:#07283c99;color:var(--paper);font:500 15px/1 Rubik,sans-serif;padding:11px 16px;cursor:pointer}
+#quality button:hover{border-color:#fff}#quality button[aria-checked=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+#quality button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#slow{background:#7a2b12;border-radius:10px;padding:12px 16px;margin:0 0 20px;max-width:56ch}
 #osm{margin:18px 0 0;font-size:13px;opacity:.85}#osm a{color:inherit}
+@media(max-height:760px){#menu{padding-block:22px}#menu h1{font-size:clamp(40px,min(11vw,13vh),96px)}#menu>p:first-of-type{margin:8px 0 14px;font-size:15px}#keys{gap:6px 14px;margin-bottom:16px;font-size:14px}#quality{margin-bottom:14px}#slow{margin-bottom:14px;font-size:14px;max-width:72ch}#go{padding:15px 26px}#osm{margin-top:12px}}
 @media(max-width:1000px){#menu{background:linear-gradient(0deg,#07283cf5 0%,#07283ce0 52%,#07283c00 88%)}}
 #touch{display:none;background:#0b2f45;border-radius:10px;padding:12px 16px;max-width:46ch}
 @media(hover:none) and (pointer:coarse){#touch{display:block}}
@@ -60,13 +67,14 @@ body.play #place.on{opacity:1}
   <kbd>F</kbd><p>mashinaga chiqish / tushish</p>
   <kbd>Probel</kbd><p>qo'l tormozi (drift)</p>
   <kbd>M</kbd><p>katta xarita</p>
+  <kbd>G</kbd><p>grafika: <span id="fps"></span></p>
   <kbd>H</kbd><p>yordamni yashirish</p>
 </div>
 <div class="hud" id="hint" role="status"></div>
 <div class="hud" id="place"></div>
 <div class="hud" id="mini"><canvas width="464" height="336"></canvas><div id="street"></div></div>
 <div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
-<div id="big"><canvas width="1400" height="1400"></canvas></div>
+<div id="big"><canvas width="1" height="1"></canvas></div>
 
 <div id="menu">
   <h1>Urganch</h1>
@@ -76,6 +84,8 @@ body.play #place.on{opacity:1}
     <kbd>Shift</kbd><span>yugurish</span><kbd>F</kbd><span>mashinaga chiqish / tushish</span>
     <kbd>Probel</kbd><span>qo'l tormozi</span><kbd>M</kbd><span>katta xarita</span>
   </div>
+  <div id="quality" role="radiogroup" aria-label="Grafika"><span>Grafika</span><button role="radio" data-q="tez">Tez</button><button role="radio" data-q="orta">O'rtacha</button><button role="radio" data-q="chiroyli">Chiroyli</button></div>
+  <p id="slow" hidden>Brauzeringizda videokartadan foydalanish o'chiq, shuning uchun o'yin juda sekin ishlaydi. Chrome'da Sozlamalar → Tizim bo'limida «Grafik tezlashtirish»ni (graphics acceleration) yoqing va brauzerni qayta oching.</p>
   <p id="touch">Bu bosqich klaviatura va sichqoncha bilan boshqariladi. O'ynash uchun kompyuterda oching.</p>
   <button id="go" disabled>Shahar qurilmoqda…</button>
   <p id="osm">Xarita ma'lumoti: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> hissadorlari, Overture Maps (ODbL)</p>
@@ -155,6 +165,13 @@ const CITY_CONFIG = {
   // Menyu sahnasi: qahramon Manguberdi maydonida, orqada yodgorlik va teatr
   menuStage: { x: 87, z: -117, yaw: 262, car: { x: 89.43, z: -115.85, yaw: 208 } },
   spawn: { player: { x: 86, z: 7, yaw: 284 }, damas: { x: 77.5, z: 3.1, yaw: 92 }, sedan: { x: 70.5, z: 3.35, yaw: 92 } },
+  /* Grafika rejimlari. pixels — kadrdagi piksellar chegarasi, range — soya radiusi, live — mashina va qahramon
+     soyasi har kadrda, lod — daraxt soddalashadigan masofa, tex — katta teksturalar o'lchami, hud — xarita Hz */
+  quality: {
+    tez:      { label: 'Tez',       pixels: 0.92e6, aa: false, shadow: 1024, range: 48, soft: false, live: false, view: 260, fog: 0.0066, lod: 130, tex: .5, hud: 20 },
+    orta:     { label: "O'rtacha",  pixels: 1.5e6,  aa: true,  shadow: 1536, range: 60, soft: false, live: true,  view: 340, fog: 0.0053, lod: 170, tex: .75, hud: 30 },
+    chiroyli: { label: 'Chiroyli',  pixels: 4.5e6,  aa: true,  shadow: 2048, range: 64, soft: true,  live: true,  view: 400, fog: 0.0046, lod: 230, tex: 1, hud: 60 },
+  },
   // Birliklar: m, m/s, m/s². off/r — to'qnashuv doiralari, base — g'ildiraklar orasi, lean — burilishda og'ish
   vehicles: {
     damas: { name: 'Damas', accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.55, seat: { x: .33, y: .72, z: .36 }, icon: '#ff5a3c' },
@@ -225,7 +242,7 @@ function groundTexture(kind) {
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = quality.aa ? 8 : 4;
   return t;
 }
 
@@ -259,13 +276,29 @@ const mat4 = (x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) =>
    Bitta DirectionalLight — sahnadagi yagona soya manbai.
    ════════════════════════════════════════════════════════════════════ */
 const canvas = document.getElementById('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
-let pixelRatio = Math.min(devicePixelRatio, 1.5);
-renderer.setPixelRatio(pixelRatio);
+/* Videokarta va xotiraga qarab rejim tanlanadi; foydalanuvchi tanlovi (yoki ?sifat=tez) ustun turadi */
+const gpu = (() => {
+  const g = document.createElement('canvas').getContext('webgl'), x = g?.getExtension('WEBGL_debug_renderer_info');
+  const name = g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '';
+  g?.getExtension('WEBGL_lose_context')?.loseContext();
+  return { name, software: /swiftshader|llvmpipe|basic render|software/i.test(name), weak: /intel.*\bu?hd graphics|mali|adreno|powervr/i.test(name), strong: /geforce|nvidia|rtx|gtx|quadro|radeon (rx|pro)|arc\W+a\d|apple m\d/i.test(name) };
+})();
+const TIERS = Object.keys(CITY_CONFIG.quality);
+const saved = { get() { try { return localStorage.getItem('urganch-sifat'); } catch { return null; } }, set(v) { try { localStorage.setItem('urganch-sifat', v); } catch { /* ramkada xotira yopiq bo'lishi mumkin */ } } };
+let tier = [new URLSearchParams(location.search).get('sifat'), saved.get()].find(t => TIERS.includes(t))
+  ?? (gpu.software || gpu.weak || (navigator.deviceMemory ?? 8) <= 4 || matchMedia('(hover:none) and (pointer:coarse)').matches ? 'tez' : gpu.strong ? 'chiroyli' : 'orta');
+let quality = CITY_CONFIG.quality[tier];
+
+/* Yengil soya: 17–25 o'rniga 4 ta o'qish, chetlari baribir silliq (tekis interpolyatsiya) */
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );', `
+  vec2 sP = shadowCoord.xy * shadowMapSize - .5, sF = fract( sP ), sT = 1. / shadowMapSize, sB = ( floor( sP ) + .5 ) * sT;
+  shadow = mix( mix( texture2DCompare( shadowMap, sB, shadowCoord.z ), texture2DCompare( shadowMap, sB + vec2( sT.x, 0. ), shadowCoord.z ), sF.x ),
+    mix( texture2DCompare( shadowMap, sB + vec2( 0., sT.y ), shadowCoord.z ), texture2DCompare( shadowMap, sB + sT, shadowCoord.z ), sF.x ), sF.y );`);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.aa, stencil: true, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const HAZE = '#d3dcdb';
 const scene = new THREE.Scene();
@@ -275,8 +308,7 @@ const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900);
 const SUN = new THREE.Vector3(-0.62, 0.74, 0.52).normalize();
 const sun = new THREE.DirectionalLight('#fff0d4', 3.3);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -64, right: 64, top: 64, bottom: -64, near: 10, far: 420 });
+Object.assign(sun.shadow.camera, { near: 10, far: 420 });        // o'lcham va radius: applyQuality()
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.06;
 scene.add(sun, sun.target);
@@ -287,7 +319,7 @@ const _r = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3
 _r.crossVectors(new THREE.Vector3(0, 1, 0), SUN).normalize();
 _u.crossVectors(SUN, _r).normalize();
 function aimSun(p) {
-  const texel = 128 / sun.shadow.mapSize.x;
+  const texel = 2 * quality.range / sun.shadow.mapSize.x;
   const a = Math.round(p.dot(_r) / texel) * texel, b = Math.round(p.dot(_u) / texel) * texel;
   _t.copy(SUN).multiplyScalar(p.dot(SUN)).addScaledVector(_r, a).addScaledVector(_u, b);
   sun.target.position.copy(_t);
@@ -295,10 +327,16 @@ function aimSun(p) {
   sun.target.updateMatrixWorld();
 }
 
+/* Har piksel bir marta hisoblanadi. Avval jismlar chiziladi va stencil'da 2-bitni yoqadi, keyin yer
+   qatlamlari ustidan pastga, oxirida osmon — ular faqat hali bo'yalmagan piksellarga tushadi. */
+const UNPAINTED = { stencilWrite: true, stencilRef: 2, stencilFuncMask: 2, stencilFunc: THREE.NotEqualStencilFunc };
+const PAINTS = { stencilWrite: true, stencilRef: 2, stencilWriteMask: 2, stencilZPass: THREE.ReplaceStencilOp };
+const markOpaque = root => root.traverse(o => { if (o.isMesh && !o.renderOrder && !o.material.transparent) Object.assign(o.material, PAINTS); });
+
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(600, 24, 16),
   new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false,
+    side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false, ...UNPAINTED,
     uniforms: { sunDir: { value: SUN }, haze: { value: new THREE.Vector3(0xd3, 0xdc, 0xdb).divideScalar(255) } },
     vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec3 d; uniform vec3 sunDir,haze;
@@ -312,7 +350,7 @@ const sky = new THREE.Mesh(
         float s=max(dot(v,sunDir),0.); c+=vec3(1.,.85,.6)*(pow(s,900.)*2.+pow(s,14.)*.16);
         gl_FragColor=vec4(c,1.); }`,
   }));
-sky.renderOrder = -100;
+sky.renderOrder = 40;
 sky.frustumCulled = false;
 scene.add(sky);
 
@@ -401,7 +439,8 @@ const inTunnel = (x, z, y) => { if (y > -0.3) return false; const { t } = TUN.to
    (chunk) bo'linadi. Har bo'lakda har shakl uchun bitta InstancedMesh.
    ════════════════════════════════════════════════════════════════════ */
 const CHUNK = 125;
-const cullables = [];                            // {mesh,x,z} — uzoqdagisi chizilmaydi
+const cullables = [];                            // {mesh,x,z,far,lod} — uzoqdagisi chizilmaydi yoki soddalashadi
+const LOD = {}, FAR = { trunk: 230, lamp: 300 };  // uzoqda: 20 uchburchakli daraxt, tanasi va chiroqlarsiz
 const PRIMS = {};
 {
   const up = g => g.translate(0, 0.5, 0);
@@ -442,7 +481,7 @@ function flushBatches() {
     mesh.computeBoundingSphere();
     mesh.matrixAutoUpdate = false;
     scene.add(mesh);
-    cullables.push({ mesh, x: b.x, z: b.z });
+    cullables.push({ mesh, x: b.x, z: b.z, far: FAR[b.prim] ?? 1e9, lod: LOD[b.prim] && [geo, LOD[b.prim]] });
   }
   batches.clear();
 }
@@ -500,6 +539,7 @@ function facadeMaterial(params) {
           float nb = max(1., floor(W / bay + .3)), nf = max(1., floor((H - top) / fl + .4));
           vec2 g = vec2(u / W * nb, v / (H - top) * nf), id = floor(g), f = fract(g), aa = fwidth(g) * .8 + 1e-4;
           float far = smoothstep(.25, .8, max(aa.x, aa.y));
+          if (far > .995) return mix(wall, vec3(.21, .25, .28), ww * wh * .8);      // juda uzoq: o'rtacha rang yetarli
           float r = fh(id + floor(sd * 97.) * 1.7);
           wall *= 1. - .10 * step(.5, st) * (1. - far) * smoothstep(.03 + aa.y, .0, f.y);
           bool balcony = st > .5 && st < 1.5 && mod(id.x + floor(sd * 9.), 3.) < .5 && id.y > .5;
@@ -545,8 +585,8 @@ const MATS = {
 
 /* ════════════════════════════════════════════════════════════════════
    6. roadNetwork — yo'l, trotuar, chiziq, zebra, temir yo'l
-   Yassi qatlamlar y = 0 da renderOrder tartibida bo'yaladi (z-fighting
-   bo'lmaydi). Kanal va tunnel teshiklari stencil bilan ochiladi.
+   Yassi qatlamlar y = 0 da ustidan pastga qarab bo'yaladi: stencil tufayli
+   har piksel bir marta hisoblanadi, z-fighting ham bo'lmaydi.
    ════════════════════════════════════════════════════════════════════ */
 class FlatLayer {
   constructor(tile) { this.tile = tile; this.pos = []; this.uv = []; }
@@ -593,11 +633,23 @@ class FlatLayer {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     return g;
   }
-  addTo(order, color, tex) {
-    const mesh = new THREE.Mesh(this.geometry(), new THREE.MeshLambertMaterial({ color, map: tex ?? null, depthTest: false, depthWrite: false }));
-    mesh.renderOrder = order; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
-    scene.add(mesh);
-    return mesh;
+  /* Shahar bo'ylab cho'zilgan qatlam 300 birlikli bo'laklarga ajraladi: orqadagisi chizilmaydi.
+     far — shundan uzoqda bo'lak ko'rsatilmaydi (ingichka chiziqlar u yerda baribir ko'rinmaydi) */
+  addTo(order, color, tex, far = 1e9) {
+    const mat = new THREE.MeshLambertMaterial({ color, map: tex ?? null, depthTest: false, depthWrite: false, ...UNPAINTED, ...PAINTS, stencilFunc: THREE.NotEqualStencilFunc });
+    const T = 300, tiles = new Map(), P = this.pos, U = this.uv;
+    for (let i = 0, k = 0; i < P.length; i += 9, k += 6) {
+      const x = Math.floor((P[i] + P[i + 3] + P[i + 6]) / 3 / T), z = Math.floor((P[i + 2] + P[i + 5] + P[i + 8]) / 3 / T), key = x * 99 + z;
+      let t = tiles.get(key); if (!t) { tiles.set(key, t = new FlatLayer(1)); t.x = (x + .5) * T; t.z = (z + .5) * T; }
+      for (let j = 0; j < 9; j++) t.pos.push(P[i + j]);
+      for (let j = 0; j < 6; j++) t.uv.push(U[k + j]);
+    }
+    for (const t of tiles.values()) {
+      const mesh = new THREE.Mesh(t.geometry(), mat);
+      mesh.renderOrder = 10 - order;             // ustki qatlam birinchi: pastdagisi faqat ochiq joyga tushadi
+      mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.geometry.computeBoundingSphere();
+      scene.add(mesh); if (far < 1e9) cullables.push({ mesh, x: t.x, z: t.z, far });
+    }
   }
 }
 
@@ -719,9 +771,9 @@ function buildRoadNetwork() {
   rail.addTo(-15, '#ffffff', T.rail);
   walk.addTo(-14, '#c3bfb4', T.pave);
   path.addTo(-13, '#d8cdb8', T.pave);
-  curb.addTo(-12, '#e9e6dc');
+  curb.addTo(-12, '#e9e6dc', null, 330);
   road.addTo(-11, '#5d6064', T.asphalt);
-  paint.addTo(-10, '#f3f1e8');
+  paint.addTo(-10, '#f3f1e8', null, 330);
   return T;
 }
 
@@ -891,7 +943,7 @@ function flushFootprints() {
     const g = new THREE.BufferGeometry();
     for (const [n, a, s] of [['position', b.pos, 3], ['normal', b.nor, 3], ['color', b.col, 3], ['aWall', b.wall, 4], ['aStyle', b.sty, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s));
     const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false;
-    scene.add(m); cullables.push({ mesh: m, x: b.x, z: b.z });
+    scene.add(m); cullables.push({ mesh: m, x: b.x, z: b.z, far: 1e9 });
   }
 }
 /* To'rtburchak bino: devor — instans quti, hovli uylarida valma tunuka tom. w,d,h metrda */
@@ -934,6 +986,8 @@ function buildTrees() {
     g.computeVertexNormals(); return g; };
   PRIMS.crown = jag(new THREE.IcosahedronGeometry(.5, 1), .26);
   PRIMS.poplar = jag(new THREE.IcosahedronGeometry(.5, 1), .2);
+  LOD.crown = jag(new THREE.IcosahedronGeometry(.545, 0), .2);
+  LOD.poplar = jag(new THREE.IcosahedronGeometry(.545, 0), .16);
   PRIMS.trunk = new THREE.CylinderGeometry(.32, .5, 1, 5, 1, true).translate(0, .5, 0);
   const G = ['#5d8038', '#6b8c3e', '#4f7434', '#7a9645', '#567c3c'];
   let count = 0;
@@ -1211,7 +1265,7 @@ function buildLandmarks() {
     fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(.94,.98,1.,(1.-d*2.)*vA*.8); }',
   }));
   jets.frustumCulled = false; scene.add(jets);
-  animated.push(() => { jets.material.uniforms.uP.value = innerHeight * pixelRatio; });
+  animated.push(() => { jets.material.uniforms.uP.value = innerHeight * renderer.getPixelRatio(); });
 
   /* — Perrondagi yo'lovchi poyezdi: eng yaqin haqiqiy yo'l ustida — */
   let best = null;
@@ -1244,11 +1298,12 @@ const input = {
 let playing = false;
 addEventListener('keydown', e => {
   if (!playing) return;
-  if (/^(Arrow|Space|Key[WASDFMH]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+  if (/^(Arrow|Space|Key[WASDFMHG]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'KeyF') toggleCar();
   if (e.code === 'KeyM') hud.toggleMap();
+  if (e.code === 'KeyG') { setTier(TIERS[(TIERS.indexOf(tier) + 1) % TIERS.length]); hud.say(`Grafika: ${quality.label}`, 1.6); }
   if (e.code === 'KeyH') { const h = document.getElementById('help'); h.style.display = h.style.display === 'none' ? '' : 'none'; }
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -1361,7 +1416,7 @@ function buildHero() {
   /* Bosh: bitta deformatsiyalangan sfera, soqol va soch vertex-rang bilan */
   const head = group(chest, 0, .688, .004); head.scale.setScalar(1.12);
   const bump = (x, y, cx, cy, w, h) => Math.exp(-(((x - cx) / w) ** 2) - ((y - cy) / h) ** 2);
-  const skull = new THREE.SphereGeometry(1, 120, 90), sp = skull.attributes.position;
+  const skull = new THREE.SphereGeometry(1, quality.aa ? 120 : 84, quality.aa ? 90 : 64), sp = skull.attributes.position;
   for (let i = 0; i < sp.count; i++) {
     let x = sp.getX(i), y = sp.getY(i), z = sp.getZ(i); const d = Math.max(0, -y), f = smooth(.1, .5, z);
     x *= 1 + .15 * Math.sin(Math.PI * d) - .10 * d * d; z *= 1 - .10 * d; if (z > 0) z = z * (1 - .10 * (1 - x * x)) + .10 * d * (1 - Math.abs(x)); else z *= 1 + .06 * (y > 0);
@@ -1586,8 +1641,8 @@ function buildDamas(shell) {
   const both = (q0, q1, y0, y1, off, color, nu = 8, nv = 4) => [patch(1, q0, q1, y0, y1, off, color, nu, nv), patch(3, 1 - q1, 1 - q0, y0, y1, off, color, nu, nv)];
 
   /* ── Bo'yoq teksturasi: chap yon, o'ng yon, old, orqa ── */
-  const cv = canvasOf(AW, AH), g = cv.getContext('2d'), WHITE = '#f6f7f6', SEAM = '#8d9296', INK = '#141618', ORANGE = '#e8501f';
-  g.fillStyle = WHITE; g.fillRect(0, 0, AW, AH);
+  const cv = canvasOf(AW * quality.tex, AH * quality.tex), g = cv.getContext('2d'), WHITE = '#f6f7f6', SEAM = '#8d9296', INK = '#141618', ORANGE = '#e8501f';
+  g.scale(quality.tex, quality.tex); g.fillStyle = WHITE; g.fillRect(0, 0, AW, AH);
   const board = (X, oy) => {
     const Y = y => oy + (1.92 - y) * S;
     const path = (pts, r = 0) => { const q = pts.map(([a, b]) => [X(a), Y(b)]), n = q.length; g.beginPath(); g.moveTo((q[n - 1][0] + q[0][0]) / 2, (q[n - 1][1] + q[0][1]) / 2); for (let i = 0; i < n; i++) g.arcTo(...q[i], ...q[(i + 1) % n], r * S); g.closePath(); };
@@ -1651,8 +1706,8 @@ function buildDamas(shell) {
     out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); return out;
   };
   const add = (geo, mat, shadow = true, parent = shell) => { const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; parent.add(m); return m; };
-  const P0 = [-1, 0, -1, 0], NU = [30, 48, 24, 48];
-  const body = join([0, 1, 2, 3].flatMap(k => [skin(k, P0[k], 1, NU[k], 0, 1, 36, 0, uv), skin(k, P0[k], 1, NU[k], 1, 2, 14, 0, plain)]));
+  const P0 = [-1, 0, -1, 0], fine = quality.aa ? 1 : .6, NU = [30, 48, 24, 48].map(n => Math.round(n * fine)), NW = Math.round(36 * fine), NR = Math.round(14 * fine);
+  const body = join([0, 1, 2, 3].flatMap(k => [skin(k, P0[k], 1, NU[k], 0, 1, NW, 0, uv), skin(k, P0[k], 1, NU[k], 1, 2, NR, 0, plain)]));
   add(body, new THREE.MeshPhysicalMaterial({ map: tex, alphaTest: .5, metalness: .05, roughness: .38, clearcoat: .7, clearcoatRoughness: .18 }));
   add(body, new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5, side: THREE.BackSide, color: '#6a6f74' }), false);                              // ichki qoplama
   const glass = add(join([0, 1, 2, 3].map(k => skin(k, P0[k], 1, 16, S1(1.13), S1(1.685), 8, -.012))), new THREE.MeshStandardMaterial({ color: '#0e161b', transparent: true, opacity: .36, roughness: .04, metalness: .1, envMapIntensity: 2.2, depthWrite: false }), false);
@@ -1890,10 +1945,10 @@ function updateCamera(dt) {
 const hud = (() => {
   const $ = id => document.getElementById(id);
   const mini = $('mini').querySelector('canvas'), g = mini.getContext('2d'), big = $('big').querySelector('canvas'), bg = big.getContext('2d');
-  const R = 545, S = 2, base = canvasOf(R * 2 * S);
+  const R = 545, S = quality.tex < 1 ? 1.4 : 2, base = canvasOf(R * 2 * S);
   const speed = $('speed'), num = speed.querySelector('b'), bar = speed.querySelector('i'), street = $('street'), hint = $('hint'), place = $('place');
   const named = ROADS.filter(r => r.name && r.cls < 8);
-  let clock = 0, lastPlace = '', placeUntil = 0, sayUntil = 0, now = 0;
+  let clock = 0, miniClock = 0, bigClock = 0, lastPlace = '', placeUntil = 0, sayUntil = 0, now = 0;
 
   function drawBase() {
     const c = base.getContext('2d'); c.fillStyle = '#23404f'; c.fillRect(0, 0, base.width, base.height);
@@ -1956,7 +2011,8 @@ const hud = (() => {
   }
   return {
     drawBase,
-    toggleMap() { $('big').classList.toggle('on'); },
+    get mapOpen() { return $('big').classList.contains('on'); },
+    toggleMap() { const on = $('big').classList.toggle('on'); big.width = big.height = on ? (quality.tex < 1 ? 1000 : 1400) : 1; bigClock = 0; },   // yopiq xarita xotira egallamaydi
     say(text, sec) { hint.textContent = text; hint.style.visibility = 'visible'; sayUntil = now + sec; },
     update(dt) {
       now += dt; clock -= dt;
@@ -1965,8 +2021,8 @@ const hud = (() => {
       if (now > sayUntil) { const near = !driving && reachable(); hint.style.visibility = near ? 'visible' : 'hidden'; if (near) hint.textContent = `F — ${near.spec.name}ga o'tirish`; }
       speed.style.visibility = driving ? 'visible' : 'hidden';
       if (driving) { num.textContent = Math.round(car.kmh); bar.style.width = clamp(car.kmh / car.spec.gauge * 100, 0, 100) + '%'; }
-      drawMini();
-      if ($('big').classList.contains('on')) drawBig();
+      if ((miniClock -= dt) <= 0) { miniClock = quality.hud < 60 ? 1 / quality.hud : 0; drawMini(); }
+      if (this.mapOpen && (bigClock -= dt) <= 0) { bigClock = .1; drawBig(); }
     },
   };
 })();
@@ -1974,19 +2030,50 @@ const hud = (() => {
 /* ════════════════════════════════════════════════════════════════════
    16. Yuklash va o'yin sikli
    ════════════════════════════════════════════════════════════════════ */
+const res = { dyn: 1, cap: 1.01, sum: 0, n: 0, good: 0, skip: 3, fps: 0 };
 function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  const w = innerWidth, h = innerHeight, base = Math.min(devicePixelRatio, 1.5, Math.sqrt(quality.pixels / (w * h)));
+  renderer.setDrawingBufferSize(w, h, base * res.dyn);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
 
-const quality = { sum: 0, n: 0 };
-function watchFps(dt) {                          // sekin kompyuterda aniqlikni bosqichma-bosqich tushiradi
-  quality.sum += dt; if (++quality.n < 90) return;
-  const avg = quality.sum / quality.n; quality.sum = quality.n = 0;
-  if (avg < 1 / 40 || document.hidden) return;
-  if (pixelRatio > .7) { pixelRatio *= .84; renderer.setPixelRatio(pixelRatio); resize(); }
-  else if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+/* Aniqlik FPS'ga ergashadi: 46 dan pastda kamayadi, barqaror 56+ bo'lsa qaytib ko'tariladi */
+function watchFps(dt) {
+  res.sum += dt; if (++res.n < 40) return;
+  const avg = res.sum / res.n; res.sum = res.n = 0; res.fps = Math.round(1 / avg);
+  document.getElementById('fps').textContent = `${quality.label}, ${res.fps} FPS`;
+  if (document.hidden || res.skip-- > 0) return;       // birinchi soniyalarda shaderlar yig'iladi
+  if (avg > 1 / 46) {
+    res.good = 0;
+    if (res.dyn > .56) { res.cap = res.dyn; res.dyn = Math.max(.55, res.dyn * (avg > 1 / 30 ? .82 : .9)); resize(); }
+    else if (avg > 1 / 26 && sun.castShadow) sun.castShadow = false;      // oxirgi chora: oyoq ostidagi yumshoq soya qoladi
+  } else if (avg < 1 / 56 && res.dyn < 1 && ++res.good >= 8) {
+    const next = Math.min(1, res.dyn * 1.1);
+    if (next < res.cap - .01 || res.good >= 45) { if (res.good >= 45) res.cap = 1.01; res.good = 0; res.dyn = next; resize(); }
+  }
+}
+
+function applyQuality() {
+  const s = sun.shadow, R = quality.range;
+  renderer.shadowMap.type = quality.soft ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
+  renderer.shadowMap.autoUpdate = quality.live; sun.castShadow = true;
+  s.mapSize.set(quality.shadow, quality.shadow); s.map?.dispose(); s.map = null;
+  Object.assign(s.camera, { left: -R, right: R, top: R, bottom: -R }); s.camera.updateProjectionMatrix();
+  scene.fog.density = quality.fog;
+  scene.traverse(o => { if (o.userData.live) o.castShadow = quality.live; if (o.material) o.material.needsUpdate = true; });
+  Object.assign(res, { dyn: 1, cap: 1.01, sum: 0, n: 0, good: 0, skip: 2 }); shadowAt.set(1e9, 0, 0);
+  resize();
+  for (const b of document.querySelectorAll('#quality button')) b.setAttribute('aria-checked', b.dataset.q === tier);
+}
+function setTier(t) { tier = t; quality = CITY_CONFIG.quality[t]; saved.set(t); applyQuality(); }
+
+/* "Tez" rejimda soya xaritasi har kadrda emas, nishon 3 birlik siljiganda yangilanadi (shahar qimirlamaydi) */
+const shadowAt = new THREE.Vector3(1e9, 0, 0);
+function updateShadow() {
+  if (quality.live) return aimSun(rig.target);
+  if (shadowAt.distanceTo(rig.target) < 3) return;
+  shadowAt.copy(rig.target); aimSun(rig.target); renderer.shadowMap.needsUpdate = true;
 }
 
 let last = 0;
@@ -1999,19 +2086,25 @@ function frame(ms) {
   if (playing) { if (!driving) player.update(dt); for (const q of cars) q.update(dt, driving && q === car); if (driving) player.ride(dt, car); }
   else player.animate(calm ? 0 : dt, 1);
   updateCamera(dt);
-  aimSun(rig.target);
+  updateShadow();
   sky.position.copy(camera.position);
-  for (const c of cullables) c.mesh.visible = Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < 460;
+  for (const c of cullables) {
+    const d = Math.hypot(c.x - camera.position.x, c.z - camera.position.z);
+    c.mesh.visible = d < Math.min(c.far, quality.view + 60);
+    if (c.lod) c.mesh.geometry = c.lod[d < quality.lod ? 0 : 1];
+  }
   if (playing) { hud.update(dt); if (raw < .5) watchFps(raw); }
-  renderer.render(scene, camera);
+  if (!hud.mapOpen) renderer.render(scene, camera);
 }
 
 async function boot() {
   const go = document.getElementById('go');
   const step = async (label, fn) => { go.textContent = label; await new Promise(r => setTimeout(r, 20)); return fn(); };
   await Promise.race([Promise.all([document.fonts.load('40px "Russo One"'), document.fonts.load('700 20px Rubik')]).catch(() => {}), new Promise(r => setTimeout(r, 1800))]);
-  resize();
-  const env = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), dome = sky.clone(); dome.position.set(0, 0, 0);
+  applyQuality();
+  if (gpu.software) document.getElementById('slow').hidden = false;
+  document.getElementById('quality').addEventListener('click', e => { const t = e.target.dataset?.q; if (t) setTier(t); });
+  const env = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), dome = sky.clone(); dome.position.set(0, 0, 0); dome.renderOrder = -1;
   env.add(dome, new THREE.Mesh(new THREE.CircleGeometry(500, 24).rotateX(-Math.PI / 2).translate(0, -6, 0), new THREE.MeshBasicMaterial({ color: '#8d836e' })));
   scene.environment = pm.fromScene(env, 0, .1, 1000).texture; scene.environmentIntensity = .55; pm.dispose();
 
@@ -2022,12 +2115,14 @@ async function boot() {
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); hud.drawBase(); });
   const { spawn } = CITY_CONFIG;
-  car = new Car('damas', CITY_CONFIG.menuStage.car); new Car('sedan', spawn.sedan); player = new Player(CITY_CONFIG.menuStage); player.animate(1, 1); renderer.compile(scene, camera);
+  car = new Car('damas', CITY_CONFIG.menuStage.car); new Car('sedan', spawn.sedan); player = new Player(CITY_CONFIG.menuStage); player.animate(1, 1);
+  for (const r of [player.root, ...cars.map(q => q.root)]) r.traverse(o => { if (o.castShadow) { o.userData.live = true; o.castShadow = quality.live; } });
+  markOpaque(scene); updateCamera(0); updateShadow(); renderer.compile(scene, camera);
   go.disabled = false; go.textContent = 'Shaharga chiqish';
   go.addEventListener('click', () => {
     player.pos.set(spawn.player.x, 0, spawn.player.z); player.heading = input.yaw = spawn.player.yaw * DEG; player.pose = 0; cars[0].place(spawn.damas); playing = true;
     document.body.classList.add('play'); document.getElementById('menu').classList.add('off'); go.blur(); canvas.focus(); lockMouse(); });
-  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, player, cars, rig, get car() { return car; }, get driving() { return driving; } };
+  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, player, cars, rig, res, setTier, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(err => {
