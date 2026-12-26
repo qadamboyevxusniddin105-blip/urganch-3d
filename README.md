@@ -39,6 +39,8 @@ Rejimlar sozlamasi `index.html` ichida, `CITY_CONFIG.quality` bo'limida.
 
 ## Harakat
 
+O'yinchining ikkita mashinasi bor: qora BYD Song Plus (asosiysi) va oq Damas Deluxe. Ikkalasi suratlarga qarab yasalgan, haydovchisi rulda ko'rinadi. Tezligi, boshqaruvi va turadigan joyi `CITY_CONFIG.vehicles` va `CITY_CONFIG.spawn` da.
+
 Ko'chalarda haydovchili mashinalar (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico va avtobus), yo'lak va maydonlarda piyodalar yuradi. Ular o'yinchi atrofida yashaydi: uzoqda qolgani ko'rinmaydigan joydan oldinga ko'chadi.
 
 | Rejim | Mashina | Piyoda |
