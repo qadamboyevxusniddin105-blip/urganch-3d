@@ -236,10 +236,11 @@ const CITY_CONFIG = {
     { id: 'temur',      name: "Amir Temur bog'i",              x: -251.2, z: -415.9, rot: 102, r: 32 },
     { id: 'xalqbank',   name: 'Xalq Banki',                    x: -199.1, z: -400.7, rot: 235, r: 14 },
     { id: 'hamkor',     name: 'Hamkorbank',                    x: -242.7, z: -372.9, rot: 55,  r: 13 },
+    { id: 'ranch',      name: 'RANCH texnologiya universiteti', x: -226.1, z: 224.7, rot: 0, r: 26 },
   ],
 
   // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)
-  custom: [[-199.1, -400.7], [-242.7, -372.9]],
+  custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7]],
 
   // Al-Xorazmiy ko'chasi tunneli: o'q chizig'i, yarim eni va yopiq qismi
   tunnel: { ax: 96.52, az: -221, bx: 102.09, bz: -36, hw: 4.1, depth: 6 * M, roof0: -173.5, roof1: -81 },
@@ -281,7 +282,7 @@ const CITY_CONFIG = {
     // Odam ko'p to'planadigan joylar
     crowds: [
       { x: 101, z: -111, r: 21, weight: 260 }, { x: 57, z: 24, r: 11, weight: 110 }, { x: -204, z: -242, r: 42, weight: 700 }, { x: 123, z: 415, r: 15, weight: 260 },
-      { x: 134, z: -126, r: 10, weight: 80 }, { x: -82, z: -174, r: 13, weight: 160 }, { x: 66, z: -65, r: 9, weight: 60 }, { x: 406, z: -302, r: 16, weight: 120 }, { x: -412, z: -160, r: 18, weight: 120 }, { x: -238, z: -416, r: 15, weight: 420 }, { x: 57, z: 12.5, r: 6, weight: 130 }, { x: -82, z: -171, r: 7, weight: 200 }, { x: -276, z: -409, r: 14, weight: 160 }, { x: -311, z: -402, r: 16, weight: 90 }, { x: -231, z: -368, r: 5, weight: 60 }, { x: -211, z: -408, r: 4, weight: 50 },
+      { x: 134, z: -126, r: 10, weight: 80 }, { x: -82, z: -174, r: 13, weight: 160 }, { x: 66, z: -65, r: 9, weight: 60 }, { x: 406, z: -302, r: 16, weight: 120 }, { x: -412, z: -160, r: 18, weight: 120 }, { x: -238, z: -416, r: 15, weight: 420 }, { x: 57, z: 12.5, r: 6, weight: 130 }, { x: -82, z: -171, r: 7, weight: 200 }, { x: -276, z: -409, r: 14, weight: 160 }, { x: -311, z: -402, r: 16, weight: 90 }, { x: -231, z: -368, r: 5, weight: 60 }, { x: -211, z: -408, r: 4, weight: 50 }, { x: -226.1, z: 238.96, r: 2.35, weight: 95, up: true }, { x: -236.5, z: 239.2, r: 2.4, weight: 80 }, { x: -219.4, z: 239.6, r: 1.7, weight: 60 },
     ],
   },
 
@@ -908,6 +909,11 @@ function buildRoadNetwork() {
   walk.poly([[-222.2, -417], [-215.2, -418.2], [-216.6, -414.6], [-221.2, -413.3]]);
   walk.poly(round(57.2, 23.9, 6.1, 36)); walk.poly(front('avesto', [[-17, 36], [17, 36], [17, 46.5], [-17, 46.5]]));
   plaza.poly(front('tomaris', [[-36, -36], [41.5, -36], [41.5, 71], [-36, 71]])); park.poly(front('tomaris', [[41.5, -36], [57, -36], [57, 62], [41.5, 62]])); for (const q of [-1, 1]) lawn.poly(front('tomaris', [[q * 9, 42.6], [q * 30, 42.6], [q * 30, 56.4], [q * 9, 56.4]]));
+  // RANCH universiteti hovlisi, maysalari va ko'cha bo'yidagi avtoturargoh
+  { const R = (x0, x1, z0, z1) => front('ranch', [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
+    plaza.poly(R(-60, 59.5, -36, 47.5)); plaza.poly(R(-60, 27.5, 47.5, 52.6)); plaza.poly(R(27.5, 60, 41.5, 42)); road.poly(R(27.9, 60, 42, 50)); road.poly(R(51, 59, 50, 55)); walk.poly(R(-60, 60, 52.4, 54));
+    for (let i = 0; i < 10; i++) paint.poly(R(28.5 + i * 3, 28.62 + i * 3, 42.3, 47.2)); for (const q of [[-58, -14], [14, 27.4], [28, 50.6]]) lawn.poly(R(...q, 50.3, 52.3)); for (const q of [-1, 1]) lawn.poly(R(q * 10.5 - 2.4, q * 10.5 + 2.4, 50.4, 52));
+    for (const q of [[-54, -38, 32.6, 44], [36, 57.5, 32.4, 40], [54, 57.5, -30, 31], [-34.5, -28.4, 26.6, 31.4], [28.4, 31.8, 26.6, 31.8], [-26, -10, 43.8, 46.6], [10, 26, 43.8, 46.6]]) lawn.poly(R(...q)); }
   plaza.poly(front('xalqbank', [[-27, 14], [27, 14], [27, 31], [-27, 31]])); lawn.poly(front('xalqbank', [[-27, 31], [27, 31], [27, 43], [-27, 50]]));
   plaza.poly(front('hamkor', [[-17, 10], [27, 10], [27, 27], [-17, 27]])); lawn.poly(front('hamkor', [[-17, 27], [27, 27], [27, 32], [-6, 43], [-17, 36]])); walk.poly(front('hamkor', [[7, 12], [14.4, 12], [14.4, 36], [7, 39]]));
   for (const bed of [
@@ -1122,7 +1128,10 @@ function buildBlocks() {
     const c = Math.cos(rot), s = Math.sin(rot), k = (a, b) => [x + c * a * w / 2 + s * b * d / 2, z - s * a * w / 2 + c * b * d / 2];
     occupancy.fill([k(-1, -1), k(1, -1), k(1, 1), k(-1, 1)], .5);
   }
-  for (const p of MAP.polys) addFootprint(unpack(p, 2), p[1] / 10, p[0], pick(PAINT[p[0]]));
+  for (const p of MAP.polys) {
+    const ring = unpack(p, 2), color = pick(PAINT[p[0]]);
+    if (CITY_CONFIG.custom.some(q => Math.hypot(q[0] - ring[0][0], q[1] - ring[0][1]) < .2)) { rng(); occupancy.fill(ring, .8); } else addFootprint(ring, p[1] / 10, p[0], color);
+  }
 }
 
 /* O'yin maydonidan tashqaridagi dekorativ mahallalar — ufq bo'sh ko'rinmasin */
@@ -1145,6 +1154,7 @@ const temurPlaza = [[-246.6, -435.7], [-242.1, -434.6], [-218.2, -421.8], [-219.
 /* Tasodifiy daraxt tushmaydigan joylar: alohida bezatilgan */
 const clearings = [temurPlaza, round(-253, -415.5, 9), round(-266, -431, 5), round(-264.2, -423.4, 3.4), round(-259, -424, 4.4), round(-315, -377.5, 7),
   round(57.2, 23.9, 7, 16), front('avesto', [[-19, 0], [19, 0], [19, 50], [-19, 50]]), front('avesto', [[-13, -62], [13, -62], [13, 0], [-13, 0]]), front('tomaris', [[-37, -37], [37, -37], [37, 63], [-37, 63]]),
+  front('ranch', [[-62, -64], [61, -64], [61, 54], [-62, 54]]), front('ranch', [[-46, -92], [13, -92], [13, -64], [-46, -64]]),
   front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]])];
 const insideRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 function buildTrees() {
@@ -2475,6 +2485,154 @@ function buildDowntown() {
     }
   }
 
+  /* ═══ RANCH universiteti: zinali bosh bino, oynavand peshtoq, ikki baland qanot, ko'prik-ulagichlar, darvoza ═══ */
+  s = at('ranch');
+  {
+    const F = 30.5, F1 = F + 1.4, Fc = F + 3.2, fl = 2.8, H = 14.8, S = new Sheet(), gl = new Sheet(), net = new Sheet(), ink = '#3c474d', dark = '#4a545a', lite = '#e9ebeb', stone = '#94989a', roofC = '#59646b';
+    // Barcha devorlar bitta suratda: [x, y, eni, bo'yi] metrda, 64×32 metrlik varaqda
+    const cell = { A: [0, 0, 17.2, H], B: [17.6, 0, 30.85, 26.4], C: [49, 0, 13.2, 17.6], D: [0, 15.2, 17.2, 16.4], S: [49, 18, 6, 6], P: [56, 18, 7, 6], K: [49, 24.6, 10.6, 7.2], N: [17.6, 27, 12.6, 3.4], R: [31, 27, 8, 4.6], T: [40, 27, 8, 4.6], W: [61, 26, 2, 2] };
+    const atlas = quality.tex < 1 ? 1536 : 2048, map = cellTexture(atlas, atlas / 2, 64, 32, (g, w) => {
+      const k = w / 64, rr = makeRng(23); g.fillStyle = lite; g.fillRect(0, 0, w, w / 2);
+      const into = (n, f) => { const [x, y, cw, ch] = cell[n]; g.save(); g.setTransform(k, 0, 0, k, x * k, (32 - y - ch) * k); g.beginPath(); g.rect(-.2, -.2, cw + .4, ch + .4); g.clip(); f((c, a, b, ww, hh) => { g.fillStyle = c; g.fillRect(a, ch - b - hh, ww, hh); }, cw, ch); g.restore(); };
+      const clad = (r, cw, y0, y1, dy = .62) => { r('#eceeee', -.3, y0, cw + .6, y1 - y0 + .3); for (let y = y0; y < y1; y += dy) r('#dde0e1', -.3, y, cw + .6, .035); };
+      const base = (r, cw, h) => { r(dark, -.3, -.3, cw + .6, h + .3); for (let y = .35; y < h; y += .35) for (let x = -.3 - rr() * 2; x < cw; x += 1.6 + rr() * 2) r(['#424c52', '#525d63', '#4a545a', '#566167'][rr() * 4 | 0], x, y - .35, 1.7, .33); };
+      const pane = (r, x, y, ww, hh, split = 2) => { r('#cdd1d2', x - .06, y - .12, ww + .12, .12); r('#262c31', x, y, ww, hh); const n = split, u = (ww - .08) / n; for (let i = 0; i < n; i++) { r('#4d5f6d', x + .08 + i * u, y + .08, u - .08, hh - .16); r('#2f3c46', x + .08 + i * u, y + .08, u - .08, (hh - .16) * (.35 + rr() * .3)); } r('#262c31', x, y + hh * .72, ww, .06); };
+      into('A', (r, cw, ch) => {
+        clad(r, cw, fl, ch); base(r, cw, fl); for (const x of [5.73, 11.47]) r('#59636a', x - .05, fl, .1, ch - fl);
+        for (let q = 0; q < 3; q++) for (let f = 0; f < 3; f++) for (let c = 0; c < 3; c++) { const x = q * 5.73 + .72 + c * 1.65, y = 3.75 + f * 3.7; if ((f === 2 && c !== 1) || (f === 1 && c === (q + 1) % 3) || (f === 0 && c === (q ? 1 : 0))) { r(stone, x - .1, y - (f ? .95 : 0), 1.2, 2.15 + (f ? .95 : 0) + (f < 2 ? .75 : .7)); r('#878b8d', x - .1, y + 2.5, 1.2, .04); } pane(r, x, y, 1, 2.15); }
+        for (let i = 0; i < 4; i++) pane(r, 1.4 + i * 4.3, 1.25, 1.5, .8);
+      });
+      into('B', (r, cw, ch) => {
+        clad(r, cw, 3.2, ch); base(r, cw, 3.2); for (const x of [5.75, 12.2, 21.9, 30.75]) r('#59636a', x - .05, 3.2, .1, ch);
+        for (let f = 0; f < 6; f++) for (const x of [1.1, 3.6, 6.9, 9.6, 13.9, 17.4, 19.6, 23, 25.4, 27.9]) { const small = x === 13.9 || x === 17.4, y = 4.2 + f * 3.55; pane(r, x, y + (small ? .5 : 0), small ? .8 : 1.5, small ? .9 : 1.75, small ? 1 : 2); }
+      });
+      into('C', (r, cw, ch) => { clad(r, cw, .9, ch, .8); base(r, cw, .9); for (let f = 0; f < 5; f++) for (let i = 0; i < 4; i++) pane(r, 1.05 + i * 3.3, 1.7 + f * 3.1, 1.25, 1.45); });
+      into('D', (r, cw, ch) => clad(r, cw, 0, ch));
+      into('S', (r, cw, ch) => { for (let y = 0; y < ch; y += .6) for (let x = -.3 - rr(); x < cw; x += 1.2) r(['#989b9d', '#8d9193', '#a2a5a6', '#868a8d'][rr() * 4 | 0], x, y, 1.18, .58); for (let i = 0; i < 60; i++) r('rgba(255,255,255,.10)', rr() * cw, rr() * ch, .6 + rr(), .05); });
+      into('P', (r, cw, ch) => base(r, cw, ch));
+      into('K', (r, cw, ch) => { clad(r, cw, 0, ch); for (const y of [.9, 4.4]) for (const x of [1.1, 5.7]) pane(r, x, y, 2.9, 1.9, 4); });
+      into('N', (r, cw, ch) => { r('#c3c9cc', -.3, -.3, cw + .6, ch + .6); for (let j = 0; j < 2; j++) for (let i = 0; i < 12; i++) { r('#17212c', i * 1.05 + .04, j * 1.7 + .04, .97, 1.62); for (let a = 1; a < 4; a++) r('#2a3846', i * 1.05 + .04, j * 1.7 + a * .42, .97, .025); r('#2a3846', i * 1.05 + .5, j * 1.7 + .04, .025, 1.62); } });
+      into('R', (r, cw, ch) => { r('#6b767d', -.3, -.3, cw + .6, ch + .6); for (let x = 0; x < cw; x += .5) { r('#5c676e', x, -.3, .06, ch + .6); r('#78838a', x + .06, -.3, .05, ch + .6); } });
+      into('T', (r, cw, ch) => { r('#dcddd8', -.3, -.3, cw + .6, ch + .6); for (let x = 0; x < cw; x += .8) r('#cbccc7', x, -.3, .03, ch + .6); for (let y = 0; y < ch; y += .766) r('#cbccc7', -.3, y, cw + .6, .03); });
+      into('W', (r, cw, ch) => r('#ffffff', -.3, -.3, cw + .6, ch + .6));
+    });
+    // Rangli oddiy qismlar suratning oq burchagidan rang oladi
+    const plain = (c, f) => { const n = S.u.length; S.color(c); f(S); for (let i = n; i < S.u.length; i += 2) { S.u[i] = 62; S.u[i + 1] = 27; } S.color('#ffffff'); };
+    const bx = (c, ...b) => plain(c, q => q.box(...b)), O = [0, 0], flat = (c, ...p) => plain(c, q => q.quad(...p, O, O, O, O));
+    const pan = (n, o, ex, ey, W, Hh, ou = 0, ov = 0, G = S) => { const [cx, cy, cw, ch] = cell[n], P = (a, b) => [0, 1, 2].map(i => o[i] + ex[i] * a + ey[i] * b); for (let u = 0; u < W - .01;) { let a = (ou + u) % cw; if (cw - a < 1e-3) a = 0; const du = Math.min(cw - a, W - u); for (let v = 0; v < Hh - .01;) { let b = (ov + v) % ch; if (ch - b < 1e-3) b = 0; const dv = Math.min(ch - b, Hh - v); G.quad(P(u, v), P(u + du, v), P(u + du, v + dv), P(u, v + dv), [cx + a, cy + b], [cx + a + du, cy + b], [cx + a + du, cy + b + dv], [cx + a, cy + b + dv]); v += dv; } u += du; } };
+    const wl = (n, x0, z0, x1, z1, y0, y1, ou = 0, ov = 0) => { const L = Math.hypot(x1 - x0, z1 - z0); pan(n, [x0, y0, z0], [(x1 - x0) / L, 0, (z1 - z0) / L], [0, 1, 0], L, y1 - y0, ou, ov); };
+    const top = (n, x0, x1, z0, z1, y) => pan(n, [x0, y, z1], [1, 0, 0], [0, 0, -1], x1 - x0, z1 - z0);
+    const box = (n, x0, x1, y0, y1, z0, z1, ov = 0) => { wl(n, x0, z1, x1, z1, y0, y1, 0, ov); wl(n, x1, z1, x1, z0, y0, y1, 0, ov); wl(n, x1, z0, x0, z0, y0, y1, 0, ov); wl(n, x0, z0, x0, z1, y0, y1, 0, ov); };
+    const solid = (x0, x1, z0, z1, y1, y0 = -.3) => addCollider(...s.world((x0 + x1) / 2, (z0 + z1) / 2), (x1 - x0) * M, (z1 - z0) * M, s.rot, y0 * M, y1 * M, 'bino');
+    const thin = (x0, x1, z0, z1, h = 2.2) => addCollider(...s.world((x0 + x1) / 2, (z0 + z1) / 2), Math.max(.25, x1 - x0) * M, Math.max(.25, z1 - z0) * M, s.rot, -.1, h * M, 'thin');
+    const slant = (n, x0, x1, z, y, len, tilt) => { const c = Math.cos(tilt), k = Math.sin(tilt); pan(n, [x0, y, z], [1, 0, 0], [0, k, -c], x1 - x0, len); flat('#8d979c', [x1, y - .12, z], [x0, y - .12, z], [x0, y + k * len - .12, z - c * len], [x1, y + k * len - .12, z - c * len]); };
+
+    // ── Bosh bino: uch qavat, tomida ayvon va zal
+    wl('A', -27.5, F, -10.3, F, 0, H); wl('A', 10.3, F, 27.5, F, 0, H); wl('A', 27.5, F, 27.5, -33.6, 0, H); wl('A', -27.5, -33.6, -27.5, F, 0, H); wl('A', 27.5, -33.6, -27.5, -33.6, 0, H);
+    for (const [a, b, c, d] of [[-27.65, 27.65, F - .3, F + .12], [-27.65, -27.2, -33.7, F], [27.2, 27.65, -33.7, F], [-27.65, 27.65, -33.75, -33.4]]) bx('#c9ced0', a, b, H - .05, H + .22, c, d);
+    top('T', -27.5, 27.5, 17, F, H + .02); top('R', -27.5, 27.5, -33.6, 17, H + .02);
+    for (const x of [16.4, 23.6, 25.2, -16.4, -23.6]) for (let z = -31; z < 15; z += 3) flat('#2f3a42', [x, H + .06, z + 1.5], [x + .7, H + .06, z + 1.5], [x + .7, H + .06, z], [x, H + .06, z]);
+    for (const [x, z] of [[14.6, 13], [18.6, 6], [-19, 9], [20, -12]]) bx('#dfe3e4', x, x + 1.6, H, H + 1, z, z + .9);
+    for (const q of [-1, 1]) {                                             // zal: ikki nishabli tom, yon derazalari bilan
+      flat(q > 0 ? '#7d8990' : '#c6cbc8', ...(q > 0 ? [[0, 20.4, 16.5], [11.6, 18.1, 16.5], [11.6, 18.1, -33], [0, 20.4, -33]] : [[-11.6, 18.1, 16.5], [0, 20.4, 16.5], [0, 20.4, -33], [-11.6, 18.1, -33]]));
+      for (let z = -31; z < 15; z += 3.4) flat('#36424a', ...[[z + 2.2, 0], [z, 0], [z, 1], [z + 2.2, 1]].map(([v, t]) => [q * 11.03, t ? 17.4 : 15.7, v])); for (let z = -31; z < 14; z += 2.6) flat('#4a565e', [q * 8.6, 18.76, z + 1.4], [q * 9.5, 18.58, z + 1.4], [q * 9.5, 18.58, z], [q * 8.6, 18.76, z]);
+    }
+    bx(lite, -11, 11, H, 18.2, -33, 16.5); for (const [z, e] of [[16.52, 1], [-33.02, -1]]) flat(lite, [-11.4 * e, 18.1, z], [11.4 * e, 18.1, z], [0, 20.38, z], [0, 20.38, z]);
+    solid(-27.5, 27.5, -33.6, F, H); solid(-11, 11, -33, 16.5, 20, H);
+
+    // ── Peshtoq: o'rtada chiqib turgan oynali qism, yonlarida oq ustunlar va oynalar
+    const pane = (x0, x1, y0, y1, z) => gl.wall(x0, z, x1, z, y0, y1);
+    for (const q of [-1, 1]) {
+      const r = (a, b) => q > 0 ? [a, b] : [-b, -a], put = (n, a, b, y0, y1, z0, z1) => { const [x0, x1] = r(a, b); box(n, x0, x1, y0, y1, z0, z1); };
+      put('S', 9.5, 10.4, 0, 17.3, F - 9, F1 + .1); put('D', 5.7, 7.6, 0, 17.3, F - 1, F1 + .1); pane(...r(7.6, 9.5), .5, 17.3, F1 - .3); pane(...r(3.9, 5.7), fl, 17.3, F + .2); put('S', 3.2, 3.98, 8, 17.7, F - .5, Fc); put('P', 3.1, 4, fl, 8, F - .5, Fc);
+      { const x = q * 4.02, a = [Fc - .02, F], [m, n] = q > 0 ? a : [a[1], a[0]]; wl('D', x, m, x, n, 8, 17.7); }
+      bx(ink, ...r(3.9, 11), 17.1, 18.7, F - 10.4, F1 + .75); bx('#8f999d', ...r(3.9, 11.06), 18.7, 18.82, F - 10.4, F1 + .81);
+      // Tomdagi ayvoncha: ustunli soyabon va quyosh panellari
+      bx(ink, ...r(11, 20.8), 17.9, 18.5, F - 12.4, F - 6.4); for (const [x, z] of [[14.8, F - 7], [19.9, F - 7], [19.9, F - 11.8]]) bx(lite, ...r(x, x + .5), H, 17.9, z - .25, z + .25); { const [x0, x1] = r(11.4, 20.4); slant('N', x0, x1, F - 6.8, 18.65, 3.4, .28); }
+      box('D', ...r(10.4, 13), H, 17.9, F - 13, F - 10.4); for (const [z0, z1] of [[17, F]]) { const x = q * 27.35, y = H + .2; net.wall(x, z1, x, z0, y, y + 1.05, 2.1); net.wall(...(q > 0 ? [10.4, F - .1, 27.35, F - .1] : [-27.35, F - .1, -10.4, F - .1]), y, y + 1.05, 2.1); }
+      thin(...r(27, 27.4), 17, F, H + 1.2);
+    }
+    pane(-3.2, 3.2, 8.2, 17.7, Fc - .2); bx(ink, -4.6, 4.6, 17.4, 20.2, F - 6, Fc + .6); bx('#8f999d', -4.68, 4.68, 20.2, 20.32, F - 6, Fc + .68); box('D', -10.3, 10.3, H, 18.7, F - 10, F - .5); flat(roofC, [-10.9, 18.75, F1], [10.9, 18.75, F1], [10.9, 21.8, F - 10.3], [-10.9, 21.8, F - 10.3]); flat(ink, [10.9, 18.6, F - 10.3], [-10.9, 18.6, F - 10.3], [-10.9, 21.8, F - 10.3], [10.9, 21.8, F - 10.3]);
+    for (const q of [-1, 1]) flat(ink, [q * 10.9, 18.7, F1], [q * 10.9, 18.7, F - 10.3], [q * 10.9, 21.8, F - 10.3], [q * 10.9, 21.8, F - 10.3]);
+    for (let i = 0; i < 3; i++) slant('N', -9.45, 9.45, F + .4 - i * 3.5, 19.6 + i * .92, 3.4, .3);
+    solid(-10.4, 10.4, F - 1, F1, 18.5); solid(-4, 4, F, Fc, 20); solid(-10.4, 10.4, F - 10, F, 21, H);
+    // Kirish soyaboni: oq tasmali kulrang plita, ostida chiroqlar
+    bx('#596266', -5, 5, 6.75, 7.35, Fc - .2, Fc + 3.3); bx('#f1f3f3', -5.04, 5.04, 7.35, 7.62, Fc - .2, Fc + 3.34); bx('#596266', -5.1, 5.1, 7.62, 8.2, Fc - .2, Fc + 3.4); bx('#b9c0c2', -4.8, 4.8, 6.7, 6.76, Fc, Fc + 3.1);
+    for (const x of [-3.6, -1.8, 0, 1.8, 3.6]) s.put('box', x, 6.64, Fc + 1.7, .34, .06, .34, '#fff6df', { mat: 'glow', shadow: false });
+    // Supa, zinapoya, yon devorchalar va panduslar
+    box('S', -7.5, 7.5, 0, fl, F, 38); top('T', -7.5, 7.5, F, 38, fl + .01);
+    for (let i = 0; i < 14; i++) { const h = fl - (i + 1) * .1867, z = 38 + i * .364; bx(i % 2 ? '#b9bbb7' : '#c6c8c4', -6.7, 6.7, 0, h + .01, z, z + .364); }
+    for (const q of [-1, 1]) {
+      const [a, b] = q > 0 ? [6.7, 7.5] : [-7.5, -6.7], Y = [[38, 3.15], [43.4, .42]], u0 = q * 7.5, u1 = q * 23.5, z0 = 33.5, z1 = 35.8;
+      S.to(0, 1, 0); flat(lite, [a, .42, 43.4], [b, .42, 43.4], [b, 3.15, 38], [a, 3.15, 38]); S.to(0, 0, 1); flat(lite, [a, 0, 43.4], [b, 0, 43.4], [b, .42, 43.4], [a, .42, 43.4]); for (const x of [a, b]) S.to(x === a ? -1 : 1, 0, 0) && flat('#d5d8d8', [x, 0, 38], [x, 0, 43.4], [x, Y[1][1], 43.4], [x, Y[0][1], 38]);
+      S.to(0, 1, 0); flat('#d3d5d1', [u0, fl + .01, z0], [u1, .03, z0], [u1, .03, z1], [u0, fl + .01, z1]); for (const z of [z0, z1]) { S.to(0, 0, z === z1 ? 1 : -1); flat(z === z1 ? '#e4e6e5' : '#c9cccb', [u0, 0, z], [u1, 0, z], [u1, .22, z], [u0, fl + .22, z]); for (const h of [.65, 1.05]) flat('#aeb6b9', [u0, fl + h, z], [u1, h, z], [u1, h + .07, z], [u0, fl + h + .07, z]); S.to(); for (let t = 0; t <= 1; t += .125) { const x = lerp(u0, u1, t), y = fl * (1 - t); bx('#aeb6b9', x - .035, x + .035, y, y + 1.1, z - .035, z + .035); } }
+      const rx = (m, n) => q > 0 ? [m, n] : [-n, -m]; thin(...rx(6.7, 7.5), 38, 43.4, 3.7); thin(...rx(7.4, 7.6), 35.8, 38, 3.9); thin(...rx(7.4, 7.6), F1, 33.5, 3.9); thin(...rx(7.5, 22.8), 33.4, 33.5, 3.7); thin(...rx(7.5, 22.8), 35.8, 35.9, 3.7); net.wall(u0, q > 0 ? 38 : 35.9, u0, q > 0 ? 35.9 : 38, fl, fl + 1.05, 2.1);
+    }
+    platform(s, 52, (x, z) => { const u = Math.abs(x); if (z > F && z <= 38 && u <= 7.5) return fl; if (z > 38 && z < 43.1 && u < 6.9) return fl * (43.1 - z) / 5.1; return u > 7.5 && u < 23.5 && z > 33.5 && z < 35.8 ? fl * (23.5 - u) / 16 : 0; });
+
+    // ── Yon qanotlar: olti qavat, old tomoni yaxlit oq, o'rtasida qora tirqish
+    for (const [x0, x1, zb, zf] of [[-53.6, -38.1, -30.8, 30.8], [36.4, 52.2, -31.2, 30.5]]) {
+      const w = x1 - x0, a = x0 + w * .42, b = x0 + w * .58, back = zf - 1.3, T = 26.4;
+      wl('B', x1, zf, x1, zb, 0, T); wl('B', x0, zb, x0, zf, 0, T); wl('B', x1, zb, x0, zb, 0, T, 6); wl('P', a, back, b, back, 0, T);
+      for (const [m, n, e] of [[x0, a, 0], [b, x1, .5]]) { wl('P', m, zf + e, n, zf + e, 0, 3.2); wl('D', m, zf + e, n, zf + e, 3.2, 24); for (const [x, u, v] of [[n, zf + e, back], [m, back, zf + e]]) { wl('P', x, u, x, v, 0, 3.2); wl('D', x, u, x, v, 3.2, 24); }
+        bx(ink, m - (m === x0 ? .3 : 0), n + (n === x1 ? .3 : 0), 23.9, 25, zf - 2.4, zf + e + .3); bx('#eef0f0', m - (m === x0 ? .4 : 0), n + (n === x1 ? .4 : 0), 25, 25.2, zf - 2.5, zf + e + .4); bx(ink, m - (m === x0 ? .6 : 0), n + (n === x1 ? .6 : 0), 25.2, 26.5, zf - 2.6, zf + e + .65); }
+      for (let i = 0; i < 7; i++) { const y = .9 + i * 3.5; bx('#dfe2e2', a + .45, b - .45, y - .12, y, back, back + .1); bx('#2a333a', a + .5, b - .5, y, y + 1.6, back, back + .06); bx('#5b6e7c', a + .62, b - .62, y + .1, y + 1.5, back + .05, back + .08); }
+      for (const [m, n, c, d] of [[x0 - .5, x0 + .1, zb - .5, zf - 2], [x1 - .1, x1 + .5, zb - .5, zf - 2], [x0, x1, zb - .5, zb + .1], [a, b, zf - 2.2, zf - 1]]) bx(ink, m, n, 25.9, 26.5, c, d);
+      top('R', x0, x1, zb, zf, 26.46); const c = (x0 + x1) / 2; for (const z of [zf - 13, zb + 17]) { bx(lite, c - 4.6, c + 4.6, 26.4, 27.9, z - 1.7, z + 1.7); flat(roofC, [c - 5, 27.7, z + 2.3], [c + 5, 27.7, z + 2.3], [c + 5, 28.8, z - .2], [c - 5, 28.8, z - .2]); flat(roofC, [c + 5, 27.7, z - 2.3], [c - 5, 27.7, z - 2.3], [c - 5, 28.8, z - .2], [c + 5, 28.8, z - .2]); for (const e of [-4.6, 4.6]) flat(lite, [c + e, 27.8, z - 1.7], [c + e, 27.8, z + 1.7], [c + e, 28.7, z - .2], [c + e, 28.7, z - .2]); }
+      for (const [x, z] of [[-3, 6], [4, 1], [-4.5, -8], [2.5, -16]]) bx('#c9ced0', c + x, c + x + .7, 26.4, 27.6, z, z + .7);
+      solid(x0, x1, zb, zf + .1, T);
+    }
+    // Ulagich ko'priklar: tagida hovliga o'tadigan yo'l
+    for (const [x0, x1, door] of [[-38.1, -27.5, -1], [27.5, 36.4, 1]]) for (const [z0, z1] of [[16.8, 25.8], [-31, -23]]) {
+      const w = x1 - x0, m = door > 0 ? x0 + w - 4.9 : x0 + 4.9, [c0, c1, o0, o1] = door > 0 ? [x0, m, m, x1] : [m, x1, x0, m];
+      wl('K', x0, z1, x1, z1, 3.4, 10.6); wl('K', x1, z0, x0, z0, 3.4, 10.6); box('P', c0, c1, 0, 3.4, z0, z1); flat('#cfd3d3', [o0, 3.4, z0], [o1, 3.4, z0], [o1, 3.4, z1], [o0, 3.4, z1]);
+      for (const [y0, y1, e] of [[10.6, 11.2, .5], [11.2, 12, .2]]) bx(y1 > 11.5 ? roofC : ink, x0, x1, y0, y1, z0 - e, z1 + e); solid(c0, c1, z0, z1, 12); solid(o0, o1, z0, z1, 12, 3.3);
+    }
+
+    // ── Orqa bino va ortdagi besh qavatli yotoqxona
+    box('A', -29.7, 4.7, 0, H, -62.2, -33.6); box('D', -29.7, 4.7, H, 17.2, -62.2, -33.8); top('R', -29.7, 4.7, -62.2, -33.8, 17.2); slant('N', -28.5, 3.5, -34.4, 17.4, 3.4, .3); solid(-29.7, 4.7, -62.2, -33.6, 17); bx(ink, 4.7, 11, 16.6, 17.2, -44, -34); bx(lite, 10.3, 10.8, H, 16.6, -34.8, -34.3); for (const z of [-43.6, -34.8]) bx(lite, 10.2, 10.8, 0, 16.6, z, z + .6); thin(10.2, 10.8, -43.6, -43); 
+    { const x0 = -44.6, x1 = 11.2, z0 = -107.9, z1 = -92.6, m = -16.7; box('C', x0, x1, 0, 17.6, z0, z1); top('R', x0, x1, z0, z1, 17.62); for (const z of [z1, z0]) { const e = z === z1 ? [z - .1, z + .3] : [z - .3, z + .1]; bx(ink, x0 - .3, x1 + .3, 16.2, 17.9, ...e); bx(ink, x1 - 2, x1 + .3, 0, 16.2, ...e); bx(ink, x0 - .3, x0 + .5, 0, 16.2, ...e); bx(ink, m - 3.9, m - 2.9, 0, 16.2, ...e); bx(ink, m + 2.9, m + 4.6, 0, 17.9, ...e); } bx(ink, x1, x1 + .3, 16.2, 17.9, z0, z1); bx(ink, x0 - .3, x0, 16.2, 17.9, z0, z1); gl.wall(m - 2.9, z1 + .15, m + 2.9, z1 + .15, 3.2, 16.2); bx('#2c353b', m - 1.6, m + 1.6, 0, 3, z1, z1 + .2); solid(x0, x1, z0, z1, 17.6); }
+
+    // ── Darvoza soyaboni va panjara
+    bx(ink, -6.4, 6.4, 4.1, 4.75, 44.7, 50); bx('#e6e9e9', -6.46, 6.46, 4.4, 4.52, 44.64, 50.06); pan('R', [-6.2, 4.77, 49.8], [1, 0, 0], [0, 0, -1], 12.4, 4.9); for (const q of [-1, 1]) { const [a, b] = q > 0 ? [5.1, 5.8] : [-5.8, -5.1]; bx('#39434a', a, b, 0, 4.1, 45.1, 46.1); bx('#39434a', a, b, 0, 4.1, 48.6, 49.6); bx('#46515a', a + .2, b - .2, 0, 2.6, 46.1, 48.6); thin(a, b, 45.1, 49.6, 4.1); }
+    for (let x = -6; x <= 6; x += .75) bx('#e6e9e9', x - .03, x + .03, 4.75, 5.3, 44.8, 44.86); bx('#e6e9e9', -6.1, 6.1, 5.25, 5.33, 44.78, 44.88);
+    const rail = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3), ux = (x1 - x0) / L, uz = (z1 - z0) / L; net.quad([x0, .3, z0], [x1, .3, z1], [x1, 2, z1], [x0, 2, z0], [0, .15], [n * 3, .15], [n * 3, 1.95], [0, 1.95]);
+      for (let i = 0; i <= n; i++) { const x = x0 + ux * L * i / n, z = z0 + uz * L * i / n; bx('#e2e4e2', x - .24, x + .24, 0, 2.2, z - .24, z + .24); bx('#f0f1f0', x - .31, x + .31, 2.2, 2.32, z - .31, z + .31); } const h = Math.abs(ux) > .5 ? [Math.min(x0, x1), Math.max(x0, x1), z0 - .13, z0 + .13] : [x0 - .13, x0 + .13, Math.min(z0, z1), Math.max(z0, z1)]; bx('#cfd2d0', h[0], h[1], 0, .32, h[2], h[3]); thin(...h, 2.3); };
+    rail(-60, 47.5, -5.9, 47.5); rail(5.9, 47.5, 27.5, 47.5); rail(27.5, 47.5, 27.5, 41.5); rail(27.5, 41.5, 59.5, 41.5); rail(-60, -33.5, -60, 47.5); bx('#dfe2e1', 59.4, 59.7, 0, 2.5, -36, 41.5); bx('#eef0ef', 59.3, 59.8, 2.5, 2.62, -36, 41.5); thin(59.4, 59.7, -36, 41.5, 2.6);
+
+    // ── Avtoturargohdagi mashinalar
+    { const T = pts => { const q = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); return w => new THREE.ExtrudeGeometry(q, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(-Math.PI / 2); }, body = T([[-2.2, .32], [2.2, .3], [2.24, .62], [1.9, .82], [1, .94], [-1.45, .97], [-2.14, .92]]), cab = T([[-1.42, .94], [-.9, 1.38], [.3, 1.38], [1, .92]]), lid = T([[-.92, 1.37], [-.8, 1.44], [.2, 1.44], [.32, 1.37]]);
+      for (const [x, z, c, r] of [[45, 44.9, '#f2f3f1', 0], [48, 44.7, '#1d2124', 1], [51, 44.9, '#eceeed', 0], [54, 44.8, '#aab0b3', 0], [36.2, 44.9, '#f0f1ef', 1], [-56, 38, '#f2f3f1', 1], [-56, 34, '#eceeed', 1]]) {
+        const m = mat4(x, 0, z, 1, 1, 1, 0, x < 0 ? Math.PI / 2 : r * Math.PI); plain(c, q => q.add(body(1.72), m).add(lid(1.3), m)); plain('#1c262d', q => q.add(cab(1.5), m)); plain('#17191b', q => { for (const a of [-1, 1]) for (const b of [1.33, -1.36]) q.add(new THREE.CylinderGeometry(.31, .31, .2, 10).rotateZ(Math.PI / 2).translate(a * .78, .31, b), m); });
+        plain('#e9f2f6', q => q.add(new THREE.BoxGeometry(1.5, .14, .06).translate(0, .64, 2.2), m)); plain('#9c1b16', q => q.add(new THREE.BoxGeometry(1.5, .16, .06).translate(0, .76, -2.16), m)); addCollider(...s.world(x, z), (x < 0 ? 4.5 : 1.8) * M, (x < 0 ? 1.8 : 4.5) * M, s.rot, -.1, 1.45 * M, 'thin');
+      } }
+    S.mesh(s, new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, emissive: '#6c727a', emissiveIntensity: .3 }));
+    gl.mesh(s, glossy({ roughness: .14, metalness: .15, side: THREE.DoubleSide, map: cellTexture(256, 256, 4.267, 5, (g, w, h) => { const r = makeRng(31); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = r() * 22; g.fillStyle = `rgb(${58 + k},${96 + k},${142 + k})`; g.fillRect(i * w / 4, j * h / 4, w / 4, h / 4); } g.fillStyle = '#1b242b'; for (let i = 0; i < 4; i++) { g.fillRect(i * w / 4, 0, 4, h); g.fillRect(0, i * h / 4, w, 3.4); } }) }, .32));
+    const lace = net.mesh(s, new THREE.MeshLambertMaterial({ transparent: true, alphaTest: .1, side: THREE.DoubleSide, map: cellTexture(192, 256, 3, 4, (g, w, h) => {
+      const u = w / 3, Y = y => h - y * u, L = (a, b, c, d) => { g.beginPath(); g.moveTo(a * u, Y(b)); g.lineTo(c * u, Y(d)); g.stroke(); }; g.strokeStyle = '#2f383d'; g.lineWidth = 4.6;
+      for (const y of [.2, 1.9]) L(0, y, 3, y); g.lineWidth = 3; for (const x of [.5, 1, 2, 2.5]) L(x, .2, x, 1.9); g.lineWidth = 3.6; L(.3, .2, 2.7, 1.9); L(.3, 1.9, 2.7, .2); L(1.5, .55, 2, 1.05); L(2, 1.05, 1.5, 1.55); L(1.5, 1.55, 1, 1.05); L(1, 1.05, 1.5, .55);
+      g.strokeStyle = '#5d6a72'; g.lineWidth = 4; for (const y of [2.13, 3.1]) L(0, y, 3, y); L(.03, 2.1, .03, 3.1); L(1.5, 2.1, 1.5, 3.1); g.lineWidth = 1.8; for (let i = -2; i < 8; i++) { L(i * .5, 2.13, i * .5 + 1, 3.1); L(i * .5 + 1, 2.13, i * .5, 3.1); }
+    }) })); lace.castShadow = false;
+
+    // ── Yozuv va bayramona bezatilgan eshik
+    const crest = (g, x, y, r, col) => { g.save(); g.translate(x, y); g.strokeStyle = g.fillStyle = col; g.lineWidth = r * .30; g.beginPath(); g.moveTo(-r * .74, -r * .25); g.lineTo(-r * .74, r * .18); g.arc(0, r * .18, r * .74, Math.PI, 0, true); g.lineTo(r * .74, -r * .25); g.stroke(); for (const q of [-1, 1]) for (let i = 0; i < 3; i++) g.fillRect(q * r * (.80 - i * .27) - r * .085, -r * (.98 - i * .13), r * .17, r * (.74 + i * .22)); g.fillRect(-r * .06, -r * .62, r * .12, r * 1.02); g.restore(); };
+    { const c = canvasOf(1024, 256), g = c.getContext('2d'); g.textBaseline = 'middle'; crest(g, 130, 132, 108, '#ffffff'); write(g, 'RANCH', 262, 104, 168, '#ffffff', 1.25, undefined, 740); write(g, 'TEXNOLOGIYA UNIVERSITETI', 268, 214, 52, '#ffffff', 1.1, '700|Rubik, sans-serif', 730); const t = pixelTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = quality.aa ? 8 : 4;
+      s.mesh(new THREE.PlaneGeometry(7.4, 1.85), new THREE.MeshLambertMaterial({ map: t, transparent: true, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .6 }), 0, 18.85, Fc + .63).castShadow = false; }
+    plaque(s, 6.4, 3.95, 0, fl + 1.98, Fc + .04, 0, (g, w, h) => {
+      const r = makeRng(77), fr = (c, k) => { g.fillStyle = c; g.fillRect(k, k, w - 2 * k, h); }; fr('#f4efe9', 0); fr('#c3202c', 12); fr('#f07a2c', 34); fr('#c3202c', 56); fr('#f6f1ec', 86); fr('#c3202c', 98); fr('#26343d', 196);
+      g.fillStyle = '#6d8ba3'; for (let i = 0; i < 4; i++) g.fillRect(208 + i * 154, 206, 144, h); g.fillStyle = '#1b2126'; g.fillRect(196, 300, w - 392, 9); g.fillStyle = 'rgba(255,255,255,.20)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(230 + i * 154, h); g.lineTo(290 + i * 154, 206); g.lineTo(318 + i * 154, 206); g.lineTo(258 + i * 154, h); g.fill(); }
+      const bloom = (x, y) => { g.fillStyle = ['#f6e9e6', '#e9a7a8', '#d8434d', '#f3c9a4', '#f7f3ee', '#8a9a72', '#b8323c'][r() * 7 | 0]; g.beginPath(); g.arc(x, y, 9 + r() * 13, 0, 7); g.fill(); g.fillStyle = 'rgba(90,20,30,.25)'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); };
+      for (let i = 0; i < 330; i++) { const t = r(), j = (r() - .5) * 62; if (t < .3) bloom(166 + j, 150 + r() * (h - 150)); else if (t < .6) bloom(w - 166 + j, 150 + r() * (h - 150)); else bloom(150 + r() * (w - 300), 166 + j); }
+      g.fillStyle = '#f3f0ea'; g.beginPath(); g.arc(w / 2, 108, 96, 0, 7); g.fill(); g.strokeStyle = '#b9b2a6'; g.lineWidth = 8; g.stroke(); g.fillStyle = '#c3202c'; g.beginPath(); g.arc(w / 2, 108, 66, 0, 7); g.fill(); crest(g, w / 2, 108, 44, '#f8efe2');
+    });
+
+    // ── Ko'kalamzor: butalar qatori va yosh archalar
+    for (const q of [-1, 1]) for (const [x, z, w, d] of [[10.5, 50.3, 5.4, .4], [10.5, 52.1, 5.4, .4], [8, 51.2, .4, 2.1], [13, 51.2, .4, 2.1]]) s.put('box', q * x, 0, z, w, .55, d, '#4c6b34');
+    for (let x = -57; x < 27; x += 5.4) if (Math.abs(x) > 15) plant(s, x, 51.3, .55 + Math.abs(Math.sin(x)) * .2); for (let x = 31; x < 49; x += 4.4) plant(s, x, 51.4, .6);
+    for (const [x, z] of [[-52, 35], [-47.6, 38], [-43, 35.4], [-40, 39], [-51, 41.5], [-44.6, 42.6], [38, 34.6], [42.4, 37.6], [46.6, 34.8], [50.6, 37.8], [55.6, 36], [55.8, 28], [55.6, 18], [-33, 29.4], [31.6, 29.6]]) plant(s, x, z, .75 + Math.abs(Math.sin(x * z)) * .4);
+    for (const [x, z] of [[-24, 45.4], [-15, 45.6], [15, 45.6], [23.6, 45.4]]) plant(s, x, z, .8, 'buta');
+  }
+
   /* ═══ Bog' attraksionlari: charxpalak, mayatnik va zanjirli karusel ═══ */
   ferris(new Site(-315, -377.5, 110), 12.5, 16, 14.8, ['#e9eef0', '#7fb9a4', '#e9eef0', '#5f9fb8'], '#e6ecec', '#dfe6e6');
   s = new Site(-266, -431, 114);
@@ -2932,12 +3090,12 @@ function buildTraffic() {
     if (Math.hypot(a.x - b.x, a.z - b.z) > .05) p.segs.push({ t: track([[a.x, a.z], [b.x, b.z]]), link: g.link, dir: g.dir, cross: nx.cross });
     p.segs.push({ t, link: nx.link, dir: nx.dir, cross: nx.link.cls === 9 });
   }
-  const openAt = (x, z) => { const o = pushOut(x, z, .12, .3 * M, 1.7 * M); return !o.hit && groundAt(x, z, 0) === 0 && !onAsphalt(x, z, .2) && !(playing ? false : dist({ x, z }, CITY_CONFIG.menuStage) < 3.2); };
+  const openAt = (x, z, up) => { const o = pushOut(x, z, .12, .3 * M, 1.7 * M); return !o.hit && (up || groundAt(x, z, 0) === 0) && !onAsphalt(x, z, .2) && !(playing ? false : dist({ x, z }, CITY_CONFIG.menuStage) < 3.2); };
   function placePed(p, open) {
     if (!near.links.length) return false;
     for (let i = 0; i < 6; i++) {
       const l = choose(near.links, near.lw); let g = null;
-      if (l.weight) { const a = R() * 6.3, d = Math.sqrt(R()) * l.r; q.x = l.x + Math.cos(a) * d; q.z = l.z + Math.sin(a) * d; if (!openAt(q.x, q.z)) continue; }
+      if (l.weight) { const a = R() * 6.3, d = Math.sqrt(R()) * l.r; q.x = l.x + Math.cos(a) * d; q.z = l.z + Math.sin(a) * d; if (!openAt(q.x, q.z, l.up)) continue; }
       else { p.ts = R() < .5 ? 1 : -1; p.off = undefined; g = { link: l, dir: R() < .5 ? 1 : -1, cross: false }; g.t = footTrack(l, g.dir, p.ts); p.s = R() * g.t.len; onTrack(g.t, p.s, q); }
       const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[3] || !open && d < quality.npc[3] * .7 && seen(q.x, q.z, 1) || Math.hypot(q.x - me.x, q.z - me.z) < 1.2 || Math.max(Math.abs(q.x), Math.abs(q.z)) > 496) continue;
       if (!playing && dist(q, CITY_CONFIG.menuStage) < 3.2) continue;
@@ -2958,7 +3116,7 @@ function buildTraffic() {
     if ((p.look = (p.look ?? R() * .15) - dt) < 0) { p.look = .12; danger(p); }
     if (p.zone) {
       const dx = p.tx - p.x + p.kx, dz = p.tz - p.z + p.kz, d = Math.hypot(dx, dz);
-      if (d < .12) { v = 0; if ((p.rest -= dt) < 0) { const c = p.zone; for (let i = 0; i < 5; i++) { const mate = R() < .45 ? any(peds) : null, a = R() * 6.3, r = Math.sqrt(R()) * c.r, x = mate?.live && mate.zone === c && mate !== p && mate.v < .1 ? mate.x + Math.cos(a) * .85 * M : c.x + Math.cos(a) * r, z = mate?.live && mate.zone === c && mate !== p && mate.v < .1 ? mate.z + Math.sin(a) * .85 * M : c.z + Math.sin(a) * r; if (openAt(x, z)) { p.tx = x; p.tz = z; p.face = mate?.zone === c && mate !== p ? Math.atan2(mate.x - x, mate.z - z) : null; break; } } p.rest = 4 + R() * 11; } else if (p.face != null) { tx = Math.sin(p.face); tz = Math.cos(p.face); } }
+      if (d < .12) { v = 0; if ((p.rest -= dt) < 0) { const c = p.zone; for (let i = 0; i < 5; i++) { const mate = R() < .45 ? any(peds) : null, a = R() * 6.3, r = Math.sqrt(R()) * c.r, x = mate?.live && mate.zone === c && mate !== p && mate.v < .1 ? mate.x + Math.cos(a) * .85 * M : c.x + Math.cos(a) * r, z = mate?.live && mate.zone === c && mate !== p && mate.v < .1 ? mate.z + Math.sin(a) * .85 * M : c.z + Math.sin(a) * r; if (openAt(x, z, c.up)) { p.tx = x; p.tz = z; p.face = mate?.zone === c && mate !== p ? Math.atan2(mate.x - x, mate.z - z) : null; break; } } p.rest = 4 + R() * 11; } else if (p.face != null) { tx = Math.sin(p.face); tz = Math.cos(p.face); } }
       else { tx = dx / d; tz = dz / d; }
       const st = Math.min(d, v * M * dt); p.x += tx * (v ? st : 0); p.z += tz * (v ? st : 0);
       if (v && !p.flee) { const o = pushOut(p.x, p.z, .1, .3 * M, 1.7 * M); if (o.hit) { p.x = o.x; p.z = o.z; if ((p.hold += dt) > 1.5) { p.tx = p.x; p.tz = p.z; p.hold = 0; } } }
