@@ -39,7 +39,7 @@ Rejimlar sozlamasi `index.html` ichida, `CITY_CONFIG.quality` bo'limida.
 
 ## Harakat
 
-Ko'chalarda haydovchili mashinalar (Gentra, Nexia, Spark, Damas, sariq taksi va avtobus uslubida), yo'lak va maydonlarda piyodalar yuradi. Ular o'yinchi atrofida yashaydi: uzoqda qolgani ko'rinmaydigan joydan oldinga ko'chadi.
+Ko'chalarda haydovchili mashinalar (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico va avtobus), yo'lak va maydonlarda piyodalar yuradi. Ular o'yinchi atrofida yashaydi: uzoqda qolgani ko'rinmaydigan joydan oldinga ko'chadi.
 
 | Rejim | Mashina | Piyoda |
 |---|---|---|
@@ -48,7 +48,7 @@ Ko'chalarda haydovchili mashinalar (Gentra, Nexia, Spark, Damas, sariq taksi va 
 | O'rtacha | 230 | 400 |
 | Chiroyli | 300 | 560 |
 
-Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
+Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalar ham suratlarga qarab yasalgan: shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
 
 ## Suratga qarab qurilgan joylar
 
