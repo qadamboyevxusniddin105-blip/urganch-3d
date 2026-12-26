@@ -52,7 +52,7 @@ Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada y
 
 ## Suratga qarab qurilgan joylar
 
-Xalq Banki, Hamkorbank va Amir Temur istirohat bog'ining kirish qismi (darvoza, favvora maydoni, attraksionlar) ko'cha suratlariga qarab alohida modellashtirilgan. O'rni xaritadan, balandligi suratdan taxmin qilingan. Kodi `index.html` dagi `buildDowntown()` funksiyasida.
+Xalq Banki, Hamkorbank, Amir Temur istirohat bog'ining kirish qismi (darvoza, favvora maydoni, attraksionlar), Avesto yodgorligi va To'maris Nur gipermarketi suratlarga qarab alohida modellashtirilgan. O'rni xaritadan, balandligi suratdan taxmin qilingan. Kodi `index.html` dagi `buildDowntown()` funksiyasida.
 
 ## Xarita ma'lumoti
 
