@@ -432,20 +432,20 @@ const CITY_CONFIG = {
      soyasi har kadrda, npc — [mashina, piyoda, mashina radiusi, piyoda radiusi], lod — daraxt soddalashadigan masofa, tex — katta teksturalar o'lchami, hud — xarita Hz */
   // ratio — ekran zichligining chegarasi, fine — yerdagi dog'lar, fur — bargli daraxtlar [radius, soni], grass — maysa [radius, oraliq]
   quality: {
-    yengil:   { label: 'Yengil',    pixels: 0.73e6, ratio: 1.5, fine: false, fur: [0, 0], grass: [0, 1], aa: false, env: false, cast: false, shadow: 512, range: 48, soft: false, live: false, view: 230, fog: 0.0074, lod: 90, tex: .5, hud: 15, npc: [150, 250, 85, 50] },
-    tez:      { label: 'Tez',       pixels: 0.92e6, ratio: 1.5, fine: true, fur: [18, 22], grass: [5, .30], aa: false, env: false, cast: true, shadow: 1024, range: 48, soft: false, live: false, view: 260, fog: 0.0066, lod: 130, tex: .5, hud: 20, npc: [185, 310, 92, 56] },
-    orta:     { label: "O'rtacha",  pixels: 1.5e6, ratio: 1.5, fine: true, fur: [40, 110], grass: [9, .27],  aa: true,  env: true,  cast: true, shadow: 1536, range: 60, soft: false, live: true,  view: 340, fog: 0.0053, lod: 170, tex: .75, hud: 30, npc: [230, 400, 105, 65] },
-    chiroyli: { label: 'Chiroyli',  pixels: 4.5e6, ratio: 2, fine: true, fur: [60, 220], grass: [13, .24],  aa: true,  env: true,  cast: true, shadow: 2048, range: 64, soft: true,  live: true,  view: 400, fog: 0.0046, lod: 230, tex: 1, hud: 60, npc: [300, 560, 120, 78] },
+    yengil:   { label: 'Yengil',    pixels: 0.73e6, ratio: 1.5, fine: false, fur: [0, 0], grass: [0, 1], aa: false, env: false, cast: false, shadow: 512, range: 48, soft: false, live: false, view: 230, fog: 0.0074, lod: 90, tex: .5, hud: 15, npc: [105, 85, 85, 50] },
+    tez:      { label: 'Tez',       pixels: 0.92e6, ratio: 1.5, fine: true, fur: [18, 22], grass: [5, .30], aa: false, env: false, cast: true, shadow: 1024, range: 48, soft: false, live: false, view: 260, fog: 0.0066, lod: 130, tex: .5, hud: 20, npc: [125, 105, 92, 56] },
+    orta:     { label: "O'rtacha",  pixels: 1.5e6, ratio: 1.5, fine: true, fur: [40, 110], grass: [9, .27],  aa: true,  env: true,  cast: true, shadow: 1536, range: 60, soft: false, live: true,  view: 340, fog: 0.0053, lod: 170, tex: .75, hud: 30, npc: [150, 135, 105, 65] },
+    chiroyli: { label: 'Chiroyli',  pixels: 4.5e6, ratio: 2, fine: true, fur: [60, 220], grass: [13, .24],  aa: true,  env: true,  cast: true, shadow: 2048, range: 64, soft: true,  live: true,  view: 400, fog: 0.0046, lod: 230, tex: 1, hud: 60, npc: [195, 190, 120, 78] },
   },
   // Videokarta bir marta to'xtagandan keyin "Yengil" rejim shunday bo'ladi, ikki va undan ko'p bo'lsa — undan ham kichik
   guarded: [
-    { aa: false, fine: false, fur: [0, 0], pixels: 0.7e6, npc: [100, 160, 80, 45] },
-    { aa: false, fine: false, fur: [0, 0], pixels: 0.5e6, npc: [40, 70, 70, 40], view: 170, fog: 0.0098, tex: .4 },
+    { aa: false, fine: false, fur: [0, 0], pixels: 0.7e6, npc: [75, 60, 80, 45] },
+    { aa: false, fine: false, fur: [0, 0], pixels: 0.5e6, npc: [40, 40, 70, 40], view: 170, fog: 0.0098, tex: .4 },
   ],
   /* Telefonda farqi: ekran mayda va zich, videokarta esa qirralarni deyarli tekinga silliqlaydi */
   phone: {
     yengil:   { pixels: 0.95e6, ratio: 1.75, aa: true, fine: true, fur: [16, 20], view: 250, fog: 0.0066 },
-    tez:      { pixels: 1.55e6, ratio: 2.1, aa: true, shadow: 1536, view: 310, fog: 0.0055, fur: [32, 64], grass: [7, .25], tex: .75, npc: [185, 310, 100, 60] },
+    tez:      { pixels: 1.55e6, ratio: 2.1, aa: true, shadow: 1536, view: 310, fog: 0.0055, fur: [32, 64], grass: [7, .25], tex: .75, npc: [125, 110, 100, 60] },
     orta:     { pixels: 2.0e6, ratio: 2.4, fur: [40, 110] },
     chiroyli: { pixels: 2.7e6, ratio: 3, shadow: 2048, soft: false },
   },
@@ -1431,7 +1431,7 @@ const onAsphalt = (() => {
 const SIGNALS = (() => {
   const key = p => Math.round(p[0] * 10) * 20011 + Math.round(p[1] * 10), use = new Map(), cars = LANES.filter(r => r.cls <= 5); for (const r of cars) for (const p of r.pts) use.set(key(p), (use.get(key(p)) ?? 0) + 1);
   return CITY_CONFIG.signals.map(J => {
-    const near = p => Math.hypot(p[0] - J.x, p[1] - J.z) < J.r, knot = p => near(p) && use.get(key(p)) > 1, arms = [], zebras = [], feet = ROADS.filter(r => (r.cls === 9 || r.cls === 7) && r.pts.some(p => Math.hypot(p[0] - J.x, p[1] - J.z) < J.r + 17));
+    const near = p => Math.hypot(p[0] - J.x, p[1] - J.z) < J.r, knot = p => near(p) && use.get(key(p)) > 1, arms = [], zebras = [], legs = [], feet = ROADS.filter(r => (r.cls === 9 || r.cls === 7) && r.pts.some(p => Math.hypot(p[0] - J.x, p[1] - J.z) < J.r + 17));
     for (const r of cars) if (r.cls <= 4 && !r.high) for (const [F, into] of [[r.pts, true], [[...r.pts].reverse(), !r.oneway]]) {
       let out = false; const e = F.findIndex(p => (out ||= !near(p)) && knot(p)); if (e < 1) continue;      // qayrilma yo'l chorrahadan chiqib, yana qaytishi mumkin
       const P = F.slice(0, e + 1), E = P[e], half = r.w / 2 * M, o = Math.hypot(P[e - 1][0] - E[0], P[e - 1][1] - E[1]), ox = (P[e - 1][0] - E[0]) / o, oz = (P[e - 1][1] - E[1]) / o;
@@ -1451,9 +1451,9 @@ const SIGNALS = (() => {
       }
       const at = d => { let q = d, j = P.length - 1; for (;; j--) { const L = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); if (q <= L || j === 1) { const dx = (P[j][0] - P[j - 1][0]) / L, dz = (P[j][1] - P[j - 1][1]) / L; return { x: P[j][0] - dx * q, z: P[j][1] - dz * q, dx, dz }; } q -= L; } };
       if (!cross.length) { const mid = Math.max(path ?? 0, edge + .85); in0 = mid - .55; s = mid + .9; if (run > s + .6) zebras.push({ r, at, mid }); }
-      if (into) arms.push({ r, end: E, s, in0, cross, at });
+      if (into) arms.push({ r, end: E, s, in0, cross, at }); legs.push({ end: E, at, zd: (in0 + s - .35) / 2 });      // zd — chorrahadan zebra o'rtasigacha
     }
-    return { ...J, arms, zebras };
+    return { ...J, arms, zebras, legs };
   });
 })();
 
@@ -6304,6 +6304,134 @@ function driveSpec(k) {
     door: { hinge: [w - .02, zA - .09], angle: 62, stand: [w + .50, B - .60], gap: [w + .20, B + .12], grip: [w - .01, carShape(k, 0).E(B) - .10, B + .17] } };
 }
 
+/* ════════════════════════════════════════════════════════════════════
+   11b. Piyoda yo'laklari grafi
+   Yo'lning har ochiq yonidagi trotuar — alohida chiziq. Ikki qarama-qarshi qatnov orasidagi ajratgich, aylanma ichi va
+   chorraha ichi trotuar emas. Chorraha atrofida trotuar uchlari halqa bo'lib tizilgan: qo'shni ikki uch orasida yo burchak bor,
+   yo ko'cha. Katta ko'cha (BIG va undan yuqori) faqat svetofordagi zebradan, mashinalarga qizil yonganda kesib o'tiladi
+   ════════════════════════════════════════════════════════════════════ */
+function footGraph({ links, nodes, arcs, clusters, track, shifted, onTrack, band, bank, tick }) {
+  const BIG = 3, PACE = 1.6, C = 4, grid = new Map(), q = {}, weight = CITY_CONFIG.traffic.walkWeight;      // PACE — zebradagi eng sekin qadam, m/s
+  for (const l of links) if (l.car && !l.deep && !l.high) for (let i = 1; i < l.pts.length; i++) {
+    const [a, b] = [l.pts[i - 1], l.pts[i]], h = l.w / 2 * M, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, g = { l, ax: a[0], az: a[1], dx, dz, q: 1 / (L * L), ux: dx / L, uz: dz / L, h2: h * h }, far = h + C * .7072;
+    for (let x = Math.floor((Math.min(a[0], b[0]) - h) / C); x <= Math.floor((Math.max(a[0], b[0]) + h) / C); x++) for (let z = Math.floor((Math.min(a[1], b[1]) - h) / C); z <= Math.floor((Math.max(a[1], b[1]) + h) / C); z++) {
+      if (Math.abs(((x + .5) * C - a[0]) * g.uz - ((z + .5) * C - a[1]) * g.ux) > far) continue;      // qiya yo'l katakka tegmaydi
+      const k = x * 9973 + z; (grid.get(k) ?? grid.set(k, []).get(k)).push(g);
+    }
+  }
+  /* Nuqta qaysi yo'llarning asfalti ustida: fn(yo'l, yo'nalishi) */
+  function over(x, z, fn) {
+    const cell = grid.get(Math.floor(x / C) * 9973 + Math.floor(z / C)); if (!cell) return;
+    for (let i = 0; i < cell.length; i++) { const g = cell[i], u = x - g.ax, v = z - g.az; let t = (u * g.dx + v * g.dz) * g.q; t = t < 0 ? 0 : t > 1 ? 1 : t; const e = u - g.dx * t, f = v - g.dz * t; if (e * e + f * f < g.h2) fn(g.l, g.ux, g.uz); }
+  }
+  const along = (t, step, fn) => { for (let k = 0, n = Math.max(1, Math.ceil(t.len / step)); k <= n; k++) { onTrack(t, t.len * k / n, q); fn(q.x, q.z, q.dx, q.dz, t.len * k / n); } };
+  const slice = (t, s0, s1) => { const o = [], a = onTrack(t, s0, {}), b = onTrack(t, s1, {}); o.push([a.x, a.z]); for (let i = 1; i < t.n - 1; i++) if (t.c[i] > s0 + .02 && t.c[i] < s1 - .02) o.push([t.p[i * 2], t.p[i * 2 + 1]]); o.push([b.x, b.z]); return track(o); };
+  const outward = (l, n) => { const p = l.a === n ? l.pts : [...l.pts].reverse(), L = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) || 1; return [(p[1][0] - p[0][0]) / L, (p[1][1] - p[0][1]) / L]; };
+
+  /* ── Chorrahalar: svetoforli chorraha zebralarigacha bitta tugun bo'lib yig'iladi ── */
+  const home = new Map(), hubs = [], inner = new Set(), cuts = new Map(), cutKey = (l, n) => l.id * 2 + +(l.b === n), sidesOf = (l, n) => cuts.get(cutKey(l, n)) ?? n.prad; links.forEach((l, i) => { l.id = i; });
+  for (const c of clusters) {
+    const sig = arcs.filter(a => a.signal?.c === c); if (!sig.length) continue;
+    const hub = { nodes: new Set(c.nodes), legs: [], drawn: !!c.J }; hubs.push(hub); for (const n of c.nodes) home.set(n, hub);
+    const starts = c.J ? c.J.legs.map(g => { const e = g.at(.1), E = c.nodes.find(n => Math.hypot(n.x - g.end[0], n.z - g.end[1]) < .3), l = E?.ends.map(([l]) => l).find(l => { const u = outward(l, E); return l.car && u[0] * -e.dx + u[1] * -e.dz > .9; }); return l && [E, l, g.zd]; }).filter(Boolean)
+      : c.nodes.flatMap(n => n.ends.filter(([l]) => l.car && l.cls <= BIG && !(hub.nodes.has(l.a) && hub.nodes.has(l.b))).map(([l]) => [n, l, n.prad + .35]));
+    for (const [E, first, zd] of starts) {
+      const own = sig.find(a => a.link === first && a.to === E), out = outward(first, E), leg = { links: [first], out, sig: [] }; let n = E, l = first, d = zd;
+      while (d > l.len - .35) { const m = l.a === n ? l.b : l.a, u = outward(l, m); if (home.has(m) && home.get(m) !== hub) break; const nx = m.ends.map(([k]) => k).filter(k => k.car && k !== l && !hub.nodes.has(k.a === m ? k.b : k.a)).map(k => [k, outward(k, m)]).sort((a, b) => a[1][0] * u[0] + a[1][1] * u[1] - b[1][0] * u[0] - b[1][1] * u[1])[0]; if (!nx || nx[1][0] * u[0] + nx[1][1] * u[1] > -.7) break; inner.add(l); hub.nodes.add(m); home.set(m, hub); d = Math.max(0, d - l.len); n = m; l = nx[0]; leg.links.push(l); }
+      cuts.set(cutKey(l, n), Math.max(.05, d));
+      // Zebra ikki tomondan bo'sh bo'lsin: shu yo'ldan kelayotganlarga ham, qarshi tomondan shu yo'lga chiqayotganlarga ham qizil
+      if (own) { leg.sig.push(own.signal); (hub.stops ??= []).push({ arc: own, stop: zd + .95 }); } for (const a of sig) if (Math.sin(a.h1) * out[0] + Math.cos(a.h1) * out[1] > .8 && !leg.sig.includes(a.signal)) leg.sig.push(a.signal);
+      if (leg.sig.length) hub.legs.push(leg);
+    }
+  }
+  for (const n of nodes) if (!home.has(n)) { const hub = { nodes: new Set([n]), legs: [] }; home.set(n, hub); hubs.push(hub); }
+  for (const l of links) if (l.car && home.get(l.a) === home.get(l.b)) inner.add(l);
+
+  /* ── Yo'laklar: { link, cls, t: [oldinga, orqaga], wid, ends } ── */
+  const edges = [];
+  function open(l, s) {                             // yo'lning shu yonida trotuar bormi: 1 — bor, 0 — yo'q, .5 — keng ajratgich (faqat kutish orolchasi)
+    if (l.high) return 1; if (bank(l) === s) return 0;
+    const ring = CITY_CONFIG.roundabouts.find(r => l.oneway && l.pts.every(p => Math.abs(Math.hypot(p[0] - r.x, p[1] - r.z) - r.r) < 3)), t = shifted(l, 1, s * (l.w / 2 + .3) * M, sidesOf(l, l.a), sidesOf(l, l.b)); let n = 0, shut = 0, wide = 0;
+    along(t, 1, (x, z, dx, dz) => {
+      n++; if (ring && Math.hypot(x - ring.x, z - ring.z) < ring.r) { shut++; return; }
+      for (let d = .1, hit = false; d < 14 && !hit; d += .3) over(x - dz * s * d, z + dx * s * d, (o, ux, uz) => { const k = ux * dx + uz * dz; if (hit || o === l) return; if (l.cls <= BIG && l.oneway && o.oneway && o.cls <= BIG && k < -.55) { hit = true; d < 5 ? shut++ : wide++; } else if (o.cls <= 4 && d < 1.7 && Math.abs(k) > .8) { hit = true; shut++; } });
+    });
+    return shut > n * .35 ? 0 : shut + wide > n * .5 ? .5 : 1;
+  }
+  /* Chiziqning katta ko'chaga kirmagan bo'lagi; o'rtasidan ko'cha o'tgan bo'lsa null */
+  function dry(t, own, all = false) {
+    const free = []; let n = 0; along(t, .25, (x, z, dx, dz, s) => { let hit = false; over(x, z, o => { hit ||= o !== own && (all || o.cls <= BIG); }); if (!hit) free.push([n, s]); n++; });
+    return !free.length ? [] : free.at(-1)[0] - free[0][0] === free.length - 1 ? [free[0][1], free.at(-1)[1]] : null;
+  }
+  /* Yo'lak ajratgich ustidami: ikki yonida qarama-qarshi qatnov */
+  function between(t) {
+    let n = 0, m = 0; along(t, 1, (x, z, dx, dz) => { n++; const side = [1, -1].map(s => { let u = null; for (let d = 0; d < 5 && !u; d += .3) over(x - dz * s * d, z + dx * s * d, (o, ux, uz) => { if (o.cls <= BIG && o.oneway) u ??= [ux, uz, d]; }); return u; }); if (side[0] && side[1] && side[0][0] * side[1][0] + side[0][1] * side[1][1] < -.55 && side[0][2] + side[1][2] < 5.5) m++; });
+    return m > n * .5;
+  }
+  for (const l of links) {
+    l.feet = []; if (l.deep || l.cls === 8 || inner.has(l)) continue;
+    const add = (t, wid, isle = false) => {
+      let tight = false; if (!l.high) along(t, 1, (x, z, dx, dz) => { for (const s of [wid, -wid]) over(x - dz * s * M, z + dx * s * M, o => { tight ||= o.cls <= BIG; }); }); if (tight) wid = Math.min(wid, .25);      // yo'l chetiga taqalgan yo'lakda qator bo'lib yuriladi
+      const e = { link: l, cls: l.cls, wid, isle, t: [t, null], ends: [null, null] }; if (!isle) l.feet.push(e); edges.push(e);
+    };
+    if (l.car) for (const s of [1, -1]) {
+      const k = open(l, s); if (!k) continue; const t = shifted(l, 1, s * band(l)[0] * M, sidesOf(l, l.a), sidesOf(l, l.b)), d = l.high ? [0, t.len] : dry(t, l); if (!d?.length || d[1] - d[0] < .05) continue;
+      add(d[0] > 0 || d[1] < t.len - .01 ? slice(t, ...d) : t, band(l)[1], k < 1);
+    }
+    else {
+      const t = shifted(l, 1, 0, 0, 0), road = [l.a, l.b].map(n => n.cars > 0); if (l.cls === 9 && road[0] && road[1]) continue;      // zebraning ajratgichdagi qismi
+      const d = dry(t, l, l.cls === 9); if (!d || between(t)) continue;      // o'rtasidan katta ko'cha o'tgan yo'lak ishlatilmaydi
+      let s0 = road[0] ? Math.min(l.a.prad, t.len) : 0, s1 = road[1] ? t.len - Math.min(l.b.prad, t.len) : t.len;
+      if (d.length) { s0 = Math.max(s0, d[0]); s1 = Math.min(s1, d[1]); } else if (l.cls === 9) s1 = s0; else continue;
+      if (s1 - s0 < .1) { if (road[0] && road[1]) continue; [s0, s1] = road[0] ? [Math.max(0, t.len - .1), t.len] : [0, Math.min(.1, t.len)]; } add(slice(t, s0, s1), band(l)[1]);
+    }
+  }
+
+  /* ── Halqalar: chorraha atrofidagi trotuar uchlari va ular orasidagi o'tishlar ── */
+  for (const e of edges) [e.link.a, e.link.b].forEach((n, i) => { const o = onTrack(e.t[0], i ? e.t[0].len : 0, {}), hub = home.get(n), k = i ? 1 : -1; (hub.ring ??= []).push(e.ends[i] = { edge: e, i, hub, x: o.x, z: o.z, dx: o.dx * k, dz: o.dz * k }); });
+  const windows = new Map(), windowOf = gates => {      // hamma tomonga birdan qizil yonib turadigan eng uzun payt, s
+    const key = gates.map(g => g.c.id + '.' + g.ph).join(); if (windows.has(key)) return windows.get(key); let best = 0; for (let t = 0; t < 130; t += .25) { let m = 1e9; for (const g of gates) { const [k, r] = tick(g, t); m = Math.min(m, k ? 0 : r); } best = Math.max(best, m); } windows.set(key, best); return best;
+  };
+  function bridge(A, B, hub) {                      // A va B uch orasidagi yo'l: { pts, cross, gates } yoki null
+    const D = A.dx * B.dz - A.dz * B.dx, ways = [[[A.x, A.z], [B.x, B.z]]];
+    if (Math.abs(D) > .35) { const u = ((B.x - A.x) * B.dz - (B.z - A.z) * B.dx) / D, v = ((B.x - A.x) * A.dz - (B.z - A.z) * A.dx) / D; if (u > .1 && v > .1 && u < 9 && v < 9) ways.unshift([[A.x, A.z], [A.x + A.dx * u, A.z + A.dz * u], [B.x, B.z]]); }
+    let best = null;
+    for (const pts of ways) {
+      const t = track(pts), big = new Set(); let wet = 0, n = 0, shut = false; if (t.len > 16) continue;
+      along(t, .2, (x, z) => { n++; let hit = false; over(x, z, l => { hit = true; if (l.cls <= BIG) big.add(l); }); wet += hit; if (YOP.inside(x, z)) shut = true; }); if (shut) continue;
+      let gates = null; const road = wet / n * t.len;
+      if (big.size && road > .35) {
+        const legs = hub.legs.filter(g => g.links.some(l => big.has(l))); if (![...big].every(l => legs.some(g => g.links.includes(l))) || legs.some(g => g.out[0] * legs[0].out[0] + g.out[1] * legs[0].out[1] < .75)) continue;
+        gates = [...new Set(legs.flatMap(g => g.sig))]; if (!gates.length || t.len / (PACE * M) + 1.2 > windowOf(gates)) continue;
+      }
+      const o = { t: [t, null], cross: road > .6, gates, road, cost: gates ? 2 : road > .6 ? 1 : 0 }; if (!best || o.cost < best.cost) best = o;
+    }
+    return best;
+  }
+  for (const hub of hubs) {
+    const r = hub.ring ??= []; if (r.length < 2) continue; let x = 0, z = 0; for (const n of hub.nodes) { x += n.x; z += n.z; } x /= hub.nodes.size; z /= hub.nodes.size;
+    r.sort((a, b) => Math.atan2(a.x - x, a.z - z) - Math.atan2(b.x - x, b.z - z)); r.forEach((e, i) => { e.k = i; }); hub.gaps = r.map((e, i) => r.length === 2 && i ? null : bridge(e, r[(i + 1) % r.length], hub));
+  }
+  // Hech qayoqqa olib bormaydigan mayda orolchalar o'chiriladi
+  const root = new Map(edges.map(e => [e, e])), find = e => { while (root.get(e) !== e) { root.set(e, root.get(root.get(e))); e = root.get(e); } return e; }, size = new Map();
+  for (const h of hubs) h.gaps?.forEach((g, i) => { if (g) root.set(find(h.ring[i].edge), find(h.ring[(i + 1) % h.ring.length].edge)); });
+  for (const e of edges) size.set(find(e), (size.get(find(e)) ?? 0) + e.t[0].len); for (const e of edges) if (size.get(find(e)) < 14) e.link.feet = e.link.feet.filter(k => k !== e);
+
+  const flip = o => o.t[1] ??= (t => track(Array.from({ length: t.n }, (_, i) => [t.p[(t.n - 1 - i) * 2], t.p[(t.n - 1 - i) * 2 + 1]])))(o.t[0]);
+  /* i — yo'lak chizig'i bo'ylab oldinga (0) yoki orqaga (1) yurish */
+  const lane = (e, i) => ({ t: i ? flip(e) : e.t[0], link: e.link, wid: e.wid, edge: e, way: i, to: e.ends[i ? 0 : 1] });
+  /* Uchga yetganda davomi: bo'laklar ro'yxati, yo'l bo'lmasa null (orqaga qaytadi) */
+  function next(end, random) {
+    const { ring, gaps } = end.hub, n = ring.length, list = [], w = []; let sum = 0; if (!gaps) return null;
+    for (const d of [1, -1]) { const path = []; let i = end.k, jumps = 0; for (let k = 1; k < n; k++) {
+      const j = d > 0 ? i : (i - 1 + n) % n, g = gaps[j]; if (!g) break; path.push([g, d < 0]); jumps += +g.cross; i = (i + d + n) % n; const e = ring[i]; if (e.edge === end.edge && e.i === end.i) break; if (e.edge.isle) continue;
+      sum += (weight[e.edge.cls] || .3) * ([1, .55, .12, .02][jumps] ?? 0) * (e.edge.link === end.edge.link ? .3 : 1) + 1e-6; w.push(sum); list.push([[...path], e]);
+    } }
+    if (!list.length) return null; const r = random() * sum, [path, e] = list[Math.max(0, w.findIndex(v => v >= r))];
+    return [...path.map(([g, back]) => ({ t: back ? flip(g) : g.t[0], link: end.edge.link, wid: g.gates ? 1.15 : .45, cross: g.cross, gates: g.gates })).filter(s => s.t.len > .04), lane(e.edge, e.i)];
+  }
+  return { edges, hubs, lane, next, PACE };
+}
 let traffic = null;
 function buildTraffic() {
   const T = CITY_CONFIG.traffic, R = Math.random, any = a => a[(R() * a.length) | 0];
@@ -6402,7 +6530,7 @@ function buildTraffic() {
       const turn = c.green.length > 2 && inc.map((a, i) => i).sort((a, b) => ph[a] - ph[b]);      // avval katta ko'chaning ikki tomoni
       inc.forEach((a, i) => { a.signal = { c, ph: turn ? turn.indexOf(i) : ph[i], minor: ph[i] > 0, h: a.h1 };
         const arm = c.J?.arms.find(q => Math.hypot(q.end[0] - a.to.x, q.end[1] - a.to.z) < .3 && Math.cos(Math.atan2(q.at(.1).dx, q.at(.1).dz) - a.h1) > .9);
-        if (arm) { a.signal.back = Math.min(arm.s - a.to.rad, a.link.len * .7); for (const f of arm.cross) for (const l of links) if (l.cls === 9 && Math.hypot(l.a.x - f.pts[0][0], l.a.z - f.pts[0][1]) < .6 && Math.hypot(l.b.x - f.pts.at(-1)[0], l.b.z - f.pts.at(-1)[1]) < .6) l.gate = a.signal; if (gantry(arm, a.signal)) return; }
+        if (arm) { a.signal.back = Math.min(arm.s - a.to.rad, a.link.len * .7); if (gantry(arm, a.signal)) return; }
         if (a.link.cls > 2 && !arm) return;
         const q = onTrack(laneTrack(a, 0), laneTrack(a, 0).len, {}), half = (a.link.oneway ? a.link.w / a.lanes : a.link.w / 2 / a.lanes) / 2;
         const offs = [half + .9, half + 2.2, -(half + .9 + (a.link.oneway ? a.link.w - a.link.w / a.lanes : a.link.w - half * 2))];      // o'ng chet, band bo'lsa chap chet; yop qirg'og'iga tushsa chorraha tomonga suriladi
@@ -6499,7 +6627,7 @@ function buildTraffic() {
     near.arcs.length = near.aw.length = near.links.length = near.lw.length = 0; let s = 0;
     const RC = quality.npc[2], RP = quality.npc[3];
     for (const a of arcs) if (Math.hypot(a.x - C.x, a.z - C.z) < RC + a.link.len / 2 && a.link.len > 2.5) { s += a.link.len * a.lanes * T.carWeight[a.link.cls]; near.arcs.push(a); near.aw.push(s); }
-    s = 0; for (const l of links) { const x = (l.a.x + l.b.x) / 2, z = (l.a.z + l.b.z) / 2; if (l.cls < 8 && !l.deep && Math.hypot(x - C.x, z - C.z) < RP + l.len / 2 && l.len > 1.5) { s += l.len * T.walkWeight[l.cls] * (l.high ? .22 : 1); near.links.push(l); near.lw.push(s); } }
+    s = 0; for (const l of links) { const x = (l.a.x + l.b.x) / 2, z = (l.a.z + l.b.z) / 2; if (l.cls < 8 && l.feet.length && Math.hypot(x - C.x, z - C.z) < RP + l.len / 2 && l.len > 1.5) { s += l.len * T.walkWeight[l.cls] * (l.high ? .22 : 1) * (l.car ? l.feet.length / 2 : 1); near.links.push(l); near.lw.push(s); } }
     for (const c of T.crowds) if (dist(c, C) < RP + c.r) { s += c.weight; near.links.push(c); near.lw.push(s); }
   }
 
@@ -6652,29 +6780,35 @@ function buildTraffic() {
 
   /* ── Piyodalar ── */
   const band = l => l.high ? [(OTP.wall + OTP.edge) / 2 - .12, .3] : l.cls > 5 ? [0, Math.min(l.w / 2 - .35, 1.1)] : l.sw >= 2 ? [l.w / 2 + (1.2 + l.sw - .3) / 2, (l.sw - 1.5) / 2] : l.sw ? [l.w / 2 + l.sw * .55 + .1, l.sw * .4] : [l.w / 2 + .25, .15];
-  const footTrack = (l, dir, ts) => l.tracks[dir * 2 + ts] ??= shifted(l, dir, ts * band(l)[0] * M, (dir > 0 ? l.a : l.b).prad, (dir > 0 ? l.b : l.a).prad);
   /* Yo'lning qaysi yonida yop panjarasi bor (1 — o'ngda, -1 — chapda, 0 — yo'q): u yoqda trotuar yo'q, piyoda narigi yonidan yuradi */
   const bank = l => l.bank ??= !l.car || l.deep ? 0 : [1, -1].find(s => { const t = shifted(l, 1, s * (l.w / 2 + .9) * M, 0, 0), o = {}; for (let k = 0, n = Math.ceil(t.len / .5); k <= n; k++) { onTrack(t, t.len * k / n, o); if (YOP.inside(o.x, o.z) || YOP.inside(o.x - o.dz * s * 2.2 * M, o.z + o.dx * s * 2.2 * M)) return true; } return false; }) ?? 0;
-  function nextWalk(p, g) {
-    const n = g.dir > 0 ? g.link.b : g.link.a, pts = g.link.pts, m = pts.length, th = g.dir > 0 ? Math.atan2(pts[m - 1][0] - pts[m - 2][0], pts[m - 1][1] - pts[m - 2][1]) : Math.atan2(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);
-    const list = []; for (const [l, d] of n.ends) { if (l.deep || l === g.link && d === -g.dir) continue; const a = l.pts, k = a.length, o = d > 0 ? Math.atan2(a[1][0] - a[0][0], a[1][1] - a[0][1]) : Math.atan2(a[k - 2][0] - a[k - 1][0], a[k - 2][1] - a[k - 1][1]); list.push([l, d, wrap(o - th) * p.ts]); }
-    if (!list.length) { p.ts = -p.ts; return { link: g.link, dir: -g.dir, cross: false }; }
-    list.sort((a, b) => a[2] - b[2]); let s = 0; const w = list.map(([l], i) => s += T.walkWeight[l.cls] * [1, .8, .3, .15][Math.min(i, 3)] + .02), i = list.indexOf(choose(list, w));
-    return { link: list[i][0], dir: list[i][1], cross: list.slice(0, i).some(([l]) => l.car) || list[i][0].cls === 9 };
+  const foot = footGraph({ links, nodes, arcs, clusters, track, shifted, onTrack, band, bank, tick });
+  {                                               // xaritada zebrasi yo'q svetoforli chorrahalar: zebra chiziladi, mashinalar undan oldin to'xtaydi
+    const paint = new FlatLayer(1); for (const h of foot.hubs) if (!h.drawn) for (const g of h.gaps ?? []) if (g?.gates) {
+      const a = onTrack(g.t[0], 0, {}), L = g.t[0].len, w = .55; for (let s = .1; s < L - .1; s += 1.05 * M) { const e = .5 * M, x = a.x + a.dx * s, z = a.z + a.dz * s, u = a.dx * e, v = a.dz * e; if (onAsphalt(x + u / 2, z + v / 2, -.15 * M)) paint.quad([x - a.dz * w, z + a.dx * w], [x + a.dz * w, z - a.dx * w], [x + a.dz * w + u, z - a.dx * w + v], [x - a.dz * w + u, z + a.dx * w + v]); }
+    }
+    if (paint.pos.length) paint.addTo(-10, '#f3f1e8', null, 330);
+    for (const h of foot.hubs) if (!h.drawn) for (const { arc, stop } of h.stops ?? []) arc.signal.back = clamp(stop - arc.to.rad, 0, arc.link.len * .7);
   }
+  /* c doiradagi nuqta markazdan ko'cha kesmasdan ko'rinadimi: odamlar to'dasi yo'lning narigi yoniga o'tib ketmaydi */
+  const sameSide = (a, x, z) => { const d = Math.hypot(x - a.x, z - a.z); for (let s = .5; s < d; s += .5) if (onAsphalt(a.x + (x - a.x) * s / d, a.z + (z - a.z) * s / d, 0)) return false; return true; };
   function walkOn(p) {
-    const g = p.segs.at(-1), nx = nextWalk(p, g); if (bank(nx.link) === nx.dir * p.ts) { p.ts = -p.ts; nx.cross = true; }
-    const t = footTrack(nx.link, nx.dir, p.ts), a = onTrack(g.t, g.t.len, {}), b = onTrack(t, 0, {});
-    if (Math.hypot(a.x - b.x, a.z - b.z) > .05) p.segs.push({ t: track([[a.x, a.z], [b.x, b.z]]), link: g.link, dir: g.dir, cross: nx.cross });
-    p.segs.push({ t, link: nx.link, dir: nx.dir, cross: nx.link.cls === 9 });
+    const g = p.segs.at(-1), nx = foot.next(g.to, R); if (nx) p.segs.push(...nx); else { p.jit = -p.jit; p.off = -(p.off ?? 0); p.segs.push(foot.lane(g.edge, 1 - g.way)); }      // yo'l yo'q: orqaga
+  }
+  /* Ko'chaga tushish mumkinmi: svetoforda — mashinalarga qizil va yetarlicha vaqt bo'lsa, kichik ko'chada — yaqinlashgan mashina bo'lmasa */
+  function mayCross(p, s, rest) {
+    if (s.gates) { const need = (rest + s.t.len) / (Math.max(p.v0 * 1.35, foot.PACE) * M) + .5; for (const g of s.gates) { const [k, t] = tick(g, now); if (k || t < need) return false; } } else if (p.hold > 6) return true;
+    onTrack(s.t, s.t.len / 2, q2);
+    for (const e of ents) if (!e.ped && Math.abs(e.v) > 2.5) { const sg = Math.sign(e.v), dx = q2.x - e.x, dz = q2.z - e.z, a = (dx * e.s + dz * e.c) * sg; if (a > 0 && a < Math.abs(e.v) * M * 2.6 && Math.abs(dx * e.c - dz * e.s) < s.t.len / 2 + .5) return false; }
+    return true;
   }
   const openAt = (x, z, up) => { const o = pushOut(x, z, .12, .3 * M, 1.7 * M); return !o.hit && !YOP.inside(x, z) && !VOKZAL.pool(x, z) && (up || groundAt(x, z, 0) === 0) && !onAsphalt(x, z, .2); };
   function placePed(p, open) {
     if (!near.links.length) return false;
     for (let i = 0; i < 6; i++) {
       const l = choose(near.links, near.lw); let g = null;
-      if (l.weight) { const a = R() * 6.3, d = Math.sqrt(R()) * l.r; q.x = l.x + Math.cos(a) * d; q.z = l.z + Math.sin(a) * d; if (!openAt(q.x, q.z, l.up)) continue; }
-      else { p.ts = R() < .5 ? 1 : -1; p.off = undefined; g = { link: l, dir: R() < .5 ? 1 : -1, cross: false }; if (bank(l) === g.dir * p.ts) p.ts = -p.ts; g.t = footTrack(l, g.dir, p.ts); p.s = R() * g.t.len; onTrack(g.t, p.s, q); }
+      if (l.weight) { const a = R() * 6.3, d = Math.sqrt(R()) * l.r; q.x = l.x + Math.cos(a) * d; q.z = l.z + Math.sin(a) * d; if (!openAt(q.x, q.z, l.up) || !sameSide(l, q.x, q.z)) continue; }
+      else { p.off = undefined; g = foot.lane(any(l.feet), +(R() < .5)); p.s = R() * g.t.len; onTrack(g.t, p.s, q); }
       const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[3] || !open && d < quality.npc[3] * .7 && seen(q.x, q.z, 1) || Math.hypot(q.x - me.x, q.z - me.z) < 1.2 || !within(q.x, q.z, 4)) continue;
       if (!playing && dist(q, CITY_CONFIG.spawn.player) < 3.2) continue;
       const kid = R() < .13, kind = R() < .47 ? 1 : R() < .16 ? 2 : 0;
@@ -6694,20 +6828,19 @@ function buildTraffic() {
     if ((p.look = (p.look ?? R() * .15) - dt) < 0) { p.look = .12; danger(p); }
     if (p.zone) {
       const dx = p.tx - p.x + p.kx, dz = p.tz - p.z + p.kz, d = Math.hypot(dx, dz);
-      if (d < .12) { v = 0; if ((p.rest -= dt) < 0) { const c = p.zone; for (let i = 0; i < 5; i++) { const mate = R() < .45 ? any(peds) : null, a = R() * 6.3, r = Math.sqrt(R()) * c.r, x = mate?.live && mate.zone === c && mate !== p && mate.v < .1 ? mate.x + Math.cos(a) * .85 * M : c.x + Math.cos(a) * r, z = mate?.live && mate.zone === c && mate !== p && mate.v < .1 ? mate.z + Math.sin(a) * .85 * M : c.z + Math.sin(a) * r; if (openAt(x, z, c.up)) { p.tx = x; p.tz = z; p.face = mate?.zone === c && mate !== p ? Math.atan2(mate.x - x, mate.z - z) : null; break; } } p.rest = 4 + R() * 11; } else if (p.face != null) { tx = Math.sin(p.face); tz = Math.cos(p.face); } }
+      if (d < .12) { v = 0; if ((p.rest -= dt) < 0) { const c = p.zone; for (let i = 0; i < 5; i++) { const mate = R() < .45 ? any(peds) : null, a = R() * 6.3, r = Math.sqrt(R()) * c.r, x = mate?.live && mate.zone === c && mate !== p && mate.v < .1 ? mate.x + Math.cos(a) * .85 * M : c.x + Math.cos(a) * r, z = mate?.live && mate.zone === c && mate !== p && mate.v < .1 ? mate.z + Math.sin(a) * .85 * M : c.z + Math.sin(a) * r; if (openAt(x, z, c.up) && sameSide(p, x, z)) { p.tx = x; p.tz = z; p.face = mate?.zone === c && mate !== p ? Math.atan2(mate.x - x, mate.z - z) : null; break; } } p.rest = 4 + R() * 11; } else if (p.face != null) { tx = Math.sin(p.face); tz = Math.cos(p.face); } }
       else { tx = dx / d; tz = dz / d; }
       const st = Math.min(d, v * M * dt); p.x += tx * (v ? st : 0); p.z += tz * (v ? st : 0);
       if (v && !p.flee) { const o = pushOut(p.x, p.z, .1, .3 * M, 1.7 * M); if (o.hit) { p.x = o.x; p.z = o.z; if ((p.hold += dt) > 1.5) { p.tx = p.x; p.tz = p.z; p.hold = 0; } } }
     } else {
       const g = p.segs; onPath(p, p.s, q);
-      const next = g[1], sg = next?.cross && next.link.gate;
-      if (sg && p.s > g[0].t.len - .12 - (p.jit * 37 % 1 + 1) % 1 * 1.3) { const [k, t] = tick(sg, now); if (k || t < next.link.len * .55 / (p.v0 * 1.35 * M)) { v = 0; p.hold = 0; } }      // mashinalarga qizil yonguncha kutadi
-      if (next?.cross && p.s > g[0].t.len - .1 && p.hold < 6) { let busy = false; onTrack(next.t, next.t.len / 2, q2); for (const e of ents) if (!e.ped && Math.abs(e.v) > 2.5) { const dx = q2.x - e.x, dz = q2.z - e.z, a = dx * e.s + dz * e.c; if (a > 0 && a < e.v * M * 2.6 && Math.abs(dx * e.c - dz * e.s) < next.t.len / 2 + .5) { busy = true; break; } } if (busy) { v = 0; p.hold += dt; } }
-      if (g[0].cross) { v *= 1.35; p.hold = 0; }
+      const next = g[1], rest = g[0].t.len - p.s; let wait = false;
+      if (next?.cross && p.go !== next && rest < .12 + (p.jit * 37 % 1 + 1) % 1 * .9) { if (mayCross(p, next, rest)) { p.go = next; p.hold = 0; } else { wait = true; v = 0; p.hold += dt; } }      // trotuar chetida kutadi
+      if (g[0].cross) v = Math.max(v * 1.35, foot.PACE);
       p.road = !!g[0].cross || p.flee > 0; p.s += v * M * dt;
       while (p.segs.length > 1 && p.s > p.segs[0].t.len) { p.s -= p.segs[0].t.len; p.segs.shift(); }
       if (p.segs.length < 2) walkOn(p);
-      onPath(p, p.s, q); const w = band(p.segs[0].link)[1] * p.jit * M * (p.segs[0].cross ? 1.6 : 1); tx = q.dx; tz = q.dz; const o = p.off === undefined ? w : damp(p.off, w, 2, dt); p.off = o;
+      onPath(p, p.s, q); const w = p.segs[0].wid * p.jit * M; tx = q.dx; tz = q.dz; if (wait) { onTrack(next.t, 0, q2); tx = q2.dx; tz = q2.dz; } const o = p.off === undefined ? w : damp(p.off, w, 2, dt); p.off = o;
       p.x = q.x - q.dz * o + p.kx; p.z = q.z + q.dx * o + p.kz;
     }
     // Qochish va itarilish: asosiy izdan vaqtinchalik siljish
@@ -6909,7 +7042,7 @@ function buildTraffic() {
   }
   const each = (x, z, r, fn) => { if (enabled) for (const n of npc) if (n.live && Math.abs(n.pos.x - x) < r && Math.abs(n.pos.z - z) < r) fn(n); };
   function clear() { enabled = false; for (const n of npc) n.live = false; for (const p of peds) p.live = false; draw(); }
-  return { take, retire, jackable, hold: n => { n.held = now + .25; }, drag, bail, target, strike, scare, begin, settle, run, get crew() { return crew(); }, get acting() { return acting; }, bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
+  return { take, retire, jackable, hold: n => { n.held = now + .25; }, drag, bail, target, strike, scare, begin, settle, run, get crew() { return crew(); }, get acting() { return acting; }, bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, foot, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
 }
 
 

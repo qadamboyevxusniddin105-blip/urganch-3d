@@ -71,6 +71,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20f-urdu-yangi` | Urganch davlat universitetining yangi binosi |
 | `20g-panjara` | Amir Temur bog'i va UrDU hududini o'ragan panjara |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
+| `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
 | `src/malumot/`, `src/rasm/` | xarita va ovoz ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
@@ -120,12 +121,16 @@ Ko'chalarda haydovchili mashinalar (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico v
 
 | Rejim | Mashina | Piyoda |
 |---|---|---|
-| Yengil | 150 | 250 |
-| Tez | 185 | 310 |
-| O'rtacha | 230 | 400 |
-| Chiroyli | 300 | 560 |
+| Yengil | 105 | 85 |
+| Tez | 125 | 105 |
+| O'rtacha | 150 | 135 |
+| Chiroyli | 195 | 190 |
 
-Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalar ham suratlarga qarab yasalgan: shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
+Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi.
+
+**Piyodalar qoidasi.** Odamlar faqat trotuar, yo'lak va maydonlarda yuradi. Qarama-qarshi qatnovlar orasidagi ajratgich, aylanma ichi va qatnov qismi ular uchun yopiq. Katta ko'cha faqat svetofordagi zebradan kesib o'tiladi: mashinalarga yashil yonib tursa, odam trotuar chetida ko'chaga qarab kutadi, qizil yonib, o'tib olishga vaqt yetsa, yuradi. Hovli va mahalla ichidagi tor yo'llar svetoforsiz kesiladi. Yo'laklar xaritadan o'zi hisoblanadi (`footGraph()`), zebrasi yo'q svetoforli chorrahaga zebra ham chiziladi. Mashina ustiga kelsa yoki mushtlashish boshlansa, odam qochib yo'lga chiqib ketishi mumkin.
+
+Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalar ham suratlarga qarab yasalgan: shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
 
 21 ta katta chorrahada suratdagidek Г shaklli svetofor turadi: ikki chiroq, orasida sekund sanagichi, kameralar va ustunda kesuvchi ko'chaga qaragan yon chiroq. Ro'yxati `CITY_CONFIG.signals` da: `x`, `z` — markaz, `r` — shu doiradagi tugunlar bitta chorraha, `green` — yashil soniyalari (ikkita son — ikki ko'cha navbat bilan, to'rtta son — har tomon alohida). Ustun, zebra va to'xtash chizig'i o'zi joylashadi; ko'rinishi `gantryModel()` da.
 

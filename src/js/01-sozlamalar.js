@@ -142,20 +142,20 @@ const CITY_CONFIG = {
      soyasi har kadrda, npc — [mashina, piyoda, mashina radiusi, piyoda radiusi], lod — daraxt soddalashadigan masofa, tex — katta teksturalar o'lchami, hud — xarita Hz */
   // ratio — ekran zichligining chegarasi, fine — yerdagi dog'lar, fur — bargli daraxtlar [radius, soni], grass — maysa [radius, oraliq]
   quality: {
-    yengil:   { label: 'Yengil',    pixels: 0.73e6, ratio: 1.5, fine: false, fur: [0, 0], grass: [0, 1], aa: false, env: false, cast: false, shadow: 512, range: 48, soft: false, live: false, view: 230, fog: 0.0074, lod: 90, tex: .5, hud: 15, npc: [150, 250, 85, 50] },
-    tez:      { label: 'Tez',       pixels: 0.92e6, ratio: 1.5, fine: true, fur: [18, 22], grass: [5, .30], aa: false, env: false, cast: true, shadow: 1024, range: 48, soft: false, live: false, view: 260, fog: 0.0066, lod: 130, tex: .5, hud: 20, npc: [185, 310, 92, 56] },
-    orta:     { label: "O'rtacha",  pixels: 1.5e6, ratio: 1.5, fine: true, fur: [40, 110], grass: [9, .27],  aa: true,  env: true,  cast: true, shadow: 1536, range: 60, soft: false, live: true,  view: 340, fog: 0.0053, lod: 170, tex: .75, hud: 30, npc: [230, 400, 105, 65] },
-    chiroyli: { label: 'Chiroyli',  pixels: 4.5e6, ratio: 2, fine: true, fur: [60, 220], grass: [13, .24],  aa: true,  env: true,  cast: true, shadow: 2048, range: 64, soft: true,  live: true,  view: 400, fog: 0.0046, lod: 230, tex: 1, hud: 60, npc: [300, 560, 120, 78] },
+    yengil:   { label: 'Yengil',    pixels: 0.73e6, ratio: 1.5, fine: false, fur: [0, 0], grass: [0, 1], aa: false, env: false, cast: false, shadow: 512, range: 48, soft: false, live: false, view: 230, fog: 0.0074, lod: 90, tex: .5, hud: 15, npc: [105, 85, 85, 50] },
+    tez:      { label: 'Tez',       pixels: 0.92e6, ratio: 1.5, fine: true, fur: [18, 22], grass: [5, .30], aa: false, env: false, cast: true, shadow: 1024, range: 48, soft: false, live: false, view: 260, fog: 0.0066, lod: 130, tex: .5, hud: 20, npc: [125, 105, 92, 56] },
+    orta:     { label: "O'rtacha",  pixels: 1.5e6, ratio: 1.5, fine: true, fur: [40, 110], grass: [9, .27],  aa: true,  env: true,  cast: true, shadow: 1536, range: 60, soft: false, live: true,  view: 340, fog: 0.0053, lod: 170, tex: .75, hud: 30, npc: [150, 135, 105, 65] },
+    chiroyli: { label: 'Chiroyli',  pixels: 4.5e6, ratio: 2, fine: true, fur: [60, 220], grass: [13, .24],  aa: true,  env: true,  cast: true, shadow: 2048, range: 64, soft: true,  live: true,  view: 400, fog: 0.0046, lod: 230, tex: 1, hud: 60, npc: [195, 190, 120, 78] },
   },
   // Videokarta bir marta to'xtagandan keyin "Yengil" rejim shunday bo'ladi, ikki va undan ko'p bo'lsa — undan ham kichik
   guarded: [
-    { aa: false, fine: false, fur: [0, 0], pixels: 0.7e6, npc: [100, 160, 80, 45] },
-    { aa: false, fine: false, fur: [0, 0], pixels: 0.5e6, npc: [40, 70, 70, 40], view: 170, fog: 0.0098, tex: .4 },
+    { aa: false, fine: false, fur: [0, 0], pixels: 0.7e6, npc: [75, 60, 80, 45] },
+    { aa: false, fine: false, fur: [0, 0], pixels: 0.5e6, npc: [40, 40, 70, 40], view: 170, fog: 0.0098, tex: .4 },
   ],
   /* Telefonda farqi: ekran mayda va zich, videokarta esa qirralarni deyarli tekinga silliqlaydi */
   phone: {
     yengil:   { pixels: 0.95e6, ratio: 1.75, aa: true, fine: true, fur: [16, 20], view: 250, fog: 0.0066 },
-    tez:      { pixels: 1.55e6, ratio: 2.1, aa: true, shadow: 1536, view: 310, fog: 0.0055, fur: [32, 64], grass: [7, .25], tex: .75, npc: [185, 310, 100, 60] },
+    tez:      { pixels: 1.55e6, ratio: 2.1, aa: true, shadow: 1536, view: 310, fog: 0.0055, fur: [32, 64], grass: [7, .25], tex: .75, npc: [125, 110, 100, 60] },
     orta:     { pixels: 2.0e6, ratio: 2.4, fur: [40, 110] },
     chiroyli: { pixels: 2.7e6, ratio: 3, shadow: 2048, soft: false },
   },

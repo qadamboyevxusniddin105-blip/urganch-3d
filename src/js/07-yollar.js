@@ -144,7 +144,7 @@ const onAsphalt = (() => {
 const SIGNALS = (() => {
   const key = p => Math.round(p[0] * 10) * 20011 + Math.round(p[1] * 10), use = new Map(), cars = LANES.filter(r => r.cls <= 5); for (const r of cars) for (const p of r.pts) use.set(key(p), (use.get(key(p)) ?? 0) + 1);
   return CITY_CONFIG.signals.map(J => {
-    const near = p => Math.hypot(p[0] - J.x, p[1] - J.z) < J.r, knot = p => near(p) && use.get(key(p)) > 1, arms = [], zebras = [], feet = ROADS.filter(r => (r.cls === 9 || r.cls === 7) && r.pts.some(p => Math.hypot(p[0] - J.x, p[1] - J.z) < J.r + 17));
+    const near = p => Math.hypot(p[0] - J.x, p[1] - J.z) < J.r, knot = p => near(p) && use.get(key(p)) > 1, arms = [], zebras = [], legs = [], feet = ROADS.filter(r => (r.cls === 9 || r.cls === 7) && r.pts.some(p => Math.hypot(p[0] - J.x, p[1] - J.z) < J.r + 17));
     for (const r of cars) if (r.cls <= 4 && !r.high) for (const [F, into] of [[r.pts, true], [[...r.pts].reverse(), !r.oneway]]) {
       let out = false; const e = F.findIndex(p => (out ||= !near(p)) && knot(p)); if (e < 1) continue;      // qayrilma yo'l chorrahadan chiqib, yana qaytishi mumkin
       const P = F.slice(0, e + 1), E = P[e], half = r.w / 2 * M, o = Math.hypot(P[e - 1][0] - E[0], P[e - 1][1] - E[1]), ox = (P[e - 1][0] - E[0]) / o, oz = (P[e - 1][1] - E[1]) / o;
@@ -164,9 +164,9 @@ const SIGNALS = (() => {
       }
       const at = d => { let q = d, j = P.length - 1; for (;; j--) { const L = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); if (q <= L || j === 1) { const dx = (P[j][0] - P[j - 1][0]) / L, dz = (P[j][1] - P[j - 1][1]) / L; return { x: P[j][0] - dx * q, z: P[j][1] - dz * q, dx, dz }; } q -= L; } };
       if (!cross.length) { const mid = Math.max(path ?? 0, edge + .85); in0 = mid - .55; s = mid + .9; if (run > s + .6) zebras.push({ r, at, mid }); }
-      if (into) arms.push({ r, end: E, s, in0, cross, at });
+      if (into) arms.push({ r, end: E, s, in0, cross, at }); legs.push({ end: E, at, zd: (in0 + s - .35) / 2 });      // zd — chorrahadan zebra o'rtasigacha
     }
-    return { ...J, arms, zebras };
+    return { ...J, arms, zebras, legs };
   });
 })();
 
