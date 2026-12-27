@@ -137,7 +137,7 @@ const CITY_CONFIG = {
   // heading — ot qaragan tomon, dome — oq gumbazli bino, fence — ko'cha o'rtasidagi sharli panjara (x0, x1, z0, z1 birlikda)
   square: { x: 100.4, z: -111, rot: 1.2, heading: 118, carpet: [-29.5, 26.5, -112, -40], dome: { x: 137, z: -98.3, r: 22, h: 15.5 }, kiosks: { x: -80, z: [-78, -56, -34] }, fence: [77.5, 118.5, -164.3, -159.4] },
 
-  spawn: { player: { x: 86, z: 7, yaw: 284 }, byd: { x: 79.6, z: 3.52, yaw: 91 }, damas: { x: 70.5, z: 3.86, yaw: 91 } },
+  spawn: { player: { x: 86, z: 7, yaw: 284 }, byd: { x: 79.6, z: 3.52, yaw: 91 }, damas: { x: 70.5, z: 3.86, yaw: 91 }, taksi: { x: 61.6, z: 4.18, yaw: 91 } },
   /* Grafika rejimlari. pixels — kadrdagi piksellar chegarasi, range — soya radiusi, live — mashina va qahramon
      soyasi har kadrda, npc — [mashina, piyoda, mashina radiusi, piyoda radiusi], lod — daraxt soddalashadigan masofa, tex — katta teksturalar o'lchami, hud — xarita Hz */
   // ratio — ekran zichligining chegarasi, fine — yerdagi dog'lar, fur — bargli daraxtlar [radius, soni], grass — maysa [radius, oraliq]
@@ -222,6 +222,14 @@ const CITY_CONFIG = {
       { x: -676, z: -392, r: 24, weight: 150 }, { x: -696.3, z: -304.2, r: 2.2, weight: 70 }, { x: -694.6, z: -311, r: 1.9, weight: 36 }, { x: -698.4, z: -297.6, r: 1.9, weight: 36 }, { x: -693.2, z: -304, r: .7, weight: 14, up: true }, { x: -684.5, z: -381, r: 2.4, weight: 40 }, { x: -699.3, z: -280.2, r: 2, weight: 60 }, { x: -697.0, z: -279.5, r: 1.2, weight: 26, up: true }, { x: -688.4, z: -276.7, r: 1.2, weight: 50 }, { x: -604.71, z: -489.95, r: 1.5, weight: 70 }, { x: -609.7, z: -490.95, r: 0.5, weight: 20 }, { x: -633.09, z: -508.6, r: 1.4, weight: 90 }, { x: -631.56, z: -507.3, r: 0.45, weight: 24 }, { x: -590.05, z: -488.21, r: 1.3, weight: 50 }, { x: -625.94, z: -496.84, r: 0.6, weight: 20 }, { x: -464, z: -576, r: 13, weight: 240 }, { x: -580, z: -251, r: 9, weight: 80 }, { x: -588, z: -383, r: 13, weight: 50 },
       { x: -188.8, z: -428.5, r: 1, weight: 28, up: true }, { x: -195, z: -427.4, r: 1.7, weight: 24 }, { x: 119.6, z: 125, r: 1.1, weight: 40 }, { x: 119.6, z: 131.8, r: 1.1, weight: 40 }, { x: 193.3, z: 127.1, r: 1.3, weight: 40, up: true },
     ],
+  },
+
+  /* Taksi. share — ko'chadagi shu modellarning qancha qismi taksi; base + km × masofa — yo'l haqi (so'm), tarif — mashinaga qarab ko'paytma;
+     offer — buyurtmani o'ylash vaqti (s), gap — buyurtmalar orasidagi kutish, near/far — mijozgacha va safar uzunligi (birlikda, to'g'ri chiziqda) */
+  taksi: {
+    models: ['Cobalt', 'Nexia', 'Gentra'], share: .22, base: 6000, km: 2200, offer: 16, gap: [2.5, 6], near: [35, 210], far: [130, 620], pace: 10.5,
+    tarif: { Start: 1, Komfort: 1.3, Biznes: 1.8 }, cars: { Matiz: 'Start', Tico: 'Start', Nexia: 'Start', Damas: 'Start', Cobalt: 'Komfort', Gentra: 'Komfort', Taksi: 'Komfort', Malibu: 'Biznes', BYD: 'Biznes' },
+    ayol: ['Dilnoza', 'Madina', 'Gulnora', 'Zulfiya', 'Nodira', 'Iroda', 'Shahnoza', 'Feruza'], erkak: ['Jasur', 'Otabek', 'Sherzod', 'Bekzod', 'Rustam', 'Azamat', 'Sanjar', 'Doniyor'], bobo: ['Matyoqub ota', 'Ibodulla ota', 'Hamid ota'],
   },
 
   // Har bir bino / to'siq / daraxt uchun AABB (minX…maxZ) + aniq burilgan quti. Yuklanishda to'ladi.

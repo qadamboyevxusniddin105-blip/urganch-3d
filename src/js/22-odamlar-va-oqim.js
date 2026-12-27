@@ -112,6 +112,7 @@ function buildTraffic() {
   /* ── Ko'rinish ── */
   const small = T.models.filter(k => !k.bus), mirror = busMirror(), paint = carMaterial(small, mirror), kinds = T.models.map(k => { const make = k.bus ? busCar : (o, lite) => carModel(o, small.indexOf(o), lite); return { ...k, ...make(k), lite: make(k, true).geo, ax0: k.ax[0], ax1: k.ax[1] }; }), MAX = Object.values(CITY_CONFIG.quality).reduce((a, q) => [Math.max(a[0], q.npc[0]), Math.max(a[1], q.npc[1])], [0, 0]);
   for (const k of kinds) k.spec = driveSpec(k);
+  const yellow = taxiMaterial(); for (const k of kinds) if (CITY_CONFIG.taksi.models.includes(k.name)) k.livery = taxiLivery(k);
   const crowd = crowdMaterial(false), walkMat = crowdMaterial(true), big = busMaterials(T.busSigns, kinds.find(k => k.bus), mirror);
   function instanced(geo, mat, max, { color = true, b = false, walk = false, pose = false } = {}) {
     const m = new THREE.InstancedMesh(geo, mat, max); m.count = 0; m.frustumCulled = false; m.receiveShadow = !mat.transparent; m.matrixAutoUpdate = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -128,10 +129,10 @@ function buildTraffic() {
     m.count++; return i;
   }
   const rgb = (a, i, c) => { a.array[i * 3] = c[0]; a.array[i * 3 + 1] = c[1]; a.array[i * 3 + 2] = c[2]; }, lin = h => new THREE.Color(h).toArray(), pal = l => l.map(lin);
-  for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.bus) k.body = instanced(k.skin, big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); }
+  for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.bus) k.body = instanced(k.skin, big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); if (k.livery) k.cab2 = instanced(k.livery.all, yellow, MAX[0], { color: false }); }
   const seated = instanced(sitter(), crowd, MAX[0] * 3, { b: true }), folk = [false, true].flatMap(lite => ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k, lite), walkMat, MAX[1], { b: true, walk: true })));
   const shade = (() => { const s = softShadow(1, 1, .6); return instanced(s.geometry, s.material, MAX[0] + MAX[1], { color: false }); })();
-  const TOP = pal(T.clothes), PANTS = pal(T.pants), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]];
+  const TOP = pal(T.clothes), PANTS = pal(T.pants), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]], WHITE = lin('#f4f5f3');
   // Svetofor ustunlari va chiroqlari
   const post = instanced(tagged([{ geo: new THREE.CylinderGeometry(.05, .07, 3.4, 6), m: mat4(0, 1.7, 0), color: '#4b5358' }, boxAt(.30, .92, .2, 0, 3.0, .06, '#15181b')]), crowd, Math.max(1, poles.length), { b: true });
   const bulbs = [], digits = [], lamp = instanced(new THREE.CircleGeometry(.105, 10), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, poles.reduce((n, p) => n + (p.arm ? 9 : 3), 0)));
@@ -223,7 +224,7 @@ function buildTraffic() {
   }
   function dressCar(n) {
     let r = R() * T.models.reduce((a, k) => a + k.weight, 0); const k = kinds.find(k => (r -= k.weight) <= 0) ?? kinds[0];
-    Object.assign(n, { k, hw: k.hw, hl: k.hl, color: any(k.colors), mood: .82 + R() * .34, sign: (R() * T.busSigns.length) | 0, spec: k.spec });
+    Object.assign(n, { k, hw: k.hw, hl: k.hl, color: any(k.colors), mood: .82 + R() * .34, sign: (R() * T.busSigns.length) | 0, spec: k.spec, taxi: !!k.livery && R() < CITY_CONFIG.taksi.share }); if (n.taxi) n.color = WHITE;
     n.crew = k.seats.filter((s, i) => !i || R() < (k.bus ? .75 : .34)).map(s => ({ s, top: any(TOP), hair: R() < .2 ? any(SCARF) : any(HAIR) }));
   }
   function placeCar(n, open) {
@@ -434,14 +435,16 @@ function buildTraffic() {
   }
   const rudderGeo = mergeGeo([{ geo: new THREE.TorusGeometry(.18, .015, 7, 22), color: '#17191c' }, { geo: new THREE.CylinderGeometry(.055, .06, .03, 10).rotateX(Math.PI / 2), color: '#202326' }, { geo: new THREE.BoxGeometry(.34, .034, .012), color: '#2a2e32' }, { geo: new THREE.BoxGeometry(.03, .17, .012).translate(0, -.09, 0), color: '#2a2e32' }]), rudderMat = new THREE.MeshLambertMaterial({ vertexColors: true, ...PAINTS }), hole = new THREE.MeshBasicMaterial({ color: '#0b0e11', ...PAINTS });
   function kitOf(k) {
+    const deco = [];
     const D = k.bus ? null : k.parts ??= carModel(small.find(o => o.name === k.name), small.findIndex(o => o.name === k.name), false, true), tinted = []; let body, sign, lit = 0;
     const add = (geo, mat, parent) => { const m = single(geo, mat, true, true); parent.add(m); tinted.push(m); return m; };
     return {
       spec: k.spec,
-      dress(color, s) { for (const m of tinted) { m.instanceColor.array.set(color); m.instanceColor.needsUpdate = true; } if (sign) { sign.iB.array[0] = s; sign.iB.needsUpdate = true; } },
+      dress(color, s, taxi) { for (const m of deco) m.visible = !!taxi; for (const m of tinted) { m.instanceColor.array.set(color); m.instanceColor.needsUpdate = true; } if (sign) { sign.iB.array[0] = s; sign.iB.needsUpdate = true; } },
       build(shell) {
         const { seat, door } = k.spec, doors = {}; body = add(D ? D.body : k.geo, D ? paint : crowd, shell); if (k.skin) { sign = single(k.skin, big.skin, false, true); shell.add(sign); } shell.add(single(k.glass, big.glass));
-        for (const s of [1, -1]) { const node = new THREE.Group(); node.position.set(s * door.hinge[0], 0, door.hinge[1]); shell.add(node); if (D) add(D.doors[s], paint, node); doors[s] = { node, open: 0, want: 0, max: 1 }; }
+        for (const s of [1, -1]) { const node = new THREE.Group(); node.position.set(s * door.hinge[0], 0, door.hinge[1]); shell.add(node); if (D) add(D.doors[s], paint, node); if (k.livery) { const m = single(k.livery.doors[s], yellow); node.add(m); deco.push(m); } doors[s] = { node, open: 0, want: 0, max: 1 }; }
+        if (k.livery) { const m = single(k.livery.shell, yellow); shell.add(m); deco.push(m); }
         let way; if (!D) { way = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.05).rotateY(-Math.PI / 2), hole); way.position.set(-k.W / 2 - .014, 1.42, 3.865); way.visible = false; shell.add(way); }      // avtobusning ochiq eshigi
         const column = new THREE.Group(), rudder = new THREE.Group(); column.position.set(seat.x, seat.y + .38, seat.z + .50); column.rotation.x = .72; if (D) shell.add(column); column.add(rudder); rudder.add(new THREE.Mesh(rudderGeo, rudderMat));
         const tail = { material: { set emissiveIntensity(v) { const on = v > 1 ? 1 : 0; if (on !== lit) { lit = on; body.iB.array.set(TAIL[on]); body.iB.needsUpdate = true; } } } };
@@ -453,8 +456,12 @@ function buildTraffic() {
   function take(n) {
     const k = n.k, pool = garage.get(k) ?? garage.set(k, []).get(k), L = cars.filter(q => q.stolen && q !== car).sort((a, b) => dist(b.pos, me) - dist(a.pos, me)); if (L.length > 2) retire(L[0]);
     let q = pool.pop(); if (q) { cars.push(q); scene.add(q.root); } else { const kit = kitOf(k); q = new Car('npc', null, kit); q.dress = kit.dress; }
-    q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign); q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
+    q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign, n.taxi); q.taxi = n.taxi; q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
     Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
+  }
+  /* O'yinchining o'z mashinasi NPC modelidan: start joyidagi taksi */
+  function mine(name, place, spec) {
+    const k = kinds.find(o => o.name === name), kit = kitOf(k), q = new Car('taksi', null, { spec: { ...k.spec, ...spec }, build: kit.build }); q.k = k; q.crew = []; q.taxi = true; kit.dress(WHITE, 0, true); q.place(place); return q;
   }
   function retire(q) { cars.splice(cars.indexOf(q), 1); scene.remove(q.root); garage.get(q.k).push(q); if (car === q) car = cars[0]; }
   /* Yonida turgan mashina: qahramondan kuzov chetigacha 1,7 m */
@@ -468,7 +475,7 @@ function buildTraffic() {
      Holat: [chap yelka, o'ng yelka, chap tirsak, o'ng tirsak, chap son, o'ng son, chap tizza, o'ng tizza, bel, burilish] ── */
   const acting = ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k), crowdMaterial(true, true), 26, { b: true, walk: true, pose: true }));
   const POSE = { stand: [0, 0, -.15, -.15, 0, 0, 0, 0, 0, 0], guard: [-.95, -.80, -1.75, -1.95, -.28, .22, .30, .30, .14, -.25], hitL: [-1.62, -.70, -.05, -2.0, -.42, .30, .35, .25, .24, -.55], hitR: [-.70, -1.62, -2.0, -.05, -.30, .34, .30, .35, .26, .60], hurt: [.35, .10, -.9, -.7, -.22, .18, .35, .15, -.42, .35], bent: [-.4, -.5, -1.1, -.9, -.20, .15, .30, .25, .62, -.3],
-    back: [-.35, .25, -.5, -.35, -.22, -.04, .42, .10, .06, .1], front: [-2.3, -2.0, -.9, -1.1, .06, -.06, .12, .30, -.06, .15], crouch: [-.9, -.5, -.6, -.5, -1.35, -1.15, 2.0, 2.1, .62, 0], seat: [-1.0, -1.0, -.7, -.7, -1.45, -1.45, 1.3, 1.3, .05, 0], haul: [-1.5, -1.2, -.5, -.6, -.75, -.35, 1.1, .8, .95, 0], out: [-1.6, -1.3, -.4, -.5, -1.35, -1.15, 1.45, 1.45, .85, 0], wave: [-2.75, -2.75, -.35, -.35, 0, 0, 0, 0, .06, 0], calm: [0, 0, -.15, -.15, 0, 0, 0, 0, .05, 0], fear: [-1.25, -1.25, -2.1, -2.1, -.10, .10, .25, .25, .30, 0] };
+    back: [-.35, .25, -.5, -.35, -.22, -.04, .42, .10, .06, .1], front: [-2.3, -2.0, -.9, -1.1, .06, -.06, .12, .30, -.06, .15], crouch: [-.9, -.5, -.6, -.5, -1.35, -1.15, 2.0, 2.1, .62, 0], seat: [-1.0, -1.0, -.7, -.7, -1.45, -1.45, 1.3, 1.3, .05, 0], haul: [-1.5, -1.2, -.5, -.6, -.75, -.35, 1.1, .8, .95, 0], out: [-1.6, -1.3, -.4, -.5, -1.35, -1.15, 1.45, 1.45, .85, 0], wave: [-2.75, -2.75, -.35, -.35, 0, 0, 0, 0, .06, 0], calm: [0, 0, -.15, -.15, 0, 0, 0, 0, .05, 0], fear: [-1.25, -1.25, -2.1, -2.1, -.10, .10, .25, .25, .30, 0], hail: [0, -2.75, -.15, -.30, 0, 0, 0, 0, 0, 0], phone: [-.05, -.75, -.15, -1.75, 0, 0, 0, 0, .05, 0] };
   const fresh = p => { p.P ??= new Float32Array(10); p.P.set(POSE.stand); p.tilt = 0; };
   function begin(p, s, more) { if (!p.act) fresh(p); p.act = { s, t: 0, ...more }; p.road = true; p.flee = 0; p.kx = p.kz = 0; p.hw = p.hl = .22 * M; }
   function settle(p) { p.act = null; p.road = false; p.segs = null; p.zone = { x: p.x, z: p.z, r: 7 }; p.tx = p.x; p.tz = p.z; p.kx = p.kz = 0; p.face = null; p.rest = 1 + R() * 2; }
@@ -499,14 +506,48 @@ function buildTraffic() {
     scare(p.x, p.z, 8); return out;
   }
   /* O'rindiqdan tushgan odam: bo'sh yoki eng uzoqdagi piyoda o'rnini oladi */
+  function slot() { let p = null, far = -1; for (const o of peds) { if (!o.live) return o; const d = dist(o, me); if (!o.act && d > far && !(d < 60 && seen(o.x, o.z, 1))) { far = d; p = o; } } return p; }
   function rider(m, q) {
-    let p = null, far = -1; const [x, z] = q.world(m.s[0], m.s[2]); for (const o of peds) { if (!o.live) { p = o; break; } const d = dist(o, me); if (!o.act && d > far && !(d < 60 && seen(o.x, o.z, 1))) { far = d; p = o; } } if (!p) return null;
+    const p = slot(), [x, z] = q.world(m.s[0], m.s[2]); if (!p) return null;
     const woman = SCARF.includes(m.hair); Object.assign(p, { live: true, kid: false, zone: null, segs: null, act: null, x, z, y: q.pos.y, s: 0, jit: 0, v: 0, v0: 1.3 + R() * .4, ph: 0, h: q.heading, sc: M * (woman ? .95 : 1), kind: woman ? 1 : 0, top: m.top, low: woman ? m.hair : any(PANTS), tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: !woman && R() < .55, off: undefined, ts: 1 });
     p.sn = Math.sin(p.h); p.cs = Math.cos(p.h); return p;
   }
   function drag(q, s) { const p = rider(q.crew.shift(), q); if (p) { const [lx, lz] = q.local(p.x, p.z); begin(p, 'drag', { q, door: s, lx, lz }); p.P.set(POSE.seat); perform(p, 0); } return p; }
   function bail(q, s) {                            // yo'lovchilar narigi eshikdan chiqib qochadi; avtobusdagilar joyida qoladi
     if (q.k.bus || !q.crew.length) return; q.doors[s].want = 1; q.shutAt = now + 1.7; q.crew.splice(0).forEach((m, i) => { const p = rider(m, q); if (p) { const [lx, lz] = q.local(p.x, p.z); begin(p, 'exit', { q, door: s, lx, lz, wait: .30 + i * .32 }); p.P.set(POSE.seat); } });
+  }
+  /* ── Taksi mijozi: ko'cha chetida kutadi, mashina to'xtagach old o'ng eshikdan minadi, manzilda o'zi tushadi ── */
+  const blank = () => slot() ?? peds[peds.push({ live: false }) - 1];
+  function hail(x, z, h, kind) {
+    const p = blank(), top = any(TOP), low = kind === 1 ? any(SCARF) : any(PANTS); Object.assign(p, { live: true, vip: true, kid: false, zone: null, segs: null, act: null, x, z, y: raisedAt(x, z), s: 0, jit: 0, v: 0, v0: 1.4, ph: 0, h, sc: M * (kind === 1 ? .95 : 1), kind, top, low, hair: kind === 1 ? low : kind === 2 ? HAIR.at(-1) : HAIR[0], tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: undefined, off: undefined, sn: Math.sin(h), cs: Math.cos(h) });
+    begin(p, 'kutish', { h }); p.road = false; return p;
+  }
+  function board(p, q, then) { p.act = { s: 'minish', t: 0, q, then }; p.road = true; }
+  function unboard(p) { begin(p, 'kutish', { h: p.act.h ?? p.h }); p.road = false; }
+  function alight(q, to) {                         // to — [x, z] trotuardagi joy; berilmasa, shu yerda qoladi
+    const i = q.crew?.findIndex(m => m.vip) ?? -1; if (i < 0) return null; const [m] = q.crew.splice(i, 1), p = blank(), [x, z] = q.world(m.s[0], m.s[2]);
+    Object.assign(p, m.vip, { live: true, vip: true, x, z, y: q.pos.y, h: q.heading, act: null, zone: null, segs: null, v: 0, flee: 0, kx: 0, kz: 0 }); begin(p, 'tushish', { q, lx: m.s[0], lz: m.s[2], to }); p.P.set(POSE.seat); q.doors[-1].want = 1; q.shutAt = now + 2.1; return p;
+  }
+  function client(p, a, to, near, dt, turn) {      // [holat, tezlik]
+    if (a.s === 'kutish') { shove(p, 0, 0, dt); turn(near < 24 ? to : a.h, 5); return [near < 24 && near > 3 ? POSE.hail : POSE.phone, 0]; }
+    if (a.s === 'ketish') {
+      const dx = a.to[0] - p.x, dz = a.to[1] - p.z, d = Math.hypot(dx, dz) / M; if (a.t < .7) { turn(to, 8); return [POSE.hail, 0]; }
+      if (d < .5 || a.t > 9) { p.vip = false; settle(p); return [POSE.stand, 0]; } turn(Math.atan2(dx, dz), 9); if (shove(p, Math.sin(p.h) * 1.5, Math.cos(p.h) * 1.5, dt)) a.t += dt * 2; return [POSE.calm, 1.5];
+    }
+    const { q } = a, D = q.spec.door, w = q.spec.halfW, l = q.spec.halfL, X = -(D.gap[0] + .12), Z = D.gap[1] + .06;
+    if (a.s === 'tushish') {
+      const u = smooth(.35, .85, a.t), e = smooth(.75, 1.25, a.t), [x, z] = q.world(lerp(lerp(a.lx, X, u), -(D.gap[0] + .85), e), lerp(lerp(a.lz, Z, u), Z - .25, e)); p.x = x; p.z = z; p.y = q.pos.y; p.h = q.heading - Math.PI / 2 * u;
+      if (a.t > 1.35) p.act = { s: 'ketish', t: 0, to: a.to ?? q.world(-(w + 1.6), Z - .3) }; return [u < .10 ? POSE.seat : u < .85 ? POSE.out : POSE.stand, 0];
+    }
+    if (a.at === undefined) {                      // mashinani aylanib, eshik oldiga boradi
+      const [lx, lz] = q.local(p.x, p.z), past = Math.abs(lz) > l + .15; let x = -D.stand[0], z = D.stand[1];
+      if (lx > -w - .10) { a.way ??= lz < 0 ? -1 : 1; if (past && lz * a.way > 0) { x = -(w + .5); z = a.way * (l + .5); } else { x = Math.max(lx, w + .4); z = a.way * (l + .55); } }
+      const [wx, wz] = q.world(x, z), dx = wx - p.x, dz = wz - p.z, L = Math.hypot(dx, dz) / M; if (lx < -w && L < .22 || a.t > 11) { a.at = a.t; a.fx = lx; a.fz = lz; a.h0 = p.h; q.doors[-1].want = 1; q.shutAt = 0; return [POSE.stand, 0]; }
+      const v = Math.min(2.1, .4 + L * 3), h = Math.atan2(dx, dz); turn(h, 10); shove(p, Math.sin(h) * v, Math.cos(h) * v, dt); return [POSE.calm, v];
+    }
+    const t = a.t - a.at, S = [-q.spec.seat.x, q.spec.seat.y - .02, q.spec.seat.z], u = smooth(.25, .72, t), e = smooth(.62, 1.12, t), [x, z] = q.world(lerp(lerp(a.fx, X, u), S[0], e), lerp(lerp(a.fz, Z, u), S[2], e)); p.x = x; p.z = z; p.y = q.pos.y; p.h = a.h0 + wrap(q.heading - Math.PI / 2 * (1 - e) - a.h0) * smooth(.1, .7, t);
+    if (t > 1.2) { const { kind, top, low, hair, sc } = p; (q.crew ??= []).push({ s: S, top, hair, vip: { kind, top, low, hair, sc } }); q.shutAt = now + .05; p.live = p.vip = false; p.act = null; a.then(); }
+    return [e < .1 ? POSE.stand : e < .9 ? POSE.out : POSE.seat, 0];
   }
   function perform(p, dt) {
     const a = p.act, dx = me.x - p.x, dz = me.z - p.z, d = Math.hypot(dx, dz) / M, to = Math.atan2(dx, dz); let T = POSE.stand, v = 0, rate = 15; a.t += dt;
@@ -532,8 +573,8 @@ function buildTraffic() {
         const [x, z] = q.world(lerp(lerp(a.lx, X, u), s * (D.gap[0] + (yank ? .62 : .85)), w), lerp(lerp(a.lz, Z, u), Z + (yank ? .02 : -.25), w)); p.x = x; p.z = z; p.h = q.heading + s * Math.PI / 2 * smooth(0, .8, u); p.y = q.pos.y;
         T = u < .10 ? POSE.seat : u < .85 ? POSE.out : POSE.haul; if (yank) { p.tilt = -Math.PI / 2 * smooth(.62, 1.04, t); if (t > .72) T = POSE.front; if (t > 1.06) p.act = { s: 'down', t: 0, dir: -1, len: 1.1 + R() * .7 }; } else if (t > .66) run(p, 6 + R() * 4, R() < .5); }
       if (!a.k) { const [x, z] = q.world(a.lx, a.lz); p.x = x; p.z = z; p.y = q.pos.y; T = POSE.seat; }
-    }
-    if (!driving && p.act && p.act.s !== 'down' && p.act.s !== 'drag' && p.act.s !== 'exit' && Math.abs(me.y - p.y) < 1) { const x = p.x - me.x, z = p.z - me.z, r = Math.hypot(x, z), w = .62 * M; if (r < w && r > 1e-4) { p.x += x / r * (w - r); p.z += z / r * (w - r); } }
+    } else if (['kutish', 'minish', 'tushish', 'ketish'].includes(a.s)) { [T, v] = client(p, a, to, d, dt, turn); rate = 9; if (!p.live || !p.act) return; }
+    if (!driving && p.act && !['down', 'drag', 'exit', 'minish', 'tushish'].includes(p.act.s) && Math.abs(me.y - p.y) < 1) { const x = p.x - me.x, z = p.z - me.z, r = Math.hypot(x, z), w = .62 * M; if (r < w && r > 1e-4) { p.x += x / r * (w - r); p.z += z / r * (w - r); } }
     const e = 1 - Math.exp(-rate * dt); const robe = p.kind && T[4] > -.8 ? .35 : 1; for (let i = 0; i < 10; i++) p.P[i] += (T[i] * (i > 3 && i < 8 ? robe : 1) - p.P[i]) * e;      // ko'ylak va chopon ostidan tizza chiqib qolmasin
     p.v = damp(p.v, v, 9, dt); p.ph += p.v * dt * (p.v > 4 ? 1.6 : 2.35) * M / p.sc; p.sn = Math.sin(p.h); p.cs = Math.cos(p.h);
   }
@@ -545,12 +586,12 @@ function buildTraffic() {
 
   /* ── Chizish ro'yxati ── */
   function draw() {
-    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.body) k.body.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
+    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.body) k.body.count = 0; if (k.cab2) k.cab2.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
     const cx = camera.position.x, cz = camera.position.z;
     for (const n of npc) {
       if (!n.live || !seen(n.x, n.z, n.hl + .6)) continue;
       const d = Math.hypot(n.x - cx, n.z - cz), k = n.k, s = n.s, c = n.c, m = d < T.lod[0] ? k.mesh : k.far, i = put(m, n.x, n.y, n.z, s, c, M, n.pitch); if (i < 0) continue;
-      rgb(m.instanceColor, i, n.color); rgb(m.iB, i, TAIL[n.brake]); if (k.body) k.body.iB.array[put(k.body, n.x, n.y, n.z, s, c, M, n.pitch) * 3] = n.sign; if (m === k.mesh) put(k.pane, n.x, n.y, n.z, s, c, M, n.pitch);
+      rgb(m.instanceColor, i, n.color); rgb(m.iB, i, TAIL[n.brake]); if (k.body) k.body.iB.array[put(k.body, n.x, n.y, n.z, s, c, M, n.pitch) * 3] = n.sign; if (m === k.mesh) put(k.pane, n.x, n.y, n.z, s, c, M, n.pitch); if (n.taxi && d < 110) put(k.cab2, n.x, n.y, n.z, s, c, M, n.pitch);
       if (d < 75) { const o = shade.count; put(shade, n.x, n.y + .008, n.z, s, c, k.L * 1.25 * M, n.pitch, k.W * 1.55 * M); shade.instanceMatrix.array[o * 16 + 5] = M; }
       if (m === k.mesh) { const cp = Math.cos(n.pitch), sp = Math.sin(n.pitch); for (const m of n.crew) { const [x, y, z] = m.s, zz = (z * cp - y * sp) * M, j = put(seated, n.x + c * x * M + s * zz, n.y + (y * cp + z * sp) * M, n.z - s * x * M + c * zz, s, c, M, n.pitch); if (j < 0) break; rgb(seated.instanceColor, j, m.top); rgb(seated.iB, j, m.hair); } }
     }
@@ -567,7 +608,7 @@ function buildTraffic() {
       rgb(f.instanceColor, i, p.top); rgb(f.iB, i, p.low); f.iWalk.array[i * 2] = p.ph; f.iWalk.array[i * 2 + 1] = clamp(p.v / 1.5, 0, 1) * (p.v > 3 ? .85 : p.kind ? .3 : .5);
       if (d < 45) { const o = shade.count; if (put(shade, p.x, p.y + .007, p.z, 0, 1, .82 * M, 0, .95 * M) >= 0) shade.instanceMatrix.array[o * 16 + 5] = M; }
     }
-    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.body) flush(k.body); } flush(seated); flush(shade); folk.forEach(flush); acting.forEach(flush); aimMark();
+    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.body) flush(k.body); if (k.cab2) flush(k.cab2); } flush(seated); flush(shade); folk.forEach(flush); acting.forEach(flush); aimMark();
     const st = poles.map(p => light(p.s, now)).join(''); if (st !== lastState && poles.length) { lastState = st; bulbs.forEach(([g, j], i) => rgb(lamp.instanceColor, i, light(g, now) === j ? LAMP[j] : OFF[j])); lamp.instanceColor.needsUpdate = true; }
     for (const d of digits) {                      // sanagich: qizil va yashilda qolgan soniya
       if (Math.abs(d.x - camera.position.x) > 130 || Math.abs(d.z - camera.position.z) > 130) continue;
@@ -590,7 +631,7 @@ function buildTraffic() {
     let quota = jump ? 1e9 : 5;
     const RC = quality.npc[2], RP = quality.npc[3];
     npc.forEach((n, i) => { if (n.live && (i >= N || jump || dist(n, C) > RC + 14 || n.still > 5 && !n.red && dist(n, me) > 9 && !seen(n.x, n.z, 3) || n.still > 80)) n.live = false; if (!n.live && i < N && quota > 0) { quota--; placeCar(n, jump); } });
-    quota = jump ? 1e9 : 6; peds.forEach((p, i) => { if (p.live && (i >= P || jump || dist(p, C) > RP + 10)) p.live = false; if (!p.live && i < P && quota > 0) { quota--; placePed(p, jump); } });
+    quota = jump ? 1e9 : 6; peds.forEach((p, i) => { if (p.live && !p.vip && (i >= P || jump || dist(p, C) > RP + 10)) p.live = false; if (!p.live && i < P && quota > 0) { quota--; placePed(p, jump); } });
     ents = own.slice(); if (!driving && playing) ents.push(me); for (const n of npc) if (n.live) ents.push(n); for (const p of peds) if (p.live && p.road) ents.push(p.ent = Object.assign(p.ent ?? { ped: true, hw: p.hw, hl: p.hl }, { x: p.x, z: p.z, y: p.y ?? 0, s: p.sn, c: p.cs, v: 0 }));
     for (const n of npc) if (n.live) drive(n, dt); for (const p of peds) if (p.live) p.act ? perform(p, dt) : stroll(p, dt);
     draw();
@@ -608,7 +649,7 @@ function buildTraffic() {
   }
   const each = (x, z, r, fn) => { if (enabled) for (const n of npc) if (n.live && Math.abs(n.pos.x - x) < r && Math.abs(n.pos.z - z) < r) fn(n); };
   function clear() { enabled = false; for (const n of npc) n.live = false; for (const p of peds) p.live = false; draw(); }
-  return { take, retire, jackable, hold: n => { n.held = now + .25; }, drag, bail, target, strike, scare, begin, settle, run, get crew() { return crew(); }, get acting() { return acting; }, bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, foot, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
+  return { mine, hail, board, unboard, alight, yellow, take, retire, jackable, hold: n => { n.held = now + .25; }, drag, bail, target, strike, scare, begin, settle, run, get crew() { return crew(); }, get acting() { return acting; }, bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, foot, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
 }
 
 

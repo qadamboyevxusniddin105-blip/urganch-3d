@@ -57,6 +57,15 @@ body.play #place.on{opacity:1}
 #nav{left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:min(430px,calc(100vw - 40px));padding:9px 16px 9px 9px;border-radius:14px;background:#0b2f45eb}
 #nav[hidden]{display:none}#nav i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:10px;background:#a63dff}#nav svg{width:32px;height:32px;stroke-width:2.8;transition:transform .15s}
 #nav b{display:block;font:400 25px/1.05 "Russo One",Rubik,sans-serif;font-variant-numeric:tabular-nums}#nav p{margin:2px 0 0;font-size:14px;line-height:1.25}#nav small{align-self:flex-start;margin-left:auto;padding:4px 0 0 8px;font-size:13px;line-height:1;white-space:nowrap;color:#cfe0e8}
+/* ── Taksi kartasi ── */
+#taksi{left:20px;top:20px;width:330px;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline;padding:19px 16px 13px;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#0c0c0c 0 25%,#fc0 0 50%) 0 0/12px 12px repeat-x,#0b2f45eb;background-size:12px 12px,auto;background-repeat:repeat-x,repeat}
+#taksi[hidden]{display:none}#t-bosh{font-weight:700;font-size:15px;line-height:1.2}#t-narx{font:400 21px/1.1 "Russo One",Rubik,sans-serif;color:#fc0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#t-matn{grid-column:1/-1;margin:3px 0 0;white-space:pre-line;font-size:14.5px;line-height:1.38;color:#dfeaf0}#taksi.taklif #t-matn::first-line{color:#fff}
+#t-tugma{grid-column:1/-1;display:none;grid-template-columns:1fr 1.35fr;gap:8px;margin-top:9px}.taklif #t-tugma{display:grid}
+#t-tugma button{height:42px;padding:0 8px;border:0;border-radius:9px;background:#1c4d6b;color:var(--paper);font:700 14.5px/1 Rubik,sans-serif;cursor:pointer}#t-tugma #t-ha{background:#fc0;color:var(--ink)}#t-tugma kbd{margin-left:5px;padding:3px 6px;font-size:12px}#t-tugma #t-ha kbd{background:var(--ink);color:var(--paper)}
+#t-vaqt{position:absolute;left:0;right:0;bottom:0;height:4px;background:#fc0;transform-origin:0 50%;transform:scaleX(0)}
+#taksi.yakun #t-bosh{font:400 21px/1.1 "Russo One",Rubik,sans-serif;color:#fc0}#taksi.yakun #t-narx{font:500 19px/1 Rubik,sans-serif;letter-spacing:.06em}
+@media(max-width:1130px){html:not(.touch) .nav #taksi{top:104px}}
 /* ── Bosh menyu: rasmli fon, chapda ro'yxat ── */
 @font-face{font-family:Menyu;src:url(data:font/woff2;base64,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) format("woff2")}
 #menu{position:fixed;inset:0;z-index:5;overflow:hidden;background:#c6daa4;--w:clamp(236px,27vw,430px);transition:opacity .45s,visibility 0s}
@@ -141,6 +150,10 @@ body.play #place.on{opacity:1}
 #pad #hand{display:none;right:calc(var(--sr) + 94px);bottom:calc(var(--sb) + 98px);width:94px;height:50px;border-radius:25px}
 .drive #pad #hand{display:grid}
 #pad #horn{display:none;left:var(--sl);bottom:calc(var(--sb) + 102px);width:88px;height:46px;border-radius:23px}.drive #pad #horn{display:grid}
+#pad #taksi-tugma{display:none;left:calc(var(--sl) + 100px);bottom:calc(var(--sb) + 102px);width:88px;height:46px;border-radius:23px}.drive #pad #taksi-tugma{display:grid}#pad #taksi-tugma.lit{border-color:#fc0;background:#fc0;color:var(--ink);text-shadow:none}
+.touch #taksi{left:auto;right:var(--sr);top:calc(var(--st) + 52px);width:min(292px,38vw);padding:13px 12px 9px;gap:2px 8px;background-size:8px 8px,auto}.touch #t-bosh{font-size:13px}.touch #t-narx{font-size:17px}.touch #t-matn{margin-top:2px;font-size:12.5px;line-height:1.32}
+.touch #t-matn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.touch #t-tugma{margin-top:6px;pointer-events:auto;touch-action:none}.touch #t-tugma button{height:42px;font-size:13.5px}.touch #t-tugma kbd{display:none}.touch #taksi.yakun #t-bosh{font-size:17px}.touch #taksi.yakun #t-narx{font-size:15px}
+.touch .liniya #hint{top:auto;bottom:calc(var(--sb) + 2px);max-width:calc(100vw - 470px);padding:8px 14px;font-size:14px}.liniya #place{font-size:24px}.touch .liniya #place{visibility:hidden}.touch .taklif #ride{visibility:hidden}
 #pad #ride{right:var(--sr);bottom:calc(var(--sb) + 150px);height:56px;padding:0 24px;border:0;border-radius:30px;background:var(--sun);color:var(--ink);font-size:17px;text-shadow:none;box-shadow:0 6px 20px #0006}
 .drive #pad #ride{bottom:calc(var(--sb) + 136px);height:46px;min-width:80px;padding:0 12px;border:2px solid #ffffffa6;background:#07283ca6;color:var(--paper);font-size:14px;box-shadow:none}
 #pad #ride[hidden]{display:none}
@@ -165,11 +178,12 @@ body.play #place.on{opacity:1}
   .touch #place{top:calc(var(--st) + 150px);left:var(--sl);right:var(--sr);max-width:none;text-align:center}.touch #hint{top:calc(var(--st) + 220px)}
   .touch #nav{top:calc(var(--st) + 116px);right:var(--sr);max-width:none}.touch .nav #place{top:calc(var(--st) + 186px)}
   #trip button{flex:1 1 40%}
+  .touch #taksi{left:var(--sl);right:var(--sr);top:calc(var(--st) + 190px);width:auto}.touch .liniya #hint{top:calc(var(--st) + 330px);bottom:auto;max-width:calc(100vw - 36px)}
 }
 @media(orientation:landscape) and (max-height:480px){
   body:not(.drive) #pad #ride{right:calc(var(--sr) + 88px);bottom:calc(var(--sb) + 88px);height:50px}
 }
-@media(max-width:440px){#burish{gap:8px}#pad #burish button{width:66px;height:84px}}
+@media(max-width:440px){#pad #taksi-tugma{left:calc(var(--sl) + 78px);width:66px}#pad #horn{width:66px}#burish{gap:8px}#pad #burish button{width:66px;height:84px}}
 @media(max-width:385px){#burish{gap:6px}#pad #burish button{width:58px}#burish svg{width:38px}}
 </style>
 <script type="importmap">
@@ -184,6 +198,7 @@ body.play #place.on{opacity:1}
   <div id="stick"><i></i></div>
   <div id="burish"><button id="chap" aria-label="Chapga burish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4L7 12l8.5 8"/></svg></button><button id="ong" aria-label="O'ngga burish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4L17 12l-8.5 8"/></svg></button></div>
   <button id="horn" data-hold="signal">Signal</button>
+  <button id="taksi-tugma">Taksi</button>
   <button id="hand" data-hold="hand">Drift</button>
   <button id="brake" class="pedal" data-hold="brake">Tormoz</button>
   <button id="gas" class="pedal" data-hold="gas">Gaz</button>
@@ -202,6 +217,7 @@ body.play #place.on{opacity:1}
   <kbd>Q</kbd><p>urish (yoki sichqoncha chap tugmasi)</p>
   <kbd>F</kbd><p>mashinaga chiqish / tushish, olib qo'yish</p>
   <kbd>E</kbd><p>mashina signali</p>
+  <kbd>T</kbd><p>taksi ishini boshlash / tugatish</p>
   <kbd>M</kbd><p>xarita, yo'l ko'rsatkich</p>
   <kbd>G</kbd><p>grafika: <span id="fps"></span></p>
   <kbd>O</kbd><p>ovozni o'chirish / yoqish</p>
@@ -213,6 +229,7 @@ body.play #place.on{opacity:1}
 <div class="hud" id="mini"><canvas width="464" height="336"></canvas><div id="jon" hidden><i></i></div><div id="street"></div></div>
 <div id="zarb"></div><div id="yiqildi" aria-live="polite">Yiqildingiz</div>
 <div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
+<div class="hud" id="taksi" role="status" hidden><b id="t-bosh"></b><b id="t-narx"></b><p id="t-matn"></p><div id="t-tugma"><button id="t-yoq">Rad etish <kbd>N</kbd></button><button id="t-ha">Qabul qilish <kbd>Y</kbd></button></div><i id="t-vaqt"></i></div>
 <div class="hud" id="nav" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></i><div><b></b><p></p></div><small></small></div>
 <div id="big"><canvas width="1" height="1" aria-label="Shahar xaritasi: joyni bossangiz, yo'l chiziladi"></canvas><button id="closeMap">Yopish</button>
   <div id="zoom"><button id="zin" aria-label="Kattalashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Kichraytirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zme" aria-label="Turgan joyim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 20l7-4 7 4z"/></svg></button></div>
@@ -236,6 +253,7 @@ body.play #place.on{opacity:1}
       <kbd>Shift</kbd><span>tez yugurish</span><kbd>Probel</kbd><span>sakrash / qo'l tormozi</span>
       <kbd>C</kbd><span>o'tirish / turish</span><kbd>F</kbd><span>mashinaga o'tirish / tushish, haydovchini tushirib olish</span>
       <kbd>Q</kbd><span>urish, yoki sichqonchaning chap tugmasi</span>
+      <kbd>T</kbd><span>mashinada: taksi ishi. Buyurtma kelsa, Y — olish, N — rad etish</span>
       <kbd>E</kbd><span>mashina signali</span><kbd>O</kbd><span>ovozni o'chirish / yoqish</span>
       <kbd>M</kbd><span>xarita: joyni belgilang, yo'l chiziladi</span><kbd>Esc</kbd><span>shu menyuga qaytish</span>
     </div>
@@ -245,6 +263,7 @@ body.play #place.on{opacity:1}
       <b>Ekranning o'ngi</b><span>kamerani burish</span>
       <b>Urish</b><span>ketma-ket bossangiz: chap, o'ng, tepki</span>
       <b>Mashina yonida</b><span>«… olish» tugmasi haydovchini tushiradi</span>
+      <b>Taksi</b><span>mashinada: buyurtma oling, mijozni eltib, pul ishlang</span>
       <b>Kichik xarita</b><span>bosing, joyni belgilang — yo'l chizib beradi</span>
       <b>Menyu</b><span>o'ng yuqoridagi tugma: o'yin to'xtab turadi</span>
     </div><button class="ort">Orqaga</button></section>
@@ -256,7 +275,7 @@ body.play #place.on{opacity:1}
     <button class="ort">Orqaga</button></section>
   <section class="oyna" id="haqida" aria-labelledby="h-h" hidden><h2 id="h-h">Haqida</h2>
     <p>Urganch markazining 2,8 × 2,8 km qismi. Ko'chalar, binolar, Shovot kanali va maydon ostidagi tunnel haqiqiy xaritadagi joyida turadi.</p>
-    <p>Xarita ma'lumoti: © OpenStreetMap hissadorlari, Overture Maps (ODbL).</p><button class="ort">Orqaga</button></section>
+    <p>Xarita ma'lumoti: © OpenStreetMap hissadorlari, Overture Maps (ODbL).</p><p>Taksi ishi shu o'yin uchun o'ylab topilgan. Yandex Go yozuvi ko'chadagi taksilarga o'xshashi uchungina, o'yinning Yandex kompaniyasiga aloqasi yo'q.</p><button class="ort">Orqaga</button></section>
   <p id="load" role="status"><span>Shahar qurilmoqda…</span><i></i></p>
   <p id="osm">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, Overture Maps</p>
 </div>
@@ -427,7 +446,7 @@ const CITY_CONFIG = {
   // heading — ot qaragan tomon, dome — oq gumbazli bino, fence — ko'cha o'rtasidagi sharli panjara (x0, x1, z0, z1 birlikda)
   square: { x: 100.4, z: -111, rot: 1.2, heading: 118, carpet: [-29.5, 26.5, -112, -40], dome: { x: 137, z: -98.3, r: 22, h: 15.5 }, kiosks: { x: -80, z: [-78, -56, -34] }, fence: [77.5, 118.5, -164.3, -159.4] },
 
-  spawn: { player: { x: 86, z: 7, yaw: 284 }, byd: { x: 79.6, z: 3.52, yaw: 91 }, damas: { x: 70.5, z: 3.86, yaw: 91 } },
+  spawn: { player: { x: 86, z: 7, yaw: 284 }, byd: { x: 79.6, z: 3.52, yaw: 91 }, damas: { x: 70.5, z: 3.86, yaw: 91 }, taksi: { x: 61.6, z: 4.18, yaw: 91 } },
   /* Grafika rejimlari. pixels — kadrdagi piksellar chegarasi, range — soya radiusi, live — mashina va qahramon
      soyasi har kadrda, npc — [mashina, piyoda, mashina radiusi, piyoda radiusi], lod — daraxt soddalashadigan masofa, tex — katta teksturalar o'lchami, hud — xarita Hz */
   // ratio — ekran zichligining chegarasi, fine — yerdagi dog'lar, fur — bargli daraxtlar [radius, soni], grass — maysa [radius, oraliq]
@@ -512,6 +531,14 @@ const CITY_CONFIG = {
       { x: -676, z: -392, r: 24, weight: 150 }, { x: -696.3, z: -304.2, r: 2.2, weight: 70 }, { x: -694.6, z: -311, r: 1.9, weight: 36 }, { x: -698.4, z: -297.6, r: 1.9, weight: 36 }, { x: -693.2, z: -304, r: .7, weight: 14, up: true }, { x: -684.5, z: -381, r: 2.4, weight: 40 }, { x: -699.3, z: -280.2, r: 2, weight: 60 }, { x: -697.0, z: -279.5, r: 1.2, weight: 26, up: true }, { x: -688.4, z: -276.7, r: 1.2, weight: 50 }, { x: -604.71, z: -489.95, r: 1.5, weight: 70 }, { x: -609.7, z: -490.95, r: 0.5, weight: 20 }, { x: -633.09, z: -508.6, r: 1.4, weight: 90 }, { x: -631.56, z: -507.3, r: 0.45, weight: 24 }, { x: -590.05, z: -488.21, r: 1.3, weight: 50 }, { x: -625.94, z: -496.84, r: 0.6, weight: 20 }, { x: -464, z: -576, r: 13, weight: 240 }, { x: -580, z: -251, r: 9, weight: 80 }, { x: -588, z: -383, r: 13, weight: 50 },
       { x: -188.8, z: -428.5, r: 1, weight: 28, up: true }, { x: -195, z: -427.4, r: 1.7, weight: 24 }, { x: 119.6, z: 125, r: 1.1, weight: 40 }, { x: 119.6, z: 131.8, r: 1.1, weight: 40 }, { x: 193.3, z: 127.1, r: 1.3, weight: 40, up: true },
     ],
+  },
+
+  /* Taksi. share — ko'chadagi shu modellarning qancha qismi taksi; base + km × masofa — yo'l haqi (so'm), tarif — mashinaga qarab ko'paytma;
+     offer — buyurtmani o'ylash vaqti (s), gap — buyurtmalar orasidagi kutish, near/far — mijozgacha va safar uzunligi (birlikda, to'g'ri chiziqda) */
+  taksi: {
+    models: ['Cobalt', 'Nexia', 'Gentra'], share: .22, base: 6000, km: 2200, offer: 16, gap: [2.5, 6], near: [35, 210], far: [130, 620], pace: 10.5,
+    tarif: { Start: 1, Komfort: 1.3, Biznes: 1.8 }, cars: { Matiz: 'Start', Tico: 'Start', Nexia: 'Start', Damas: 'Start', Cobalt: 'Komfort', Gentra: 'Komfort', Taksi: 'Komfort', Malibu: 'Biznes', BYD: 'Biznes' },
+    ayol: ['Dilnoza', 'Madina', 'Gulnora', 'Zulfiya', 'Nodira', 'Iroda', 'Shahnoza', 'Feruza'], erkak: ['Jasur', 'Otabek', 'Sherzod', 'Bekzod', 'Rustam', 'Azamat', 'Sanjar', 'Doniyor'], bobo: ['Matyoqub ota', 'Ibodulla ota', 'Hamid ota'],
   },
 
   // Har bir bino / to'siq / daraxt uchun AABB (minX…maxZ) + aniq burilgan quti. Yuklanishda to'ladi.
@@ -2362,13 +2389,14 @@ const input = {
 let playing = false;
 addEventListener('keydown', e => {
   if (!playing) return;
-  if (/^(Arrow|Space|Key[WASDFMHGCEOQ]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+  if (/^(Arrow|Space|Key[WASDFMHGCEOQTYN]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'KeyF') toggleCar();
   if (e.code === 'Space') player.jump();
   if (e.code === 'KeyC') player.squat();
   if (e.code === 'KeyQ') player.punch();
+  if (e.code === 'KeyT') taksi.toggle(); if (e.code === 'KeyY' || e.code === 'Enter') taksi.start(); if (e.code === 'KeyN') taksi.decline();
   if (e.code === 'KeyM' || e.code === 'Escape' && hud.mapOpen) hud.toggleMap(); else if (e.code === 'Escape') gameMenu.pause();
   if (e.code === 'KeyG') nextTier();
   if (e.code === 'KeyO') hud.say(ovoz.mute() ? "Ovoz o'chirildi" : 'Ovoz yoqildi', 1.6);
@@ -6432,6 +6460,37 @@ function footGraph({ links, nodes, arcs, clusters, track, shifted, onTrack, band
   }
   return { edges, hubs, lane, next, PACE };
 }
+/* ════════════════════════════════════════════════════════════════════
+   11c. Taksi bezagi: eshiklardagi sariq yozuv, shaxmat katakchalari va tomdagi chiroq.
+   Old eshikning yozuvi alohida bo'lak: o'yinchi mashinasida eshik bilan birga ochiladi
+   ════════════════════════════════════════════════════════════════════ */
+const TAXI_ART = { yozuv: [0, 0, 512, 160], katak: [0, 160, 340, 80], tom: [340, 160, 172, 48], yon: [340, 212, 60, 28] };
+function taxiMaterial() {
+  const c = canvasOf(512, 256), g = c.getContext('2d'), YEL = '#ffcc00', INK = '#111214', cut = (k, fn) => { const [x, y, w, h] = TAXI_ART[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); fn(w, h); g.restore(); };
+  const word = (t, x, y, size, color, wide) => { g.fillStyle = color; g.font = `700 ${size}px Rubik, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y, wide); };
+  g.fillStyle = YEL; g.fillRect(0, 0, 512, 256);
+  cut('yozuv', (w, h) => { word('Yandex Go', w / 2, h * .47, 86, INK, w - 40); g.fillStyle = INK; g.fillRect(0, h - 14, w, 14); });
+  cut('katak', (w, h) => { g.fillStyle = INK; const n = h / 4; for (let i = 0; i * n < w; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) g.fillRect(i * n, j * n, n, n); });
+  cut('tom', (w, h) => { word('TAKSI', w / 2, h * .54, 40, INK, w - 16); });
+  const t = pixelTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  return new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .16, ...PAINTS });
+}
+/* Rasmning bir bo'lagi tushgan tekisliklar: har biri [chap past, o'ng past, o'ng tepa, chap tepa, bo'lak nomi] */
+function taxiQuads(list) {
+  const P = [], U = [], I = []; for (const [a, b, c, d, k] of list) { const [x, y, w, h] = TAXI_ART[k], o = P.length / 3, e = 1.5; P.push(...a, ...b, ...c, ...d); const u0 = (x + e) / 512, u1 = (x + w - e) / 512, v0 = 1 - (y + h - e) / 256, v1 = 1 - (y + e) / 256; U.push(u0, v0, u1, v0, u1, v1, u0, v1); I.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+/* Tomdagi chiroq: tagi y balandlikda, o'rtasi z da */
+const taxiSign = (y = 0, z = 0) => { const w = .31, h = .17, t = .085, q = .05, F = z + t, B = z - t, box = (s, a, k) => a.map(([x, v, d]) => [x * s, y + v, d]);
+  return [[...box(1, [[-w, 0, F], [w, 0, F], [w - .02, h, F - q], [-w + .02, h, F - q]]), 'tom'], [...box(1, [[w, 0, B], [-w, 0, B], [-w + .02, h, B + q], [w - .02, h, B + q]]), 'tom'],
+    [...box(1, [[w, 0, F], [w, 0, B], [w - .02, h, B + q], [w - .02, h, F - q]]), 'yon'], [...box(1, [[-w, 0, B], [-w, 0, F], [-w + .02, h, F - q], [-w + .02, h, B + q]]), 'yon'], [...box(1, [[-w + .02, h, F - q], [w - .02, h, F - q], [w - .02, h, B + q], [-w + .02, h, B + q]]), 'yon']]; };
+/* Bitta NPC modeli uchun: all — butun mashina, shell — eshiksiz qismi, doors — old eshiklarniki (ilgak atrofida) */
+function taxiLivery(k) {
+  const w = k.W / 2 + .010, { zA, zC, z0, z1 } = k.cab, zF = zA - .09, zB = lerp(zA, zC, k.win[0][1] + .02), rear = k.ax1 + k.R + .07, y0 = .43, y1 = .74, mid = [y0 + .06, y1 - .06];
+  const strip = (s, a, b, [lo, hi], art) => { const [p, r] = s > 0 ? [a, b] : [b, a]; return [[s * w, lo, p], [s * w, lo, r], [s * w, hi, r], [s * w, hi, p], art]; };
+  const door = s => strip(s, zF - .05, zB + .04, [y0, y1], 'yozuv'), back = s => strip(s, zB - .05, rear, mid, 'katak'), top = taxiSign(k.H - .015, lerp(z0, z1, .38)), shell = [back(1), back(-1), ...top];
+  return { all: taxiQuads([door(1), door(-1), ...shell]), shell: taxiQuads(shell), doors: Object.fromEntries([1, -1].map(s => [s, taxiQuads([door(s)]).translate(-s * (k.W / 2 - .02), 0, -zF)])) };
+}
 let traffic = null;
 function buildTraffic() {
   const T = CITY_CONFIG.traffic, R = Math.random, any = a => a[(R() * a.length) | 0];
@@ -6546,6 +6605,7 @@ function buildTraffic() {
   /* ── Ko'rinish ── */
   const small = T.models.filter(k => !k.bus), mirror = busMirror(), paint = carMaterial(small, mirror), kinds = T.models.map(k => { const make = k.bus ? busCar : (o, lite) => carModel(o, small.indexOf(o), lite); return { ...k, ...make(k), lite: make(k, true).geo, ax0: k.ax[0], ax1: k.ax[1] }; }), MAX = Object.values(CITY_CONFIG.quality).reduce((a, q) => [Math.max(a[0], q.npc[0]), Math.max(a[1], q.npc[1])], [0, 0]);
   for (const k of kinds) k.spec = driveSpec(k);
+  const yellow = taxiMaterial(); for (const k of kinds) if (CITY_CONFIG.taksi.models.includes(k.name)) k.livery = taxiLivery(k);
   const crowd = crowdMaterial(false), walkMat = crowdMaterial(true), big = busMaterials(T.busSigns, kinds.find(k => k.bus), mirror);
   function instanced(geo, mat, max, { color = true, b = false, walk = false, pose = false } = {}) {
     const m = new THREE.InstancedMesh(geo, mat, max); m.count = 0; m.frustumCulled = false; m.receiveShadow = !mat.transparent; m.matrixAutoUpdate = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -6562,10 +6622,10 @@ function buildTraffic() {
     m.count++; return i;
   }
   const rgb = (a, i, c) => { a.array[i * 3] = c[0]; a.array[i * 3 + 1] = c[1]; a.array[i * 3 + 2] = c[2]; }, lin = h => new THREE.Color(h).toArray(), pal = l => l.map(lin);
-  for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.bus) k.body = instanced(k.skin, big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); }
+  for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.bus) k.body = instanced(k.skin, big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); if (k.livery) k.cab2 = instanced(k.livery.all, yellow, MAX[0], { color: false }); }
   const seated = instanced(sitter(), crowd, MAX[0] * 3, { b: true }), folk = [false, true].flatMap(lite => ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k, lite), walkMat, MAX[1], { b: true, walk: true })));
   const shade = (() => { const s = softShadow(1, 1, .6); return instanced(s.geometry, s.material, MAX[0] + MAX[1], { color: false }); })();
-  const TOP = pal(T.clothes), PANTS = pal(T.pants), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]];
+  const TOP = pal(T.clothes), PANTS = pal(T.pants), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]], WHITE = lin('#f4f5f3');
   // Svetofor ustunlari va chiroqlari
   const post = instanced(tagged([{ geo: new THREE.CylinderGeometry(.05, .07, 3.4, 6), m: mat4(0, 1.7, 0), color: '#4b5358' }, boxAt(.30, .92, .2, 0, 3.0, .06, '#15181b')]), crowd, Math.max(1, poles.length), { b: true });
   const bulbs = [], digits = [], lamp = instanced(new THREE.CircleGeometry(.105, 10), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, poles.reduce((n, p) => n + (p.arm ? 9 : 3), 0)));
@@ -6657,7 +6717,7 @@ function buildTraffic() {
   }
   function dressCar(n) {
     let r = R() * T.models.reduce((a, k) => a + k.weight, 0); const k = kinds.find(k => (r -= k.weight) <= 0) ?? kinds[0];
-    Object.assign(n, { k, hw: k.hw, hl: k.hl, color: any(k.colors), mood: .82 + R() * .34, sign: (R() * T.busSigns.length) | 0, spec: k.spec });
+    Object.assign(n, { k, hw: k.hw, hl: k.hl, color: any(k.colors), mood: .82 + R() * .34, sign: (R() * T.busSigns.length) | 0, spec: k.spec, taxi: !!k.livery && R() < CITY_CONFIG.taksi.share }); if (n.taxi) n.color = WHITE;
     n.crew = k.seats.filter((s, i) => !i || R() < (k.bus ? .75 : .34)).map(s => ({ s, top: any(TOP), hair: R() < .2 ? any(SCARF) : any(HAIR) }));
   }
   function placeCar(n, open) {
@@ -6868,14 +6928,16 @@ function buildTraffic() {
   }
   const rudderGeo = mergeGeo([{ geo: new THREE.TorusGeometry(.18, .015, 7, 22), color: '#17191c' }, { geo: new THREE.CylinderGeometry(.055, .06, .03, 10).rotateX(Math.PI / 2), color: '#202326' }, { geo: new THREE.BoxGeometry(.34, .034, .012), color: '#2a2e32' }, { geo: new THREE.BoxGeometry(.03, .17, .012).translate(0, -.09, 0), color: '#2a2e32' }]), rudderMat = new THREE.MeshLambertMaterial({ vertexColors: true, ...PAINTS }), hole = new THREE.MeshBasicMaterial({ color: '#0b0e11', ...PAINTS });
   function kitOf(k) {
+    const deco = [];
     const D = k.bus ? null : k.parts ??= carModel(small.find(o => o.name === k.name), small.findIndex(o => o.name === k.name), false, true), tinted = []; let body, sign, lit = 0;
     const add = (geo, mat, parent) => { const m = single(geo, mat, true, true); parent.add(m); tinted.push(m); return m; };
     return {
       spec: k.spec,
-      dress(color, s) { for (const m of tinted) { m.instanceColor.array.set(color); m.instanceColor.needsUpdate = true; } if (sign) { sign.iB.array[0] = s; sign.iB.needsUpdate = true; } },
+      dress(color, s, taxi) { for (const m of deco) m.visible = !!taxi; for (const m of tinted) { m.instanceColor.array.set(color); m.instanceColor.needsUpdate = true; } if (sign) { sign.iB.array[0] = s; sign.iB.needsUpdate = true; } },
       build(shell) {
         const { seat, door } = k.spec, doors = {}; body = add(D ? D.body : k.geo, D ? paint : crowd, shell); if (k.skin) { sign = single(k.skin, big.skin, false, true); shell.add(sign); } shell.add(single(k.glass, big.glass));
-        for (const s of [1, -1]) { const node = new THREE.Group(); node.position.set(s * door.hinge[0], 0, door.hinge[1]); shell.add(node); if (D) add(D.doors[s], paint, node); doors[s] = { node, open: 0, want: 0, max: 1 }; }
+        for (const s of [1, -1]) { const node = new THREE.Group(); node.position.set(s * door.hinge[0], 0, door.hinge[1]); shell.add(node); if (D) add(D.doors[s], paint, node); if (k.livery) { const m = single(k.livery.doors[s], yellow); node.add(m); deco.push(m); } doors[s] = { node, open: 0, want: 0, max: 1 }; }
+        if (k.livery) { const m = single(k.livery.shell, yellow); shell.add(m); deco.push(m); }
         let way; if (!D) { way = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.05).rotateY(-Math.PI / 2), hole); way.position.set(-k.W / 2 - .014, 1.42, 3.865); way.visible = false; shell.add(way); }      // avtobusning ochiq eshigi
         const column = new THREE.Group(), rudder = new THREE.Group(); column.position.set(seat.x, seat.y + .38, seat.z + .50); column.rotation.x = .72; if (D) shell.add(column); column.add(rudder); rudder.add(new THREE.Mesh(rudderGeo, rudderMat));
         const tail = { material: { set emissiveIntensity(v) { const on = v > 1 ? 1 : 0; if (on !== lit) { lit = on; body.iB.array.set(TAIL[on]); body.iB.needsUpdate = true; } } } };
@@ -6887,8 +6949,12 @@ function buildTraffic() {
   function take(n) {
     const k = n.k, pool = garage.get(k) ?? garage.set(k, []).get(k), L = cars.filter(q => q.stolen && q !== car).sort((a, b) => dist(b.pos, me) - dist(a.pos, me)); if (L.length > 2) retire(L[0]);
     let q = pool.pop(); if (q) { cars.push(q); scene.add(q.root); } else { const kit = kitOf(k); q = new Car('npc', null, kit); q.dress = kit.dress; }
-    q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign); q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
+    q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign, n.taxi); q.taxi = n.taxi; q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
     Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
+  }
+  /* O'yinchining o'z mashinasi NPC modelidan: start joyidagi taksi */
+  function mine(name, place, spec) {
+    const k = kinds.find(o => o.name === name), kit = kitOf(k), q = new Car('taksi', null, { spec: { ...k.spec, ...spec }, build: kit.build }); q.k = k; q.crew = []; q.taxi = true; kit.dress(WHITE, 0, true); q.place(place); return q;
   }
   function retire(q) { cars.splice(cars.indexOf(q), 1); scene.remove(q.root); garage.get(q.k).push(q); if (car === q) car = cars[0]; }
   /* Yonida turgan mashina: qahramondan kuzov chetigacha 1,7 m */
@@ -6902,7 +6968,7 @@ function buildTraffic() {
      Holat: [chap yelka, o'ng yelka, chap tirsak, o'ng tirsak, chap son, o'ng son, chap tizza, o'ng tizza, bel, burilish] ── */
   const acting = ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k), crowdMaterial(true, true), 26, { b: true, walk: true, pose: true }));
   const POSE = { stand: [0, 0, -.15, -.15, 0, 0, 0, 0, 0, 0], guard: [-.95, -.80, -1.75, -1.95, -.28, .22, .30, .30, .14, -.25], hitL: [-1.62, -.70, -.05, -2.0, -.42, .30, .35, .25, .24, -.55], hitR: [-.70, -1.62, -2.0, -.05, -.30, .34, .30, .35, .26, .60], hurt: [.35, .10, -.9, -.7, -.22, .18, .35, .15, -.42, .35], bent: [-.4, -.5, -1.1, -.9, -.20, .15, .30, .25, .62, -.3],
-    back: [-.35, .25, -.5, -.35, -.22, -.04, .42, .10, .06, .1], front: [-2.3, -2.0, -.9, -1.1, .06, -.06, .12, .30, -.06, .15], crouch: [-.9, -.5, -.6, -.5, -1.35, -1.15, 2.0, 2.1, .62, 0], seat: [-1.0, -1.0, -.7, -.7, -1.45, -1.45, 1.3, 1.3, .05, 0], haul: [-1.5, -1.2, -.5, -.6, -.75, -.35, 1.1, .8, .95, 0], out: [-1.6, -1.3, -.4, -.5, -1.35, -1.15, 1.45, 1.45, .85, 0], wave: [-2.75, -2.75, -.35, -.35, 0, 0, 0, 0, .06, 0], calm: [0, 0, -.15, -.15, 0, 0, 0, 0, .05, 0], fear: [-1.25, -1.25, -2.1, -2.1, -.10, .10, .25, .25, .30, 0] };
+    back: [-.35, .25, -.5, -.35, -.22, -.04, .42, .10, .06, .1], front: [-2.3, -2.0, -.9, -1.1, .06, -.06, .12, .30, -.06, .15], crouch: [-.9, -.5, -.6, -.5, -1.35, -1.15, 2.0, 2.1, .62, 0], seat: [-1.0, -1.0, -.7, -.7, -1.45, -1.45, 1.3, 1.3, .05, 0], haul: [-1.5, -1.2, -.5, -.6, -.75, -.35, 1.1, .8, .95, 0], out: [-1.6, -1.3, -.4, -.5, -1.35, -1.15, 1.45, 1.45, .85, 0], wave: [-2.75, -2.75, -.35, -.35, 0, 0, 0, 0, .06, 0], calm: [0, 0, -.15, -.15, 0, 0, 0, 0, .05, 0], fear: [-1.25, -1.25, -2.1, -2.1, -.10, .10, .25, .25, .30, 0], hail: [0, -2.75, -.15, -.30, 0, 0, 0, 0, 0, 0], phone: [-.05, -.75, -.15, -1.75, 0, 0, 0, 0, .05, 0] };
   const fresh = p => { p.P ??= new Float32Array(10); p.P.set(POSE.stand); p.tilt = 0; };
   function begin(p, s, more) { if (!p.act) fresh(p); p.act = { s, t: 0, ...more }; p.road = true; p.flee = 0; p.kx = p.kz = 0; p.hw = p.hl = .22 * M; }
   function settle(p) { p.act = null; p.road = false; p.segs = null; p.zone = { x: p.x, z: p.z, r: 7 }; p.tx = p.x; p.tz = p.z; p.kx = p.kz = 0; p.face = null; p.rest = 1 + R() * 2; }
@@ -6933,14 +6999,48 @@ function buildTraffic() {
     scare(p.x, p.z, 8); return out;
   }
   /* O'rindiqdan tushgan odam: bo'sh yoki eng uzoqdagi piyoda o'rnini oladi */
+  function slot() { let p = null, far = -1; for (const o of peds) { if (!o.live) return o; const d = dist(o, me); if (!o.act && d > far && !(d < 60 && seen(o.x, o.z, 1))) { far = d; p = o; } } return p; }
   function rider(m, q) {
-    let p = null, far = -1; const [x, z] = q.world(m.s[0], m.s[2]); for (const o of peds) { if (!o.live) { p = o; break; } const d = dist(o, me); if (!o.act && d > far && !(d < 60 && seen(o.x, o.z, 1))) { far = d; p = o; } } if (!p) return null;
+    const p = slot(), [x, z] = q.world(m.s[0], m.s[2]); if (!p) return null;
     const woman = SCARF.includes(m.hair); Object.assign(p, { live: true, kid: false, zone: null, segs: null, act: null, x, z, y: q.pos.y, s: 0, jit: 0, v: 0, v0: 1.3 + R() * .4, ph: 0, h: q.heading, sc: M * (woman ? .95 : 1), kind: woman ? 1 : 0, top: m.top, low: woman ? m.hair : any(PANTS), tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: !woman && R() < .55, off: undefined, ts: 1 });
     p.sn = Math.sin(p.h); p.cs = Math.cos(p.h); return p;
   }
   function drag(q, s) { const p = rider(q.crew.shift(), q); if (p) { const [lx, lz] = q.local(p.x, p.z); begin(p, 'drag', { q, door: s, lx, lz }); p.P.set(POSE.seat); perform(p, 0); } return p; }
   function bail(q, s) {                            // yo'lovchilar narigi eshikdan chiqib qochadi; avtobusdagilar joyida qoladi
     if (q.k.bus || !q.crew.length) return; q.doors[s].want = 1; q.shutAt = now + 1.7; q.crew.splice(0).forEach((m, i) => { const p = rider(m, q); if (p) { const [lx, lz] = q.local(p.x, p.z); begin(p, 'exit', { q, door: s, lx, lz, wait: .30 + i * .32 }); p.P.set(POSE.seat); } });
+  }
+  /* ── Taksi mijozi: ko'cha chetida kutadi, mashina to'xtagach old o'ng eshikdan minadi, manzilda o'zi tushadi ── */
+  const blank = () => slot() ?? peds[peds.push({ live: false }) - 1];
+  function hail(x, z, h, kind) {
+    const p = blank(), top = any(TOP), low = kind === 1 ? any(SCARF) : any(PANTS); Object.assign(p, { live: true, vip: true, kid: false, zone: null, segs: null, act: null, x, z, y: raisedAt(x, z), s: 0, jit: 0, v: 0, v0: 1.4, ph: 0, h, sc: M * (kind === 1 ? .95 : 1), kind, top, low, hair: kind === 1 ? low : kind === 2 ? HAIR.at(-1) : HAIR[0], tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: undefined, off: undefined, sn: Math.sin(h), cs: Math.cos(h) });
+    begin(p, 'kutish', { h }); p.road = false; return p;
+  }
+  function board(p, q, then) { p.act = { s: 'minish', t: 0, q, then }; p.road = true; }
+  function unboard(p) { begin(p, 'kutish', { h: p.act.h ?? p.h }); p.road = false; }
+  function alight(q, to) {                         // to — [x, z] trotuardagi joy; berilmasa, shu yerda qoladi
+    const i = q.crew?.findIndex(m => m.vip) ?? -1; if (i < 0) return null; const [m] = q.crew.splice(i, 1), p = blank(), [x, z] = q.world(m.s[0], m.s[2]);
+    Object.assign(p, m.vip, { live: true, vip: true, x, z, y: q.pos.y, h: q.heading, act: null, zone: null, segs: null, v: 0, flee: 0, kx: 0, kz: 0 }); begin(p, 'tushish', { q, lx: m.s[0], lz: m.s[2], to }); p.P.set(POSE.seat); q.doors[-1].want = 1; q.shutAt = now + 2.1; return p;
+  }
+  function client(p, a, to, near, dt, turn) {      // [holat, tezlik]
+    if (a.s === 'kutish') { shove(p, 0, 0, dt); turn(near < 24 ? to : a.h, 5); return [near < 24 && near > 3 ? POSE.hail : POSE.phone, 0]; }
+    if (a.s === 'ketish') {
+      const dx = a.to[0] - p.x, dz = a.to[1] - p.z, d = Math.hypot(dx, dz) / M; if (a.t < .7) { turn(to, 8); return [POSE.hail, 0]; }
+      if (d < .5 || a.t > 9) { p.vip = false; settle(p); return [POSE.stand, 0]; } turn(Math.atan2(dx, dz), 9); if (shove(p, Math.sin(p.h) * 1.5, Math.cos(p.h) * 1.5, dt)) a.t += dt * 2; return [POSE.calm, 1.5];
+    }
+    const { q } = a, D = q.spec.door, w = q.spec.halfW, l = q.spec.halfL, X = -(D.gap[0] + .12), Z = D.gap[1] + .06;
+    if (a.s === 'tushish') {
+      const u = smooth(.35, .85, a.t), e = smooth(.75, 1.25, a.t), [x, z] = q.world(lerp(lerp(a.lx, X, u), -(D.gap[0] + .85), e), lerp(lerp(a.lz, Z, u), Z - .25, e)); p.x = x; p.z = z; p.y = q.pos.y; p.h = q.heading - Math.PI / 2 * u;
+      if (a.t > 1.35) p.act = { s: 'ketish', t: 0, to: a.to ?? q.world(-(w + 1.6), Z - .3) }; return [u < .10 ? POSE.seat : u < .85 ? POSE.out : POSE.stand, 0];
+    }
+    if (a.at === undefined) {                      // mashinani aylanib, eshik oldiga boradi
+      const [lx, lz] = q.local(p.x, p.z), past = Math.abs(lz) > l + .15; let x = -D.stand[0], z = D.stand[1];
+      if (lx > -w - .10) { a.way ??= lz < 0 ? -1 : 1; if (past && lz * a.way > 0) { x = -(w + .5); z = a.way * (l + .5); } else { x = Math.max(lx, w + .4); z = a.way * (l + .55); } }
+      const [wx, wz] = q.world(x, z), dx = wx - p.x, dz = wz - p.z, L = Math.hypot(dx, dz) / M; if (lx < -w && L < .22 || a.t > 11) { a.at = a.t; a.fx = lx; a.fz = lz; a.h0 = p.h; q.doors[-1].want = 1; q.shutAt = 0; return [POSE.stand, 0]; }
+      const v = Math.min(2.1, .4 + L * 3), h = Math.atan2(dx, dz); turn(h, 10); shove(p, Math.sin(h) * v, Math.cos(h) * v, dt); return [POSE.calm, v];
+    }
+    const t = a.t - a.at, S = [-q.spec.seat.x, q.spec.seat.y - .02, q.spec.seat.z], u = smooth(.25, .72, t), e = smooth(.62, 1.12, t), [x, z] = q.world(lerp(lerp(a.fx, X, u), S[0], e), lerp(lerp(a.fz, Z, u), S[2], e)); p.x = x; p.z = z; p.y = q.pos.y; p.h = a.h0 + wrap(q.heading - Math.PI / 2 * (1 - e) - a.h0) * smooth(.1, .7, t);
+    if (t > 1.2) { const { kind, top, low, hair, sc } = p; (q.crew ??= []).push({ s: S, top, hair, vip: { kind, top, low, hair, sc } }); q.shutAt = now + .05; p.live = p.vip = false; p.act = null; a.then(); }
+    return [e < .1 ? POSE.stand : e < .9 ? POSE.out : POSE.seat, 0];
   }
   function perform(p, dt) {
     const a = p.act, dx = me.x - p.x, dz = me.z - p.z, d = Math.hypot(dx, dz) / M, to = Math.atan2(dx, dz); let T = POSE.stand, v = 0, rate = 15; a.t += dt;
@@ -6966,8 +7066,8 @@ function buildTraffic() {
         const [x, z] = q.world(lerp(lerp(a.lx, X, u), s * (D.gap[0] + (yank ? .62 : .85)), w), lerp(lerp(a.lz, Z, u), Z + (yank ? .02 : -.25), w)); p.x = x; p.z = z; p.h = q.heading + s * Math.PI / 2 * smooth(0, .8, u); p.y = q.pos.y;
         T = u < .10 ? POSE.seat : u < .85 ? POSE.out : POSE.haul; if (yank) { p.tilt = -Math.PI / 2 * smooth(.62, 1.04, t); if (t > .72) T = POSE.front; if (t > 1.06) p.act = { s: 'down', t: 0, dir: -1, len: 1.1 + R() * .7 }; } else if (t > .66) run(p, 6 + R() * 4, R() < .5); }
       if (!a.k) { const [x, z] = q.world(a.lx, a.lz); p.x = x; p.z = z; p.y = q.pos.y; T = POSE.seat; }
-    }
-    if (!driving && p.act && p.act.s !== 'down' && p.act.s !== 'drag' && p.act.s !== 'exit' && Math.abs(me.y - p.y) < 1) { const x = p.x - me.x, z = p.z - me.z, r = Math.hypot(x, z), w = .62 * M; if (r < w && r > 1e-4) { p.x += x / r * (w - r); p.z += z / r * (w - r); } }
+    } else if (['kutish', 'minish', 'tushish', 'ketish'].includes(a.s)) { [T, v] = client(p, a, to, d, dt, turn); rate = 9; if (!p.live || !p.act) return; }
+    if (!driving && p.act && !['down', 'drag', 'exit', 'minish', 'tushish'].includes(p.act.s) && Math.abs(me.y - p.y) < 1) { const x = p.x - me.x, z = p.z - me.z, r = Math.hypot(x, z), w = .62 * M; if (r < w && r > 1e-4) { p.x += x / r * (w - r); p.z += z / r * (w - r); } }
     const e = 1 - Math.exp(-rate * dt); const robe = p.kind && T[4] > -.8 ? .35 : 1; for (let i = 0; i < 10; i++) p.P[i] += (T[i] * (i > 3 && i < 8 ? robe : 1) - p.P[i]) * e;      // ko'ylak va chopon ostidan tizza chiqib qolmasin
     p.v = damp(p.v, v, 9, dt); p.ph += p.v * dt * (p.v > 4 ? 1.6 : 2.35) * M / p.sc; p.sn = Math.sin(p.h); p.cs = Math.cos(p.h);
   }
@@ -6979,12 +7079,12 @@ function buildTraffic() {
 
   /* ── Chizish ro'yxati ── */
   function draw() {
-    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.body) k.body.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
+    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.body) k.body.count = 0; if (k.cab2) k.cab2.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
     const cx = camera.position.x, cz = camera.position.z;
     for (const n of npc) {
       if (!n.live || !seen(n.x, n.z, n.hl + .6)) continue;
       const d = Math.hypot(n.x - cx, n.z - cz), k = n.k, s = n.s, c = n.c, m = d < T.lod[0] ? k.mesh : k.far, i = put(m, n.x, n.y, n.z, s, c, M, n.pitch); if (i < 0) continue;
-      rgb(m.instanceColor, i, n.color); rgb(m.iB, i, TAIL[n.brake]); if (k.body) k.body.iB.array[put(k.body, n.x, n.y, n.z, s, c, M, n.pitch) * 3] = n.sign; if (m === k.mesh) put(k.pane, n.x, n.y, n.z, s, c, M, n.pitch);
+      rgb(m.instanceColor, i, n.color); rgb(m.iB, i, TAIL[n.brake]); if (k.body) k.body.iB.array[put(k.body, n.x, n.y, n.z, s, c, M, n.pitch) * 3] = n.sign; if (m === k.mesh) put(k.pane, n.x, n.y, n.z, s, c, M, n.pitch); if (n.taxi && d < 110) put(k.cab2, n.x, n.y, n.z, s, c, M, n.pitch);
       if (d < 75) { const o = shade.count; put(shade, n.x, n.y + .008, n.z, s, c, k.L * 1.25 * M, n.pitch, k.W * 1.55 * M); shade.instanceMatrix.array[o * 16 + 5] = M; }
       if (m === k.mesh) { const cp = Math.cos(n.pitch), sp = Math.sin(n.pitch); for (const m of n.crew) { const [x, y, z] = m.s, zz = (z * cp - y * sp) * M, j = put(seated, n.x + c * x * M + s * zz, n.y + (y * cp + z * sp) * M, n.z - s * x * M + c * zz, s, c, M, n.pitch); if (j < 0) break; rgb(seated.instanceColor, j, m.top); rgb(seated.iB, j, m.hair); } }
     }
@@ -7001,7 +7101,7 @@ function buildTraffic() {
       rgb(f.instanceColor, i, p.top); rgb(f.iB, i, p.low); f.iWalk.array[i * 2] = p.ph; f.iWalk.array[i * 2 + 1] = clamp(p.v / 1.5, 0, 1) * (p.v > 3 ? .85 : p.kind ? .3 : .5);
       if (d < 45) { const o = shade.count; if (put(shade, p.x, p.y + .007, p.z, 0, 1, .82 * M, 0, .95 * M) >= 0) shade.instanceMatrix.array[o * 16 + 5] = M; }
     }
-    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.body) flush(k.body); } flush(seated); flush(shade); folk.forEach(flush); acting.forEach(flush); aimMark();
+    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.body) flush(k.body); if (k.cab2) flush(k.cab2); } flush(seated); flush(shade); folk.forEach(flush); acting.forEach(flush); aimMark();
     const st = poles.map(p => light(p.s, now)).join(''); if (st !== lastState && poles.length) { lastState = st; bulbs.forEach(([g, j], i) => rgb(lamp.instanceColor, i, light(g, now) === j ? LAMP[j] : OFF[j])); lamp.instanceColor.needsUpdate = true; }
     for (const d of digits) {                      // sanagich: qizil va yashilda qolgan soniya
       if (Math.abs(d.x - camera.position.x) > 130 || Math.abs(d.z - camera.position.z) > 130) continue;
@@ -7024,7 +7124,7 @@ function buildTraffic() {
     let quota = jump ? 1e9 : 5;
     const RC = quality.npc[2], RP = quality.npc[3];
     npc.forEach((n, i) => { if (n.live && (i >= N || jump || dist(n, C) > RC + 14 || n.still > 5 && !n.red && dist(n, me) > 9 && !seen(n.x, n.z, 3) || n.still > 80)) n.live = false; if (!n.live && i < N && quota > 0) { quota--; placeCar(n, jump); } });
-    quota = jump ? 1e9 : 6; peds.forEach((p, i) => { if (p.live && (i >= P || jump || dist(p, C) > RP + 10)) p.live = false; if (!p.live && i < P && quota > 0) { quota--; placePed(p, jump); } });
+    quota = jump ? 1e9 : 6; peds.forEach((p, i) => { if (p.live && !p.vip && (i >= P || jump || dist(p, C) > RP + 10)) p.live = false; if (!p.live && i < P && quota > 0) { quota--; placePed(p, jump); } });
     ents = own.slice(); if (!driving && playing) ents.push(me); for (const n of npc) if (n.live) ents.push(n); for (const p of peds) if (p.live && p.road) ents.push(p.ent = Object.assign(p.ent ?? { ped: true, hw: p.hw, hl: p.hl }, { x: p.x, z: p.z, y: p.y ?? 0, s: p.sn, c: p.cs, v: 0 }));
     for (const n of npc) if (n.live) drive(n, dt); for (const p of peds) if (p.live) p.act ? perform(p, dt) : stroll(p, dt);
     draw();
@@ -7042,7 +7142,7 @@ function buildTraffic() {
   }
   const each = (x, z, r, fn) => { if (enabled) for (const n of npc) if (n.live && Math.abs(n.pos.x - x) < r && Math.abs(n.pos.z - z) < r) fn(n); };
   function clear() { enabled = false; for (const n of npc) n.live = false; for (const p of peds) p.live = false; draw(); }
-  return { take, retire, jackable, hold: n => { n.held = now + .25; }, drag, bail, target, strike, scare, begin, settle, run, get crew() { return crew(); }, get acting() { return acting; }, bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, foot, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
+  return { mine, hail, board, unboard, alight, yellow, take, retire, jackable, hold: n => { n.held = now + .25; }, drag, bail, target, strike, scare, begin, settle, run, get crew() { return crew(); }, get acting() { return acting; }, bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, foot, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
 }
 
 
@@ -7113,7 +7213,7 @@ const nav = (() => {
   const whole = t => cut(t, 0, t.len);
 
   function byCar(x, z, yaw, G, y) {
-    const { laneTrack, joint, track } = traffic, A = nearest(graph.start, x, z, yaw, y), B = nearest(graph.stop, G.x, G.z, undefined, G.y), of = (l, k) => graph.drive.filter(a => a.link === l && a[k]), ends = new Map(of(B.l, 'last').map(b => [b, project(laneTrack(b, 0), G.x, G.z)[1]]));
+    const { laneTrack, joint, track } = traffic, A = nearest(graph.start, x, z, yaw, y), B = G.arc ? { l: G.arc.link } : nearest(graph.stop, G.x, G.z, undefined, G.y), of = (l, k) => graph.drive.filter(a => a.link === l && a[k]), ends = new Map(of(B.l, 'last').filter(b => !G.arc || b === G.arc).map(b => [b, project(laneTrack(b, 0), G.x, G.z)[1]]));
     const cost = new Float64Array(graph.drive.length).fill(1e18), prev = new Array(graph.drive.length), h = heap(), w = a => N.cost[a.link.cls]; let best = 1e18, last = null, lastPrev = null;
     const finish = (b, c, p) => { if (c < best) { best = c; last = b; lastPrev = p; } }, start = new Map();
     for (const a of of(A.l, 'first')) {
@@ -7202,13 +7302,13 @@ const nav = (() => {
   function clear() { goal = path = step = null; arrows.visible = false; version++; flag(); visible(); }
 
   return {
-    color: COLOR, get goal() { return goal; }, get path() { return path; }, get at() { return at; }, get version() { return version; }, get step() { return step; }, get graph() { return graph ??= prepare(); }, ready() { graph ??= prepare(); }, plan, clear,
+    color: COLOR, project, get goal() { return goal; }, get path() { return path; }, get at() { return at; }, get version() { return version; }, get step() { return step; }, get graph() { return graph ??= prepare(); }, ready() { graph ??= prepare(); }, plan, clear,
     /* Belgi: bino ichi bo'lsa, yetib borish radiusi bino chetigacha kattalashadi; suv ustida bo'lsa, eng yaqin yo'lga suriladi */
-    set(x, z, name = '', reach = 0) {
+    set(x, z, name = '', reach = 0, more) {        // more: { arc — aynan shu polosada tugasin, hold — yetib kelganda o'zi o'chmasin }
       graph ??= prepare(); [x, z] = hold(x, z, N.edge);
       if (!name && graph.wet(x, z)) { const q = nearest(graph.walk, x, z); x = q.x; z = q.z; }
       const deck = OTP.at(x, z)?.walk ?? 0, y0 = deck + .1, y1 = deck + .6; let free = 0; if (pushOut(x, z, .15, y0, y1).hit) for (free = .5; free < 30; free += .5) { let ok = false; for (let i = 0; i < 16 && !ok; i++) ok = !pushOut(x + Math.cos(i / 8 * Math.PI) * free, z + Math.sin(i / 8 * Math.PI) * free, .15, y0, y1).hit; if (ok) break; }
-      const road = nearest(graph.stop, x, z, undefined, deck); goal = { x, z, y: groundAt(x, z, 99), name: name || (road.l.name && Math.hypot(road.x - x, road.z - z) < 14 ? road.l.name : ''), title: name || road.l.name || 'Belgilangan joy', free, r: Math.max(deck > .35 ? 3.4 : 2.2, free + 1.4, Math.min(reach, 18) * .75) };
+      const road = nearest(graph.stop, x, z, undefined, deck); goal = { x, z, y: groundAt(x, z, 99), name: name || (road.l.name && Math.hypot(road.x - x, road.z - z) < 14 ? road.l.name : ''), title: name || road.l.name || 'Belgilangan joy', free, r: Math.max(deck > .35 ? 3.4 : 2.2, free + 1.4, Math.min(reach, 18) * .75), ...more };
       route(); flag(); visible(); return goal;
     },
     /* Ikki xil yurish uchun masofa va taxminiy vaqt */
@@ -7225,7 +7325,8 @@ const nav = (() => {
       }
       const T = path?.t, rest = T ? T.len - at : far, leg = path?.leg ?? 0;
       const level = goal.y < 1 && o.pos.y < 1 || Math.abs(goal.y - o.pos.y) < 1.2;      // ko'prik tagidan o'tish yetib kelish emas
-      if (level && far < goal.r + (driving ? 2.5 : 0) || !driving && path?.wall && rest < 1.6 && leg < 34 || driving && rest < 3.2 && leg < goal.r + 9 && car.kmh < 60) { const n = goal.name; clear(); ovoz.ui('yetdi', .6); hud.say(n ? `Yetib keldingiz: ${n}` : 'Yetib keldingiz', 4.5); return; }
+      if (!goal.hold && (level && far < goal.r + (driving ? 2.5 : 0) || !driving && path?.wall && rest < 1.6 && leg < 34 || driving && rest < 3.2 && leg < goal.r + 9 && car.kmh < 60)) { const n = goal.name; clear(); ovoz.ui('yetdi', .6); hud.say(n ? `Yetib keldingiz: ${n}` : 'Yetib keldingiz', 4.5); return; }
+      if (goal.hold) beam.visible = Math.hypot(goal.x - camera.position.x, goal.z - camera.position.z) > beam.scale.x + 6;      // mijoz oldida to'xtaganda ustun ko'rinishni to'smaydi
       ground(); step = path?.steps.find(g => g.end > at + .2) ?? null; const total = metres(rest + leg);
       if (driving && step) banner(step.kind, metres(Math.max(0, step.s - at)), step.text[0].toUpperCase() + step.text.slice(1) + (step.name && step.kind !== 'orqa' ? `, ${step.name}` : ''), total);
       else if (driving && rest < 6 && leg >= goal.r + 9) banner('manzil', metres(far), "Yo'l shu yerda tugaydi, u yog'iga piyoda boring", total);
@@ -7337,7 +7438,7 @@ const ovoz = (() => {
       const bir = await open(D.bir), x = bir.getChannelData(0); let k = 0; for (let i = 0; i < tovush.SR * .24; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i;      // boshidagi belgi: har brauzerda mp3 biroz surilib ochiladi
       B.t0 = k / tovush.SR; B.bir = { buf: bir }; B.one = D.one; await rest();
       for (const n in tovush.motors) { B[n] = { buf: buffer(tovush.motors[n]()) }; await rest(); }
-      for (const [n, f] of [['shovqin', () => tovush.shovqin(2.3, 900, 90, 1)], ['shagal', tovush.shagal], ['signalbyd', () => tovush.karnay([415, 520], 1)], ['signaldamas', () => tovush.karnay([465], 1.3)], ['signalbus', () => tovush.karnay([290, 365], .7)], ['starter', tovush.starter], ['musht', () => tovush.zarba(150, 2.4, .20)], ['oyoq', () => tovush.zarba(105, 1.7, .26)], ['shuv', tovush.shuv], ['vokzal', () => tovush.jarang([76, 72, 67], .45, 1.8)], ['yetdi', () => tovush.jarang([67, 72, 76, 79], .13, 1.5)], ['yoqildi', () => tovush.jarang([74, 81], .11, .9)]]) { B[n] = { buf: buffer(f()) }; await rest(); }
+      for (const [n, f] of [['shovqin', () => tovush.shovqin(2.3, 900, 90, 1)], ['shagal', tovush.shagal], ['signalbyd', () => tovush.karnay([415, 520], 1)], ['signaldamas', () => tovush.karnay([465], 1.3)], ['signalbus', () => tovush.karnay([290, 365], .7)], ['starter', tovush.starter], ['musht', () => tovush.zarba(150, 2.4, .20)], ['oyoq', () => tovush.zarba(105, 1.7, .26)], ['shuv', tovush.shuv], ['vokzal', () => tovush.jarang([76, 72, 67], .45, 1.8)], ['yetdi', () => tovush.jarang([67, 72, 76, 79], .13, 1.5)], ['buyurtma', () => tovush.jarang([79, 86, 79, 86], .15, 1.1)], ['pul', () => tovush.jarang([84, 91], .07, .9)], ['yoqildi', () => tovush.jarang([74, 81], .11, .9)]]) { B[n] = { buf: buffer(f()) }; await rest(); }
       for (const n in D.halqa) { const [a, L, s] = D.halqa[n]; B[n] = { buf: await open(s), a, b: a + L }; await rest(); }
       B.ready = true; const g = tovush.musiqa(); let r; do { r = g.next(); await rest(); } while (!r.done); B.musiqa = { buf: buffer(r.value.x, r.value.rate) }; apply();
     } catch (e) { fail(e); }
@@ -7397,7 +7498,7 @@ const ovoz = (() => {
   const GEAR = [1000, 530, 325, 208, 132];       // Damas: 1 m/s ga to'g'ri keladigan aylanish
   let E = null, horn = null;
   function engineOn(q) {
-    const snd = q.spec.sound ?? q.kind, D = snd !== 'byd' || !!q.stolen, S = { damas: ['damasPast', 'damasBaland', 1400, 3800, 1], byd: ['bydPast', 'bydBaland', 1300, 3400, 1], dizel: ['dizel', 'dizel', 900, 1500, .46] }[snd], out = gain(1, G.dunyo), lp = low(900, out); E = { q, D, S, out, lp, rpm: D ? 300 : 700, gear: 0, cut: 0, hold: 0, t: 0, load: 0, a: loop(S[0], lp), b: loop(S[1], lp), c: loop('generator', lp), yol: loop('shovqin', out), shamol: loop('shovqin', out), shina: loop('chiyillash', out), tosh: loop('shagal', out) };
+    const snd = q.spec.sound ?? q.kind, D = snd !== 'byd' || !!q.k, S = { damas: ['damasPast', 'damasBaland', 1400, 3800, 1], byd: ['bydPast', 'bydBaland', 1300, 3400, 1], dizel: ['dizel', 'dizel', 900, 1500, .46] }[snd], out = gain(1, G.dunyo), lp = low(900, out); E = { q, D, S, out, lp, rpm: D ? 300 : 700, gear: 0, cut: 0, hold: 0, t: 0, load: 0, a: loop(S[0], lp), b: loop(S[1], lp), c: loop('generator', lp), yol: loop('shovqin', out), shamol: loop('shovqin', out), shina: loop('chiyillash', out), tosh: loop('shagal', out) };
     if (D) { if (q.stolen && !q.off) E.t = 1.3; else play('starter', { vol: .34 }); q.off = true; } else {
       play('yoqildi', { vol: .3 }); E.osc = [1, 2.02].map((k, i) => { const o = C.createOscillator(), g = gain(0, out); o.type = i ? 'triangle' : 'sine'; o.frequency.value = 150; o.connect(g); o.start(); return { o, g, k }; });
     }
@@ -7488,6 +7589,127 @@ const ovoz = (() => {
   return { prepare, scene, update, fight, ui, mute, settle, set, B, G, get ctx() { return C; }, get mode() { return mode; }, get motor() { return E; }, get voices() { return voices; }, get bed() { return bed; }, get live() { return live; }, get broken() { return broken; } };
 })();
 
+/* ════════════════════════════════════════════════════════════════════
+   14d. Taksi ishi: liniyaga chiqish, buyurtma, mijozni olish va eltish, yo'l haqi, yulduzcha, hamyon.
+   Buyurtma joylari trotuar bo'yidan olinadi: mijoz trotuarda, mashina to'xtaydigan joy uning yonidagi polosada
+   ════════════════════════════════════════════════════════════════════ */
+const taksi = (() => {
+  const T = CITY_CONFIG.taksi, KEY = 'urganch-hamyon', R = Math.random, any = a => a[(R() * a.length) | 0], $ = id => document.getElementById(id);
+  const purse = { pul: 0, safar: 0, ball: 0 }; try { const o = JSON.parse(localStorage.getItem(KEY)); for (const k in purse) if (o?.[k] >= 0 && Number.isFinite(o[k])) purse[k] = o[k]; } catch { /* ramkada xotira yopiq bo'lishi mumkin */ }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(purse)); } catch { /* shu safargagina amal qiladi */ } };
+  const money = n => `${Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, '\u202f')} so'm`, rating = () => (purse.safar ? purse.ball / purse.safar : 5).toFixed(1).replace('.', ','), clock = s => `${Math.max(0, s) / 60 | 0}:${String(Math.max(0, s) % 60 | 0).padStart(2, '0')}`;
+  let on = false, offer = null, job = null, wait = 0, plan = null, spots = null, sure = 0, now = 0, told = false, prev = 0, mutter = 0;
+
+  /* ── Joylar: { x, z — trotuardagi nuqta, h — yo'lga qaragan tomon, cx, cz, ch — to'xtash joyi, arc, title } ── */
+  function prepare() {
+    const by = new Map(), all = []; for (const a of nav.graph.drive) if (a.through && a.link.cls < 5 && !a.link.deep && !a.link.high) by.set(a.link, [...by.get(a.link) ?? [], a]);
+    const o = {}, c = {}; for (const [l, arcs] of by) for (const e of l.feet) {
+      const t = e.t[0]; for (let i = 0, n = Math.max(1, Math.floor(t.len / 14)); i < n; i++) {
+        traffic.onTrack(t, t.len * (i + .5) / n, o); const { x, z } = o; if (raisedAt(x, z) || pushOut(x, z, .14, .3 * M, 1.7 * M).hit || !within(x, z, 14)) continue;
+        for (const arc of arcs) {                  // trotuar shu polosaning o'ng tomonida bo'lsin
+          const lane = traffic.laneTrack(arc, 0), [d, s] = nav.project(lane, x, z); if (d > 4.5 || s < 2.4 || s > lane.len - 2.4) continue; traffic.onTrack(lane, s, c); if ((x - c.x) * -c.dz + (z - c.z) * c.dx < 0) continue;
+          all.push({ x, z, h: Math.atan2(c.x - x, c.z - z), cx: c.x, cz: c.z, ch: Math.atan2(c.dx, c.dz), arc, street: l.name, title: '' }); break;
+        }
+      }
+    }
+    const places = CITY_CONFIG.landmarks.map(l => { let best = null, near = l.r + 20; for (const s of all) { const d = Math.hypot(s.x - l.x, s.z - l.z) + (s.arc.link.cls > 3 ? 4 : 0); if (d < near && !fenced(s.x, s.z, s.cx, s.cz)) { near = d; best = s; } } return best && { ...best, title: l.name, mark: l.id }; }).filter(Boolean);
+    const homes = all.filter(s => s.street).map((s, i) => ({ ...s, title: `${s.street.replace(/[‘’ʻʼ]/g, "'")}, ${1 + i * 7 % 96}-uy` })); return { places, homes };
+  }
+  const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), goalOf = s => ({ x: s.cx, z: s.cz, y: 0, arc: s.arc });
+  function choose(from, [lo, hi], avoid) {         // yarmi mashhur joy, yarmi oddiy manzil
+    for (const list of R() < .6 ? [spots.places, spots.homes] : [spots.homes, spots.places]) { const ok = list.filter(s => { const d = Math.hypot(s.x - from.x, s.z - from.z); return d > lo && d < hi && s !== avoid && s.title !== avoid?.title; }); if (ok.length) return any(ok); }
+    return null;
+  }
+  const tier = q => T.cars[q.taxi ? 'Taksi' : q.spec.name] ?? 'Start', able = () => driving && !player.act && !car.spec.bus;
+  /* Buyurtma ikki kadrda tuziladi: har marshrut alohida kadrda hisoblanadi, o'yin qotmaydi */
+  function seek() {
+    spots ??= prepare(); if (!plan) { const from = choose(car.pos, T.near); if (!from) return null; const a = nav.plan(true, car, goalOf(from)); if (!a || a.t.len > T.near[1] * 2.4) return null; plan = { from, a }; return null; }
+    const { from, a } = plan; plan = null; const to = choose(from, T.far, from), b = to && nav.plan(true, { pos: { x: from.cx, z: from.cz, y: 0 }, heading: from.ch }, goalOf(to)); if (!b) return null;
+    const kind = R() < .5 ? 1 : R() < .15 ? 2 : 0, cls = tier(car), km = b.t.len / M / 1000, hot = R() < .18 ? 1.5 : 1;
+    return { from, to, cls, hot, kind, name: any([T.erkak, T.ayol, T.bobo][kind]), star: (4.2 + R() * .8).toFixed(1).replace('.', ','), way: a.t.len, len: b.t.len, fare: Math.round((T.base + T.km * km) * T.tarif[cls] * hot / 500) * 500, limit: b.t.len / M / T.pace + 30, left: T.offer };
+  }
+
+  /* ── Tomdagi chiroq: taksi bezagi yo'q mashinaga ham qo'yiladi ── */
+  const sign = new THREE.Mesh(taxiQuads(taxiSign()), null), ray = new THREE.Raycaster(), roof = new Map();
+  function wear() {
+    const q = on && driving && !car.spec.bus && !car.taxi ? car : null; if (!q) { if (!on || driving) sign.parent?.remove(sign); return; } if (sign.parent === q.shell) return; sign.material ??= traffic.yellow;
+    if (!roof.has(q.spec.name)) { q.root.updateMatrixWorld(true); const at = new THREE.Vector3(0, 4, -.1), hero = player.root; ray.set(q.shell.localToWorld(at), new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObjects(q.shell.children.filter(o => o !== hero), true)[0]; roof.set(q.spec.name, hit ? q.shell.worldToLocal(hit.point.clone()).y : q.spec.eye - .1); }
+    sign.position.set(0, roof.get(q.spec.name) - .01, -.1); q.shell.add(sign);
+  }
+
+  /* ── Buyurtma kartasi ── */
+  const box = $('taksi'), head = $('t-bosh'), price = $('t-narx'), text = $('t-matn'), bar = $('t-vaqt'), button = $('taksi-tugma'); let shown = '';
+  function card(state, a = '', b = '', c = '', k = -1) {
+    const id = [state, a, b, c].join('|'); if (id !== shown) { shown = id; box.hidden = !state; box.className = `hud ${state}`; head.textContent = a; price.textContent = b; text.textContent = c; document.body.classList.toggle('taklif', state === 'taklif'); document.body.classList.toggle('liniya', !!state); button.classList.toggle('lit', on); }
+    bar.style.transform = `scaleX(${k < 0 ? 0 : clamp(k, 0, 1).toFixed(3)})`;
+  }
+  const lines = (from, to) => `${from}\n${to}`;
+  function render() {
+    if (!on) return card('');
+    if (job) {
+      const j = job, d = metres(Math.max(0, (nav.path?.t.len ?? 0) - nav.at));
+      if (j.stage === 'yakun') return card('yakun', `+${money(j.sum)}`, '★'.repeat(j.stars) + '☆'.repeat(5 - j.stars), lines(j.word, `Hamyon: ${money(purse.pul)}, reyting ${rating()}`));
+      if (j.stage === 'borish') return card('ish', j.ped?.act?.s === 'minish' ? 'Mijoz minyapti' : 'Mijozga boring', money(j.fare), lines(`${j.name}, ★ ${j.star}`, j.near ? "Yonida to'xtang" : j.from.title));
+      return card('ish', "Yo'ldasiz", money(j.fare), lines(j.to.title, j.near ? "Shu yerda to'xtang" : j.t < j.limit ? `${d}, ${clock(j.limit - j.t)} qoldi` : `${d}, kechikyapsiz`), 1 - j.t / j.limit);
+    }
+    if (offer) return card('taklif', `${offer.hot > 1 ? 'Talab yuqori' : 'Yangi buyurtma'} · ${offer.cls}`, money(offer.fare), lines(`${offer.from.title} (${metres(offer.way)})`, `${offer.to.title} (${metres(offer.len)})`), offer.left / T.offer);
+    card('kutish', 'Liniyadasiz', money(purse.pul), driving ? `Buyurtma kutilmoqda, reyting ${rating()}` : "Buyurtma olish uchun mashinaga o'tiring");
+  }
+
+  /* ── Ish bosqichlari: borish → yolda → yakun ── */
+  const rest = () => { wait = lerp(...T.gap, R()); plan = null; };
+  function start() {
+    if (!offer || !able()) return; const o = offer; offer = null; job = { ...o, stage: 'borish', t: 0, hits: 0, away: 0, ped: null, near: false, patience: o.way / M / 6 + 70 }; ovoz.ui('ha', .6); lead(o.from);
+  }
+  const lead = s => { job.goal = nav.set(s.cx, s.cz, s.title, 0, { arc: s.arc, hold: true }); };
+  function decline() { if (!offer) return; offer = null; ovoz.ui('orqa', .4); rest(); }
+  function drop(why, bad) {                        // buyurtma bekor bo'ldi
+    const j = job, q = j.car; job = null; if (nav.goal === j.goal) nav.clear(); if (q) { const p = traffic.alight(q); if (!p && q.crew) q.crew = q.crew.filter(m => !m.vip); } if (j.ped?.live && j.ped.vip) { j.ped.vip = false; traffic.settle(j.ped); }
+    if (bad) { purse.safar++; purse.ball += 1; keep(); } hud.say(why, 4); ovoz.ui('orqa', .5); rest();
+  }
+  function finish() {
+    const j = job, late = (j.t - j.limit) / j.limit, stars = clamp(Math.round(5 - j.hits - (late > .6 ? 2 : late > .1 ? 1 : 0)), 1, 5), tip = stars === 5 && j.t < j.limit * .8 ? Math.round(j.fare * .2 / 500) * 500 : 0, to = j.to;
+    traffic.alight(j.car, [to.x, to.z]); if (nav.goal === j.goal) nav.clear();
+    Object.assign(j, { stage: 'yakun', t: 0, stars, sum: j.fare + tip, word: tip ? `Tez yetdik, rahmat! Choychaqa ${money(tip)}` : ['Boshqa chaqirmayman!', 'Ehtiyotroq haydash kerak edi', 'Yetib oldik, rahmat', 'Yaxshi haydadingiz, rahmat', 'Zoʻr haydadingiz, rahmat!'.replace('ʻ', "'")][stars - 1] });
+    purse.pul += j.sum; purse.safar++; purse.ball += stars; keep(); ovoz.ui('pul', .7);
+  }
+  function work(dt) {
+    const j = job; j.t += dt;
+    if (j.stage === 'yakun') { if (j.t > 5.5) { job = null; rest(); } return; }
+    if (nav.goal !== j.goal && !hud.mapOpen) { lead(j.stage === 'borish' ? j.from : j.to); hud.say("Buyurtma tugaguncha yo'l mijozga xizmat qiladi", 3); }
+    const spot = j.stage === 'borish' ? j.from : j.to, o = driving ? car : player, far = Math.hypot(o.pos.x - spot.x, o.pos.z - spot.z); j.near = far < 16 && able();
+    if (j.stage === 'borish') {
+      if (!j.ped && far < Math.min(46, quality.npc[3])) { j.ped = traffic.hail(spot.x, spot.z, spot.h, j.kind); }
+      const p = j.ped, s = p?.act?.s; if (p && !p.boarded && (!p.live || s !== 'kutish' && s !== 'minish')) { j.ped = null; return drop('Mijoz ketib qoldi', false); }
+      if (s === 'kutish' && able() && Math.hypot(car.pos.x - p.x, car.pos.z - p.z) < 5.6 && car.kmh < 4 && Math.abs(car.pos.y - p.y) < 1) { const q = car; q.crew ??= []; traffic.board(p, q, () => { if (job !== j) { q.crew = q.crew.filter(m => !m.vip); return; } p.boarded = false; Object.assign(j, { stage: 'yolda', t: 0, car: q, ped: null, near: false }); prev = q.shake; lead(j.to); hud.say(`${j.name}: Assalomu alaykum! ${j.to.title}gacha boramiz`, 4.5); }); }
+      else if (s === 'minish' && (p.act.q !== car || !driving || car.kmh > 9) && p.act.at === undefined) traffic.unboard(p);
+      if (j.t > j.patience && s !== 'minish') return drop("Mijoz kutib charchadi, buyurtma bekor bo'ldi", false);
+      return;
+    }
+    const q = j.car, mine = driving && car === q;
+    if (!mine || player.act) { j.away += dt; if (j.away > 1.2 && j.away - dt <= 1.2) hud.say('Mijoz mashinada kutib turibdi', 3); if (j.away > 25) return drop('Mijoz boshqa taksi chaqirdi', true); } else j.away = 0;
+    // Zarba: yulduzcha kamayadi, mijoz gapiradi. Yengil tegish sanalmaydi, 2 soniya ichidagi zarbalar bitta hodisa
+    const hit = q.shake - prev, loss = hit > .4 ? 1 : hit > .2 ? .5 : 0; prev = q.shake; mutter -= dt; if ((j.calm = (j.calm ?? 0) - dt) < 0) j.last = 0; if (loss) { if (loss > (j.last ?? 0)) { j.hits += loss - (j.last ?? 0); j.last = loss; } j.calm = 2; if (mutter < 0) { mutter = 4; hud.say(`${j.name}: ${any(['Voy, ehtiyot bo\'ling!', 'Sekinroq haydang, iltimos!', "Yo'lga qarang, qo'rqib ketdim!"])}`, 2.6); } }
+    if (mine && !player.act && far < 5.6 && q.kmh < 4) finish();
+  }
+
+  return {
+    get on() { return on; }, get job() { return job; }, get offer() { return offer; }, get purse() { return purse; }, get spots() { return spots ??= prepare(); }, start, decline,
+    toggle() {
+      if (job && job.stage !== 'yakun') { if (now - sure > 3.5) { sure = now; hud.say(`Buyurtmani bekor qilish uchun yana bir marta ${touch.on ? '«Taksi»ni' : 'T ni'} bosing`, 3.4); return; } sure = 0; return drop('Buyurtma bekor qilindi', !!job.car); }
+      if (!on && !able()) return hud.say(driving ? 'Avtobusda taksi ishlab bo\'lmaydi' : "Taksi ishlash uchun mashinaga o'tiring", 2.4);
+      on = !on; offer = null; told = true; rest(); if (on) wait = 1.6; ovoz.ui(on ? 'ha' : 'orqa', .5); wear(); render(); if (on) hud.say(`Taksi: ${tier(car)} tarifi. Buyurtma kelishini kuting`, 2.6);
+    },
+    update(dt) {
+      now += dt; if (!told && driving && !player.act && !car.spec.bus && !nav.goal && !hud.busy && (wait -= dt) < -2.5) { told = true; hud.say(touch.on ? "«Taksi» tugmasini bosing: odam tashib, pul ishlang" : 'T — taksi: odam tashib, pul ishlang', 5); }
+      if (!on) return; wear();
+      if (job) work(dt); else if (offer) { if ((offer.left -= dt) < 0) { offer = null; hud.say("Buyurtma boshqa haydovchiga o'tdi", 2.4); rest(); } else if (!able()) decline(); }
+      else if (able() && (wait -= dt) < 0) { offer = seek(); if (offer) ovoz.ui('buyurtma', .75); else wait = plan ? .02 : .4; }
+      render();
+    },
+  };
+})();
+tap('taksi-tugma', () => taksi.toggle()); tap('t-ha', () => taksi.start()); tap('t-yoq', () => taksi.decline());
 /* ════════════════════════════════════════════════════════════════════
    14. Kamera — 3-shaxs, binoga kirib ketmaydi, tezlikda orqaga siljiydi
    ════════════════════════════════════════════════════════════════════ */
@@ -7699,6 +7921,7 @@ const hud = (() => {
     title(text) { place.textContent = text; place.classList.add('on'); placeUntil = now + 2.6; },
     pain() { zarb.classList.remove('on'); void zarb.offsetWidth; zarb.classList.add('on'); },
     fallen(on) { $('yiqildi').classList.toggle('on', on); },
+    get busy() { return now < sayUntil; },
     say(text, sec) { hint.textContent = text; hint.style.visibility = 'visible'; sayUntil = now + sec; },
     update(dt) {
       now += dt; clock -= dt;
@@ -7850,7 +8073,7 @@ function frame(ms) {
     c.mesh.visible = near && !!c.ready;
     if (c.lod) c.mesh.geometry = c.lod[d < quality.lod ? 0 : 1];
   }
-  if (playing) { nav.update(dt); hud.update(dt); if (raw < .5) watchFps(raw); ovoz.update(dt); } else rig.still = fresh < FRESH ? 0 : rig.still + 1;      // start atrofi videokartaga yuklanib bo'lguncha
+  if (playing) { nav.update(dt); taksi.update(dt); hud.update(dt); if (raw < .5) watchFps(raw); ovoz.update(dt); } else rig.still = fresh < FRESH ? 0 : rig.still + 1;      // start atrofi videokartaga yuklanib bo'lguncha
   renderer.render(scene, camera);
 }
 
@@ -7909,13 +8132,13 @@ async function boot() {
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic);
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); hud.drawBase(); nav.ready(); });
   const { spawn } = CITY_CONFIG, back = resumeSpot();
-  car = new Car('byd', back?.car ? back : spawn.byd); new Car('damas', spawn.damas); player = new Player(spawn.player); player.animate(1, 0); input.yaw = spawn.player.yaw * DEG;
+  car = new Car('byd', back?.car ? back : spawn.byd); new Car('damas', spawn.damas); traffic.mine('Cobalt', spawn.taksi, { name: 'Taksi', icon: '#ffcc00' }); player = new Player(spawn.player); player.animate(1, 0); input.yaw = spawn.player.yaw * DEG;
   if (back) { const [x, z] = back.car ? car.world(car.spec.halfW + .8, 0) : [back.x, back.z]; player.pos.set(x, 0, z); input.yaw = back.yaw * DEG; }
   for (const r of [player.root, ...cars.map(q => q.root)]) r.traverse(o => { if (o.castShadow) { o.userData.live = true; o.castShadow = quality.live; } });
   markOpaque(scene); updateCamera(0); updateShadow(); traffic.update(0);
   do { gone.redo = false; await warmUp(k => gameMenu.status(`Grafika tayyorlanmoqda… ${Math.round(k * 100)}%`, .5 + k * .5)); while (gone.now) await new Promise(r => setTimeout(r, 200)); } while (gone.redo);
   gone.loaded = true; gameMenu.ready(back ? 'Davom etish' : undefined);
-  window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, nav, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
+  window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, nav, taksi, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); }); ovoz.prepare();
 }
 boot().catch(err => {

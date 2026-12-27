@@ -165,6 +165,7 @@ const hud = (() => {
     title(text) { place.textContent = text; place.classList.add('on'); placeUntil = now + 2.6; },
     pain() { zarb.classList.remove('on'); void zarb.offsetWidth; zarb.classList.add('on'); },
     fallen(on) { $('yiqildi').classList.toggle('on', on); },
+    get busy() { return now < sayUntil; },
     say(text, sec) { hint.textContent = text; hint.style.visibility = 'visible'; sayUntil = now + sec; },
     update(dt) {
       now += dt; clock -= dt;

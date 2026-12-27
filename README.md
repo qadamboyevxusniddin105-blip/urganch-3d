@@ -16,6 +16,7 @@ Urganch markazining (2,8 × 2,8 km) va unga g'arbdan tutash mahallaning (UrDU, D
 | F | mashinaga o'tirish / tushish; ko'chadagi mashina yonida bosilsa, haydovchini tushirib, mashinani oladi |
 | Q yoki sichqoncha chap tugmasi | urish: ketma-ket bosilsa chap qo'l, o'ng qo'l, tepki |
 | E | mashina signali |
+| T | mashinada: taksi ishini boshlash / tugatish. Buyurtma kelsa, Y — qabul qilish, N — rad etish |
 | M | katta xarita, yo'l ko'rsatkich |
 | G | grafika rejimi: Yengil / Tez / O'rtacha / Chiroyli |
 | Esc | menyu, o'yin to'xtab turadi |
@@ -32,6 +33,7 @@ Urganch markazining (2,8 × 2,8 km) va unga g'arbdan tutash mahallaning (UrDU, D
 | Ekranning o'ngi | kamerani burish |
 | Gaz, Tormoz, Drift | mashinada chiqadi, Tormoz to'xtagach orqaga yuradi |
 | Signal | mashinada chiqadi, bosib turilsa chalinadi |
+| Taksi | mashinada chiqadi: taksi ishini boshlash / tugatish; buyurtma kartasidagi tugmalar bilan qabul yoki rad qilinadi |
 | BYDga (Damasga) o'tirish / Tushish | mashina yonida chiqadi |
 | Cobaltni (Nexiani, Avtobusni…) olish | ko'chadagi mashina yonida chiqadi: haydovchini tushirib, o'zingiz o'tirasiz |
 | Urish | piyoda yurganda chiqadi, ketma-ket bosilsa kombo |
@@ -72,6 +74,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20g-panjara` | Amir Temur bog'i va UrDU hududini o'ragan panjara |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
+| `21c-taksi-bezagi`, `24b-taksi` | taksi yozuvi va tomdagi chiroq; buyurtma, yo'l haqi, reyting va hamyon |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
 | `src/malumot/`, `src/rasm/` | xarita va ovoz ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
@@ -139,6 +142,17 @@ Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar 
 **Mashina olish.** Ko'chadagi yetti modelning hammasini (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico, avtobus) olsa bo'ladi. Yaqin borib F (telefonda «…ni olish») bosilsa, haydovchi to'xtaydi, qahramon eshik oldiga aylanib boradi, uni ochib, haydovchini yoqasidan tortib tushiradi va o'zi o'tiradi. Eshikkacha qayta bosilsa, bekor bo'ladi. Yo'lovchilar narigi eshikdan chiqib qochadi, avtobusdagilar joyida qoladi. Eshik oldi devor yoki boshqa mashina bilan to'silgan bo'lsa, «joy tor» deydi. Har modelning tezlanishi, eng katta tezligi, burilishi, motor ovozi va signali o'ziniki (`CITY_CONFIG` ichidagi model qatorida `drive`). Tashlab ketilgan mashina 75 birlikdan uzoqda va ko'rinmay qolsa, yo'qoladi.
 
 **Mushtlashish.** Zarbalar `CITY_CONFIG.blows` da: davomiyligi, tegadigan lahzasi, masofasi va kuchi. Qahramon eng yaqin odamga o'zi buriladi, raqib tepasidagi belgi yashildan qizilga o'tib boradi. Odamlar chekinadi, yiqiladi, turib qochadi; erkaklarning yarmi qaytarib uradi, bir vaqtda ko'pi bilan uchtasi. Atrofdagilar qochadi. Kichik xarita ostidagi qizil chiziq qahramonning joni: 6 soniya tegilmasa, tiklanadi. Tugasa, «Yiqildingiz» chiqadi va qahramon shu joyda qayta turadi. O'yinda qon va o'lim yo'q, bolalarga zarba tegmaydi.
+
+## Taksi ishi
+
+Avtobusdan boshqa istalgan mashinada T (telefonda «Taksi») bosilsa, liniyaga chiqiladi. Buyurtma kartasida mijozning joyi, manzil, masofalar va narx turadi, o'ylashga 16 soniya beriladi. Qabul qilingach, navigator mijozga olib boradi. Mijoz trotuarda kutadi, 15 metrcha yaqinida to'xtasangiz, o'zi kelib old o'ng eshikdan minadi. Manzilda to'xtasangiz, tushadi va haqini to'laydi.
+
+- **Narx:** (6 000 + 2 200 so'm × km) × tarif. Start ×1 (Damas, Nexia, Matiz, Tico), Komfort ×1,3 (Cobalt, Gentra, o'yin boshidagi taksi), Biznes ×1,8 (BYD, Malibu). Ba'zan «Talab yuqori» chiqib, narx yana 1,5 barobar oshadi.
+- **Yulduzcha:** 5 tadan boshlanadi, har qattiq zarba bittasini, o'rtachasi yarmini, kechikish 1–2 tasini oladi. 5 yulduz bilan tez yetkazilsa, 20% choychaqa bor.
+- **Bekor qilish:** T ikki marta bosiladi. Mijoz mashinada bo'lsa yoki uni 25 soniyadan ko'p tashlab ketsangiz, reytingga 1 yulduz yoziladi.
+- **Hamyon** va reyting brauzerda saqlanadi (`localStorage`, `urganch-hamyon`).
+
+Sozlamalari `CITY_CONFIG.taksi` da. Manzillar trotuarlar grafidan olinadi: 29 ta mashhur joy va 2 770 ta oddiy ko'cha nuqtasi (uy raqamlari o'ylab topilgan). Ko'chadagi Cobalt, Nexia va Gentralarning beshdan biri taksi. Bu Yandex kompaniyasining rasmiy o'yini emas.
 
 ## Ovoz
 

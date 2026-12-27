@@ -13,13 +13,14 @@ const input = {
 let playing = false;
 addEventListener('keydown', e => {
   if (!playing) return;
-  if (/^(Arrow|Space|Key[WASDFMHGCEOQ]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+  if (/^(Arrow|Space|Key[WASDFMHGCEOQTYN]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'KeyF') toggleCar();
   if (e.code === 'Space') player.jump();
   if (e.code === 'KeyC') player.squat();
   if (e.code === 'KeyQ') player.punch();
+  if (e.code === 'KeyT') taksi.toggle(); if (e.code === 'KeyY' || e.code === 'Enter') taksi.start(); if (e.code === 'KeyN') taksi.decline();
   if (e.code === 'KeyM' || e.code === 'Escape' && hud.mapOpen) hud.toggleMap(); else if (e.code === 'Escape') gameMenu.pause();
   if (e.code === 'KeyG') nextTier();
   if (e.code === 'KeyO') hud.say(ovoz.mute() ? "Ovoz o'chirildi" : 'Ovoz yoqildi', 1.6);

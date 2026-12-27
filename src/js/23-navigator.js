@@ -65,7 +65,7 @@ const nav = (() => {
   const whole = t => cut(t, 0, t.len);
 
   function byCar(x, z, yaw, G, y) {
-    const { laneTrack, joint, track } = traffic, A = nearest(graph.start, x, z, yaw, y), B = nearest(graph.stop, G.x, G.z, undefined, G.y), of = (l, k) => graph.drive.filter(a => a.link === l && a[k]), ends = new Map(of(B.l, 'last').map(b => [b, project(laneTrack(b, 0), G.x, G.z)[1]]));
+    const { laneTrack, joint, track } = traffic, A = nearest(graph.start, x, z, yaw, y), B = G.arc ? { l: G.arc.link } : nearest(graph.stop, G.x, G.z, undefined, G.y), of = (l, k) => graph.drive.filter(a => a.link === l && a[k]), ends = new Map(of(B.l, 'last').filter(b => !G.arc || b === G.arc).map(b => [b, project(laneTrack(b, 0), G.x, G.z)[1]]));
     const cost = new Float64Array(graph.drive.length).fill(1e18), prev = new Array(graph.drive.length), h = heap(), w = a => N.cost[a.link.cls]; let best = 1e18, last = null, lastPrev = null;
     const finish = (b, c, p) => { if (c < best) { best = c; last = b; lastPrev = p; } }, start = new Map();
     for (const a of of(A.l, 'first')) {
@@ -154,13 +154,13 @@ const nav = (() => {
   function clear() { goal = path = step = null; arrows.visible = false; version++; flag(); visible(); }
 
   return {
-    color: COLOR, get goal() { return goal; }, get path() { return path; }, get at() { return at; }, get version() { return version; }, get step() { return step; }, get graph() { return graph ??= prepare(); }, ready() { graph ??= prepare(); }, plan, clear,
+    color: COLOR, project, get goal() { return goal; }, get path() { return path; }, get at() { return at; }, get version() { return version; }, get step() { return step; }, get graph() { return graph ??= prepare(); }, ready() { graph ??= prepare(); }, plan, clear,
     /* Belgi: bino ichi bo'lsa, yetib borish radiusi bino chetigacha kattalashadi; suv ustida bo'lsa, eng yaqin yo'lga suriladi */
-    set(x, z, name = '', reach = 0) {
+    set(x, z, name = '', reach = 0, more) {        // more: { arc — aynan shu polosada tugasin, hold — yetib kelganda o'zi o'chmasin }
       graph ??= prepare(); [x, z] = hold(x, z, N.edge);
       if (!name && graph.wet(x, z)) { const q = nearest(graph.walk, x, z); x = q.x; z = q.z; }
       const deck = OTP.at(x, z)?.walk ?? 0, y0 = deck + .1, y1 = deck + .6; let free = 0; if (pushOut(x, z, .15, y0, y1).hit) for (free = .5; free < 30; free += .5) { let ok = false; for (let i = 0; i < 16 && !ok; i++) ok = !pushOut(x + Math.cos(i / 8 * Math.PI) * free, z + Math.sin(i / 8 * Math.PI) * free, .15, y0, y1).hit; if (ok) break; }
-      const road = nearest(graph.stop, x, z, undefined, deck); goal = { x, z, y: groundAt(x, z, 99), name: name || (road.l.name && Math.hypot(road.x - x, road.z - z) < 14 ? road.l.name : ''), title: name || road.l.name || 'Belgilangan joy', free, r: Math.max(deck > .35 ? 3.4 : 2.2, free + 1.4, Math.min(reach, 18) * .75) };
+      const road = nearest(graph.stop, x, z, undefined, deck); goal = { x, z, y: groundAt(x, z, 99), name: name || (road.l.name && Math.hypot(road.x - x, road.z - z) < 14 ? road.l.name : ''), title: name || road.l.name || 'Belgilangan joy', free, r: Math.max(deck > .35 ? 3.4 : 2.2, free + 1.4, Math.min(reach, 18) * .75), ...more };
       route(); flag(); visible(); return goal;
     },
     /* Ikki xil yurish uchun masofa va taxminiy vaqt */
@@ -177,7 +177,8 @@ const nav = (() => {
       }
       const T = path?.t, rest = T ? T.len - at : far, leg = path?.leg ?? 0;
       const level = goal.y < 1 && o.pos.y < 1 || Math.abs(goal.y - o.pos.y) < 1.2;      // ko'prik tagidan o'tish yetib kelish emas
-      if (level && far < goal.r + (driving ? 2.5 : 0) || !driving && path?.wall && rest < 1.6 && leg < 34 || driving && rest < 3.2 && leg < goal.r + 9 && car.kmh < 60) { const n = goal.name; clear(); ovoz.ui('yetdi', .6); hud.say(n ? `Yetib keldingiz: ${n}` : 'Yetib keldingiz', 4.5); return; }
+      if (!goal.hold && (level && far < goal.r + (driving ? 2.5 : 0) || !driving && path?.wall && rest < 1.6 && leg < 34 || driving && rest < 3.2 && leg < goal.r + 9 && car.kmh < 60)) { const n = goal.name; clear(); ovoz.ui('yetdi', .6); hud.say(n ? `Yetib keldingiz: ${n}` : 'Yetib keldingiz', 4.5); return; }
+      if (goal.hold) beam.visible = Math.hypot(goal.x - camera.position.x, goal.z - camera.position.z) > beam.scale.x + 6;      // mijoz oldida to'xtaganda ustun ko'rinishni to'smaydi
       ground(); step = path?.steps.find(g => g.end > at + .2) ?? null; const total = metres(rest + leg);
       if (driving && step) banner(step.kind, metres(Math.max(0, step.s - at)), step.text[0].toUpperCase() + step.text.slice(1) + (step.name && step.kind !== 'orqa' ? `, ${step.name}` : ''), total);
       else if (driving && rest < 6 && leg >= goal.r + 9) banner('manzil', metres(far), "Yo'l shu yerda tugaydi, u yog'iga piyoda boring", total);

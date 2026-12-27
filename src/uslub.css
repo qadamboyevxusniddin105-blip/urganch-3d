@@ -37,6 +37,15 @@ body.play #place.on{opacity:1}
 #nav{left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:min(430px,calc(100vw - 40px));padding:9px 16px 9px 9px;border-radius:14px;background:#0b2f45eb}
 #nav[hidden]{display:none}#nav i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:10px;background:#a63dff}#nav svg{width:32px;height:32px;stroke-width:2.8;transition:transform .15s}
 #nav b{display:block;font:400 25px/1.05 "Russo One",Rubik,sans-serif;font-variant-numeric:tabular-nums}#nav p{margin:2px 0 0;font-size:14px;line-height:1.25}#nav small{align-self:flex-start;margin-left:auto;padding:4px 0 0 8px;font-size:13px;line-height:1;white-space:nowrap;color:#cfe0e8}
+/* ── Taksi kartasi ── */
+#taksi{left:20px;top:20px;width:330px;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline;padding:19px 16px 13px;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#0c0c0c 0 25%,#fc0 0 50%) 0 0/12px 12px repeat-x,#0b2f45eb;background-size:12px 12px,auto;background-repeat:repeat-x,repeat}
+#taksi[hidden]{display:none}#t-bosh{font-weight:700;font-size:15px;line-height:1.2}#t-narx{font:400 21px/1.1 "Russo One",Rubik,sans-serif;color:#fc0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#t-matn{grid-column:1/-1;margin:3px 0 0;white-space:pre-line;font-size:14.5px;line-height:1.38;color:#dfeaf0}#taksi.taklif #t-matn::first-line{color:#fff}
+#t-tugma{grid-column:1/-1;display:none;grid-template-columns:1fr 1.35fr;gap:8px;margin-top:9px}.taklif #t-tugma{display:grid}
+#t-tugma button{height:42px;padding:0 8px;border:0;border-radius:9px;background:#1c4d6b;color:var(--paper);font:700 14.5px/1 Rubik,sans-serif;cursor:pointer}#t-tugma #t-ha{background:#fc0;color:var(--ink)}#t-tugma kbd{margin-left:5px;padding:3px 6px;font-size:12px}#t-tugma #t-ha kbd{background:var(--ink);color:var(--paper)}
+#t-vaqt{position:absolute;left:0;right:0;bottom:0;height:4px;background:#fc0;transform-origin:0 50%;transform:scaleX(0)}
+#taksi.yakun #t-bosh{font:400 21px/1.1 "Russo One",Rubik,sans-serif;color:#fc0}#taksi.yakun #t-narx{font:500 19px/1 Rubik,sans-serif;letter-spacing:.06em}
+@media(max-width:1130px){html:not(.touch) .nav #taksi{top:104px}}
 /* ── Bosh menyu: rasmli fon, chapda ro'yxat ── */
 @font-face{font-family:Menyu;src:url(data:font/woff2;base64,@@rasm/menyu.woff2@@) format("woff2")}
 #menu{position:fixed;inset:0;z-index:5;overflow:hidden;background:#c6daa4;--w:clamp(236px,27vw,430px);transition:opacity .45s,visibility 0s}
@@ -121,6 +130,10 @@ body.play #place.on{opacity:1}
 #pad #hand{display:none;right:calc(var(--sr) + 94px);bottom:calc(var(--sb) + 98px);width:94px;height:50px;border-radius:25px}
 .drive #pad #hand{display:grid}
 #pad #horn{display:none;left:var(--sl);bottom:calc(var(--sb) + 102px);width:88px;height:46px;border-radius:23px}.drive #pad #horn{display:grid}
+#pad #taksi-tugma{display:none;left:calc(var(--sl) + 100px);bottom:calc(var(--sb) + 102px);width:88px;height:46px;border-radius:23px}.drive #pad #taksi-tugma{display:grid}#pad #taksi-tugma.lit{border-color:#fc0;background:#fc0;color:var(--ink);text-shadow:none}
+.touch #taksi{left:auto;right:var(--sr);top:calc(var(--st) + 52px);width:min(292px,38vw);padding:13px 12px 9px;gap:2px 8px;background-size:8px 8px,auto}.touch #t-bosh{font-size:13px}.touch #t-narx{font-size:17px}.touch #t-matn{margin-top:2px;font-size:12.5px;line-height:1.32}
+.touch #t-matn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.touch #t-tugma{margin-top:6px;pointer-events:auto;touch-action:none}.touch #t-tugma button{height:42px;font-size:13.5px}.touch #t-tugma kbd{display:none}.touch #taksi.yakun #t-bosh{font-size:17px}.touch #taksi.yakun #t-narx{font-size:15px}
+.touch .liniya #hint{top:auto;bottom:calc(var(--sb) + 2px);max-width:calc(100vw - 470px);padding:8px 14px;font-size:14px}.liniya #place{font-size:24px}.touch .liniya #place{visibility:hidden}.touch .taklif #ride{visibility:hidden}
 #pad #ride{right:var(--sr);bottom:calc(var(--sb) + 150px);height:56px;padding:0 24px;border:0;border-radius:30px;background:var(--sun);color:var(--ink);font-size:17px;text-shadow:none;box-shadow:0 6px 20px #0006}
 .drive #pad #ride{bottom:calc(var(--sb) + 136px);height:46px;min-width:80px;padding:0 12px;border:2px solid #ffffffa6;background:#07283ca6;color:var(--paper);font-size:14px;box-shadow:none}
 #pad #ride[hidden]{display:none}
@@ -145,9 +158,10 @@ body.play #place.on{opacity:1}
   .touch #place{top:calc(var(--st) + 150px);left:var(--sl);right:var(--sr);max-width:none;text-align:center}.touch #hint{top:calc(var(--st) + 220px)}
   .touch #nav{top:calc(var(--st) + 116px);right:var(--sr);max-width:none}.touch .nav #place{top:calc(var(--st) + 186px)}
   #trip button{flex:1 1 40%}
+  .touch #taksi{left:var(--sl);right:var(--sr);top:calc(var(--st) + 190px);width:auto}.touch .liniya #hint{top:calc(var(--st) + 330px);bottom:auto;max-width:calc(100vw - 36px)}
 }
 @media(orientation:landscape) and (max-height:480px){
   body:not(.drive) #pad #ride{right:calc(var(--sr) + 88px);bottom:calc(var(--sb) + 88px);height:50px}
 }
-@media(max-width:440px){#burish{gap:8px}#pad #burish button{width:66px;height:84px}}
+@media(max-width:440px){#pad #taksi-tugma{left:calc(var(--sl) + 78px);width:66px}#pad #horn{width:66px}#burish{gap:8px}#pad #burish button{width:66px;height:84px}}
 @media(max-width:385px){#burish{gap:6px}#pad #burish button{width:58px}#burish svg{width:38px}}

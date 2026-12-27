@@ -32,6 +32,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
   <div id="stick"><i></i></div>
   <div id="burish"><button id="chap" aria-label="Chapga burish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4L7 12l8.5 8"/></svg></button><button id="ong" aria-label="O'ngga burish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4L17 12l-8.5 8"/></svg></button></div>
   <button id="horn" data-hold="signal">Signal</button>
+  <button id="taksi-tugma">Taksi</button>
   <button id="hand" data-hold="hand">Drift</button>
   <button id="brake" class="pedal" data-hold="brake">Tormoz</button>
   <button id="gas" class="pedal" data-hold="gas">Gaz</button>
@@ -50,6 +51,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
   <kbd>Q</kbd><p>urish (yoki sichqoncha chap tugmasi)</p>
   <kbd>F</kbd><p>mashinaga chiqish / tushish, olib qo'yish</p>
   <kbd>E</kbd><p>mashina signali</p>
+  <kbd>T</kbd><p>taksi ishini boshlash / tugatish</p>
   <kbd>M</kbd><p>xarita, yo'l ko'rsatkich</p>
   <kbd>G</kbd><p>grafika: <span id="fps"></span></p>
   <kbd>O</kbd><p>ovozni o'chirish / yoqish</p>
@@ -61,6 +63,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
 <div class="hud" id="mini"><canvas width="464" height="336"></canvas><div id="jon" hidden><i></i></div><div id="street"></div></div>
 <div id="zarb"></div><div id="yiqildi" aria-live="polite">Yiqildingiz</div>
 <div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
+<div class="hud" id="taksi" role="status" hidden><b id="t-bosh"></b><b id="t-narx"></b><p id="t-matn"></p><div id="t-tugma"><button id="t-yoq">Rad etish <kbd>N</kbd></button><button id="t-ha">Qabul qilish <kbd>Y</kbd></button></div><i id="t-vaqt"></i></div>
 <div class="hud" id="nav" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></i><div><b></b><p></p></div><small></small></div>
 <div id="big"><canvas width="1" height="1" aria-label="Shahar xaritasi: joyni bossangiz, yo'l chiziladi"></canvas><button id="closeMap">Yopish</button>
   <div id="zoom"><button id="zin" aria-label="Kattalashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Kichraytirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zme" aria-label="Turgan joyim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 20l7-4 7 4z"/></svg></button></div>
@@ -84,6 +87,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
       <kbd>Shift</kbd><span>tez yugurish</span><kbd>Probel</kbd><span>sakrash / qo'l tormozi</span>
       <kbd>C</kbd><span>o'tirish / turish</span><kbd>F</kbd><span>mashinaga o'tirish / tushish, haydovchini tushirib olish</span>
       <kbd>Q</kbd><span>urish, yoki sichqonchaning chap tugmasi</span>
+      <kbd>T</kbd><span>mashinada: taksi ishi. Buyurtma kelsa, Y — olish, N — rad etish</span>
       <kbd>E</kbd><span>mashina signali</span><kbd>O</kbd><span>ovozni o'chirish / yoqish</span>
       <kbd>M</kbd><span>xarita: joyni belgilang, yo'l chiziladi</span><kbd>Esc</kbd><span>shu menyuga qaytish</span>
     </div>
@@ -93,6 +97,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
       <b>Ekranning o'ngi</b><span>kamerani burish</span>
       <b>Urish</b><span>ketma-ket bossangiz: chap, o'ng, tepki</span>
       <b>Mashina yonida</b><span>«… olish» tugmasi haydovchini tushiradi</span>
+      <b>Taksi</b><span>mashinada: buyurtma oling, mijozni eltib, pul ishlang</span>
       <b>Kichik xarita</b><span>bosing, joyni belgilang — yo'l chizib beradi</span>
       <b>Menyu</b><span>o'ng yuqoridagi tugma: o'yin to'xtab turadi</span>
     </div><button class="ort">Orqaga</button></section>
@@ -104,7 +109,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
     <button class="ort">Orqaga</button></section>
   <section class="oyna" id="haqida" aria-labelledby="h-h" hidden><h2 id="h-h">Haqida</h2>
     <p>Urganch markazining 2,8 × 2,8 km qismi. Ko'chalar, binolar, Shovot kanali va maydon ostidagi tunnel haqiqiy xaritadagi joyida turadi.</p>
-    <p>Xarita ma'lumoti: © OpenStreetMap hissadorlari, Overture Maps (ODbL).</p><button class="ort">Orqaga</button></section>
+    <p>Xarita ma'lumoti: © OpenStreetMap hissadorlari, Overture Maps (ODbL).</p><p>Taksi ishi shu o'yin uchun o'ylab topilgan. Yandex Go yozuvi ko'chadagi taksilarga o'xshashi uchungina, o'yinning Yandex kompaniyasiga aloqasi yo'q.</p><button class="ort">Orqaga</button></section>
   <p id="load" role="status"><span>Shahar qurilmoqda…</span><i></i></p>
   <p id="osm">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, Overture Maps</p>
 </div>
