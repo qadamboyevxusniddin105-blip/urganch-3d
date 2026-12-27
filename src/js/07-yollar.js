@@ -292,7 +292,7 @@ function buildRoadNetwork() {
   occupancy.line([[92, -128], [125, -127]], 24); occupancy.line([[80, -66], [98, -66]], 22);
   plaza.quad([57, 397], [57, 428], [182, 431], [182, 403]);
   // Vokzal oldi: ikki xizmat yo'li orasi yaxlit g'isht, maysazorlar o'rni ochiq qoladi
-  const gisht = new FlatLayer(.72); gisht.poly(XOR.sahn.map(p => XOR.world(...p))); { const R = g => g.map(p => VOKZAL.world(...p)); gisht.poly(R([[-73.8, 11], [63.6, 11], [62.7, 77.2], [-72, 76]]), VOKZAL.lawns.map(R)); for (const g of VOKZAL.extra) lawn.poly(R(g)); }
+  const gisht = new FlatLayer(.72), tosh = new FlatLayer(.72); gisht.poly(XOR.sahn.map(p => XOR.world(...p))); { const R = g => g.map(p => VOKZAL.world(...p)); gisht.poly(R([[-73.8, 11], [63.6, 11], [62.7, 77.2], [-72, 76]]), VOKZAL.lawns.map(R)); for (const g of VOKZAL.extra) lawn.poly(R(g)); }
   occupancy.fill([[84, -152], [118, -152], [120, -108], [101, -88], [82, -108]]);
   occupancy.fill([[90, 402], [150, 402], [152, 432], [88, 430]]);
 
@@ -324,6 +324,9 @@ function buildRoadNetwork() {
   // Tibbiyot instituti hovlisi: sahn, old maysalar (suratdagi qiya burchaklari bilan), yon va orqa ko'kalamzor
   { const T = r => front('tibbiyot', r), beds = [[[-23.7, 1.7], [-7, 2.1], [-6.8, 6.3], [-8.5, 10.2], [-23.7, 10.2]], [[11.8, 2.3], [32.2, 2.6], [32.2, 10.2], [11.3, 10.2], [9.6, 5.1]], [[37.8, 2.6], [47.2, 1.2], [47.2, -12.8], [83, -12.8], [83, 10.2], [37.8, 10.2]], [[-84, 10.2], [-84, -76], [-68, -76], [-68, 2], [-61.6, 2], [-61.6, 10.2]], [[24, -53.4], [55.4, -53.4], [55.4, -42], [82.6, -42], [82.6, -65], [24, -65]], [[-68, -78], [-51, -78], [-51, -56], [-63, -56], [-63, -37], [-68, -37]]].map(T);
     plaza.poly(T([[-84.6, 11], [-84.6, -78.4], [83.2, -78.4], [83.2, 11]]), beds); for (const b of beds) lawn.poly(b); lawn.poly(T([[-84, 13.6], [84, 13.6], [84, 16.6], [-84, 16.6]])); }
+  // UrDU: bosh bino oldidagi sahn va maysalar, darvoza maydonchasi
+  { const U = r => front('urdu', r), R = (a, b, c, d) => U([[a, c], [b, c], [b, d], [a, d]]), beds = [R(-91.5, -52.5, 1.2, 5.6), R(-47.5, -9.6, 1.2, 5.6), R(41.8, 59, 1.2, 5.2), R(.5, 29.4, 21.6, 35), R(34, 60, 21.6, 33.6)];
+    plaza.poly(U([[-112, 0], [62, 0], [62, 35.4], [-3, 35.4], [-3, 18.6], [-112, 18.6]]), beds); for (const b of beds) lawn.poly(b); plaza.poly(U([[-346, -72], [-112, -72], [-112, 45], [-346, 45]])); tosh.poly(front('urdudarvoza', [[-14, -13], [14, -13], [14, 6.4], [-14, 6.4]])); }
   // IT Park oldi; Manguberdi bog'i: favvora maydoni, xiyobon, haykal atrofi
   plaza.poly(front('itpark', [[-28.7, -1], [28.5, -1], [47, -25], [59, -20], [4.3, 45.9], [-61, -19.5], [-49.3, -22]]));
   for (const q of [[[-31.5, 1.2], [-51, -18.6], [-59.5, -20], [-22, 17.6], [-16.8, 22.6], [-15.2, 20.4], [-22, 12]], [[31, 2], [48.6, -21.2], [57.6, -18], [27, 18.6], [20.6, 25], [19.6, 22.6], [20.4, 14.4], [24, 9]]]) lawn.poly(front('itpark', q));
@@ -352,7 +355,7 @@ function buildRoadNetwork() {
   rail.addTo(-15, '#ffffff', T.rail);
   walk.addTo(-14, '#c3bfb4', T.pave);
   path.addTo(-13, '#d8cdb8', T.pave);
-  gisht.addTo(-12.95, '#bdb4a9', groundTexture('gisht'));
+  { const g = groundTexture('gisht'); gisht.addTo(-12.95, '#bdb4a9', g); tosh.addTo(-12.94, '#84868d', g); }
   terra.addTo(-12.9, '#a2705f', T.pave);
   gilam.addTo(-12.8, '#ffffff', carpetTexture());
   beds.addTo(-12.7, '#7fa04c', T.grass);
@@ -361,7 +364,7 @@ function buildRoadNetwork() {
   curb.addTo(-12, '#e9e6dc', null, 330);
   road.addTo(-11, '#5d6064', T.asphalt);
   paint.addTo(-10, '#f3f1e8', null, 330);
-  for (const [l, k] of [[plaza, 3], [park, 2], [lawn, 1], [pitch, 3], [rail, 3], [walk, 3], [path, 3], [gisht, 3], [terra, 3], [gilam, 3], [beds, 1], [gravel, 3], [prom, 3], [curb, 3], [road, 3]]) meadow.paint(l, k);
+  for (const [l, k] of [[plaza, 3], [park, 2], [lawn, 1], [pitch, 3], [rail, 3], [walk, 3], [path, 3], [gisht, 3], [tosh, 3], [terra, 3], [gilam, 3], [beds, 1], [gravel, 3], [prom, 3], [curb, 3], [road, 3]]) meadow.paint(l, k);
   return T;
 }
 

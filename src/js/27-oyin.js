@@ -156,7 +156,7 @@ const gameMenu = (() => {
 
 async function boot() {
   let done = 0; const step = async (label, fn) => { gameMenu.status(label, ++done * .06); await new Promise(r => setTimeout(r, 20)); return fn(); };
-  await Promise.race([Promise.all([document.fonts.load('40px "Russo One"'), document.fonts.load('700 20px Rubik')]).catch(() => {}), new Promise(r => setTimeout(r, 1800))]);
+  await Promise.race([Promise.all([document.fonts.load('40px "Russo One"'), document.fonts.load('700 20px Rubik'), document.fonts.load('800 40px "Roboto Slab"')]).catch(() => {}), new Promise(r => setTimeout(r, 1800))]);
   applyQuality();
   if (gpu.software) document.getElementById('slow').hidden = false;
   document.getElementById('reload').addEventListener('click', () => location.reload());
@@ -165,7 +165,7 @@ async function boot() {
   const tex = await step("Ko'chalar yotqizilmoqda…", buildRoadNetwork);
   await step('Shovot kanali toʻldirilmoqda…'.replace('ʻ', "'"), () => buildGroundMask([...buildWater(), ...buildTunnel(tex), ...buildOverpass(tex)]));
   await step('Binolar qurilmoqda…', buildBlocks);
-  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); });
+  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); });
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic);
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); hud.drawBase(); nav.ready(); });

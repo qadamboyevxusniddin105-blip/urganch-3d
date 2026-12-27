@@ -63,6 +63,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `13-mashina-modellari`, `14-mashina` | BYD va Damas; haydash fizikasi |
 | `15-markaz` … `20-koprik` | suratga qarab qurilgan joylar: markaz, kanal, maydon, vokzal, Al-Xorazmiy, ko'prik |
 | `20b-tibbiyot`, `20c-mahalla` | tibbiyot instituti; g'arbiy mahalladagi peshlavhalar, masjid, bozor rastalari |
+| `20d-urdu` | Urganch davlat universiteti: bosh bino, sahni va kirish darvozasi |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
@@ -140,6 +141,10 @@ Qadam, eshik, zarba, shina, qush, suv, olomon va shahar shovqini yozib olingan t
 - [Freesound](https://freesound.org), [FSD50K](https://zenodo.org/records/4060432) orqali: 378258, 233558, 406110
 
 Ular [game-sound-effects](https://www.npmjs.com/package/game-sound-effects) paketidan olindi, kesildi va mp3 holida sahifaga joylandi (`#ovoz-data`).
+
+## Urganch davlat universiteti
+
+Bosh binoning o'rni va izi xaritadan, ko'rinishi va o'lchamlari ikkita suratdan hisoblangan: to'rt qavatli sariq-oq fasad, zinapoya minorasi, 36 metrli peshayvon, ikki pog'onali marmar zinapoya, ikkita pandus va gulzorlar. Zinapoya va pandusdan yurib chiqsa bo'ladi. Kirish darvozasi Marifatchilar ko'chasida, bitta surat bo'yicha: 22 × 7 m, o'rtasida turniketlar, bittasi ochiq. Ikkalasi ham `buildUrdu()` da, o'lchamlar metrda. Binoning orqa tomoni, majlislar zali va tomdagi yozuv, darvozaning ikki yonidagi panjara taxminiy.
 
 ## Suratga qarab qurilgan joylar
 

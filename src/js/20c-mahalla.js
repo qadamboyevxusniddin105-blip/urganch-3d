@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════
-   8j. G'arbiy mahalla: UrDU, Darital, BYD saloni, Dehqon bozori, Ko'zli ota masjidi, Xorazm stadioni.
+   8j. G'arbiy mahalla: Darital, BYD saloni, Dehqon bozori, Ko'zli ota masjidi, Xorazm stadioni.
    Izi va o'rni xaritadan. Surati yo'q, shuning uchun masjid gumbazi, peshlavha va rastalar taxminiy
    ════════════════════════════════════════════════════════════════════ */
 function buildMahalla() {
@@ -9,8 +9,7 @@ function buildMahalla() {
     const ry = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), s = new Site(lerp(a[0], b[0], k), lerp(a[1], b[1], k), ry / DEG);
     if (bg) s.put('box', 0, y - h / 2 - .12, .16, w + .24, h + .24, .3, bg); s.sign(text, 0, y, bg ? .34 : .2, w, h, 0, bg, fg); return s;
   };
-  // UrDU bosh korpusi, Darital (ikki tomoni), Ishonch va BYD saloni
-  board([-687, -315], [-678, -344], .5, 9.9, 30, 2, 'URGANCH DAVLAT UNIVERSITETI', null, '#1c3f7c');
+  // Darital (ikki tomoni), Ishonch va BYD saloni
   board([-634, -494], [-612, -486], .5, 7.9, 20, 2.8, 'DARITAL', '#0f8a9a', '#ffffff'); board([-582, -484], [-602, -446], .3, 7.9, 14, 2.2, 'DARITAL', '#0f8a9a', '#ffffff');
   board([-483.6, -438.6], [-489.6, -442.2], .5, 6.6, 11, 1.7, 'ISHONCH', '#23366e', '#ffffff');
   { const a = -.342, b = .94, at = k => [-548.3 + b * k, -497.15 - a * k], s = board(at(1), at(14), .5, 5.05, 30, 1.5, 'BYD', '#15181c', '#f2f4f5');
