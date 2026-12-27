@@ -13,7 +13,8 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Sichqoncha | kamera |
 | Probel | sakrash; mashinada qo'l tormozi (drift) |
 | C | yerga o'tirish / turish |
-| F | mashina eshigini ochib o'tirish / tushish |
+| F | mashinaga o'tirish / tushish; ko'chadagi mashina yonida bosilsa, haydovchini tushirib, mashinani oladi |
+| Q yoki sichqoncha chap tugmasi | urish: ketma-ket bosilsa chap qo'l, o'ng qo'l, tepki |
 | E | mashina signali |
 | M | katta xarita, yo'l ko'rsatkich |
 | G | grafika rejimi: Yengil / Tez / O'rtacha / Chiroyli |
@@ -31,6 +32,8 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Gaz, Tormoz, Drift | mashinada chiqadi, Tormoz to'xtagach orqaga yuradi |
 | Signal | mashinada chiqadi, bosib turilsa chalinadi |
 | BYDga (Damasga) o'tirish / Tushish | mashina yonida chiqadi |
+| Cobaltni (Nexiani, Avtobusni…) olish | ko'chadagi mashina yonida chiqadi: haydovchini tushirib, o'zingiz o'tirasiz |
+| Urish | piyoda yurganda chiqadi, ketma-ket bosilsa kombo |
 | Kichik xarita | bosilsa, katta xarita va yo'l ko'rsatkich |
 | ☰ (o'ng yuqorida) | menyu, o'yin to'xtab turadi |
 
@@ -83,6 +86,12 @@ Ko'chalarda haydovchili mashinalar (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico v
 Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalar ham suratlarga qarab yasalgan: shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
 
 16 ta katta chorrahada suratdagidek Г shaklli svetofor turadi: ikki chiroq, orasida sekund sanagichi, kameralar va ustunda kesuvchi ko'chaga qaragan yon chiroq. Ro'yxati `CITY_CONFIG.signals` da: `x`, `z` — markaz, `r` — shu doiradagi tugunlar bitta chorraha, `green` — yashil soniyalari (ikkita son — ikki ko'cha navbat bilan, to'rtta son — har tomon alohida). Ustun, zebra va to'xtash chizig'i o'zi joylashadi; ko'rinishi `gantryModel()` da.
+
+## Mashina olish va mushtlashish
+
+**Mashina olish.** Ko'chadagi yetti modelning hammasini (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico, avtobus) olsa bo'ladi. Yaqin borib F (telefonda «…ni olish») bosilsa, haydovchi to'xtaydi, qahramon eshik oldiga aylanib boradi, uni ochib, haydovchini yoqasidan tortib tushiradi va o'zi o'tiradi. Eshikkacha qayta bosilsa, bekor bo'ladi. Yo'lovchilar narigi eshikdan chiqib qochadi, avtobusdagilar joyida qoladi. Eshik oldi devor yoki boshqa mashina bilan to'silgan bo'lsa, «joy tor» deydi. Har modelning tezlanishi, eng katta tezligi, burilishi, motor ovozi va signali o'ziniki (`CITY_CONFIG` ichidagi model qatorida `drive`). Tashlab ketilgan mashina 75 birlikdan uzoqda va ko'rinmay qolsa, yo'qoladi.
+
+**Mushtlashish.** Zarbalar `CITY_CONFIG.blows` da: davomiyligi, tegadigan lahzasi, masofasi va kuchi. Qahramon eng yaqin odamga o'zi buriladi, raqib tepasidagi belgi yashildan qizilga o'tib boradi. Odamlar chekinadi, yiqiladi, turib qochadi; erkaklarning yarmi qaytarib uradi, bir vaqtda ko'pi bilan uchtasi. Atrofdagilar qochadi. Kichik xarita ostidagi qizil chiziq qahramonning joni: 6 soniya tegilmasa, tiklanadi. Tugasa, «Yiqildingiz» chiqadi va qahramon shu joyda qayta turadi. O'yinda qon va o'lim yo'q, bolalarga zarba tegmaydi.
 
 ## Ovoz
 

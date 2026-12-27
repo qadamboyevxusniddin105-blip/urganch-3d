@@ -22,6 +22,9 @@ body.play .hud{opacity:1}
 #mini{left:20px;bottom:20px;width:232px}
 #mini canvas{display:block;width:232px;height:168px;border-radius:10px;border:3px solid #0b2f45;box-shadow:0 6px 22px #0007}
 #street{margin-top:8px;font-weight:700;text-shadow:0 1px 3px #000c,0 0 10px #0007;min-height:1.45em}
+#jon{height:9px;margin-top:7px;border-radius:5px;background:#0b2f45d9;padding:2px;box-shadow:0 2px 8px #0006}#jon i{display:block;height:100%;border-radius:3px;background:#e5484d;transition:width .2s}#jon.kam i{animation:jon .7s infinite alternate}#jon[hidden]{display:none}@keyframes jon{to{opacity:.35}}
+#zarb{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 22vmin #c81e2499}#zarb.on{animation:zarb .5s ease-out}@keyframes zarb{0%{opacity:1}to{opacity:0}}
+#yiqildi{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;opacity:0;background:#07141dcc;color:#e5484d;font:400 clamp(38px,8vw,104px)/1 Menyu,"Russo One",sans-serif;letter-spacing:.04em;text-shadow:0 4px 18px #000;transition:opacity .45s}#yiqildi.on{opacity:1;transition:opacity 1.1s}
 #speed{right:26px;bottom:20px;text-align:right;text-shadow:0 2px 6px #000a;visibility:hidden}
 #speed b{font:400 64px/1 "Russo One",Rubik,sans-serif;font-variant-numeric:tabular-nums}
 #speed span{font-weight:500;margin-left:6px}
@@ -132,6 +135,7 @@ body.play #place.on{opacity:1}
 .drive #pad #ride{bottom:calc(var(--sb) + 136px);height:46px;min-width:80px;padding:0 12px;border:2px solid #ffffffa6;background:#07283ca6;color:var(--paper);font-size:14px;box-shadow:none}
 #pad #ride[hidden]{display:none}
 #pad .act{right:var(--sr);bottom:var(--sb);width:78px;height:78px;border-radius:50%;font-size:13px}#pad #dash{right:calc(var(--sr) + 88px)}#pad #sit{bottom:calc(var(--sb) + 88px);width:78px;height:50px;border-radius:25px}
+#pad #urish{right:calc(var(--sr) + 176px);border-color:#ff8a80}#pad #urish:active{background:#e5484d}
 #pad #dash.lit{border-color:var(--sun);background:var(--sun);color:var(--ink);text-shadow:none}.drive #pad .act{display:none}
 #tools{position:fixed;right:var(--sr);top:var(--st);gap:8px;z-index:2}.touch .play #tools{display:flex}
 #tools button{min-width:44px;height:44px;padding:0 12px;border:0;border-radius:10px;background:#07283ca6;color:var(--paper);font:500 13px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
@@ -145,6 +149,7 @@ body.play #place.on{opacity:1}
 .touch #nav{left:var(--sl);top:calc(var(--st) + 128px);transform:none;max-width:min(300px,42vw);gap:9px;padding:6px 11px 6px 6px}.touch #nav i{width:40px;height:40px}.touch #nav svg{width:26px;height:26px}.touch #nav b{font-size:20px}.touch #nav p{font-size:12.5px}.touch #nav small{font-size:12px}
 @media(orientation:portrait){
   .touch #tools{flex-direction:column-reverse;align-items:flex-end}
+  #pad #urish{right:calc(var(--sr) + 88px);bottom:calc(var(--sb) + 88px)}body:not(.drive) #pad #ride{bottom:calc(var(--sb) + 178px)}
   .touch #mini{width:118px}.touch #mini canvas{width:118px;height:85px}
   .touch #speed{left:calc(50% + 12px)}.touch #speed b{font-size:36px}.touch #bar{width:88px}
   .touch #place{top:calc(var(--st) + 150px);left:var(--sl);right:var(--sr);max-width:none;text-align:center}.touch #hint{top:calc(var(--st) + 220px)}
@@ -173,6 +178,7 @@ body.play #place.on{opacity:1}
   <button id="jump" class="act">Sakrash</button>
   <button id="dash" class="act">Yugurish</button>
   <button id="sit" class="act">O'tirish</button>
+  <button id="urish" class="act">Urish</button>
   <button id="ride" hidden></button>
 </div>
 
@@ -181,7 +187,8 @@ body.play #place.on{opacity:1}
   <kbd>Shift</kbd><p>tez yugurish (bosib turing)</p>
   <kbd>Probel</kbd><p>sakrash / qo'l tormozi (drift)</p>
   <kbd>C</kbd><p>yerga o'tirish / turish</p>
-  <kbd>F</kbd><p>mashinaga chiqish / tushish</p>
+  <kbd>Q</kbd><p>urish (yoki sichqoncha chap tugmasi)</p>
+  <kbd>F</kbd><p>mashinaga chiqish / tushish, olib qo'yish</p>
   <kbd>E</kbd><p>mashina signali</p>
   <kbd>M</kbd><p>xarita, yo'l ko'rsatkich</p>
   <kbd>G</kbd><p>grafika: <span id="fps"></span></p>
@@ -191,7 +198,8 @@ body.play #place.on{opacity:1}
 </div>
 <div class="hud" id="hint" role="status"></div>
 <div class="hud" id="place"></div>
-<div class="hud" id="mini"><canvas width="464" height="336"></canvas><div id="street"></div></div>
+<div class="hud" id="mini"><canvas width="464" height="336"></canvas><div id="jon" hidden><i></i></div><div id="street"></div></div>
+<div id="zarb"></div><div id="yiqildi" aria-live="polite">Yiqildingiz</div>
 <div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
 <div class="hud" id="nav" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></i><div><b></b><p></p></div><small></small></div>
 <div id="big"><canvas width="1" height="1" aria-label="Shahar xaritasi: joyni bossangiz, yo'l chiziladi"></canvas><button id="closeMap">Yopish</button>
@@ -214,13 +222,16 @@ body.play #place.on{opacity:1}
     <div id="keys">
       <kbd>W A S D</kbd><span>yurish / haydash</span><kbd>Sichqoncha</kbd><span>kamera</span>
       <kbd>Shift</kbd><span>tez yugurish</span><kbd>Probel</kbd><span>sakrash / qo'l tormozi</span>
-      <kbd>C</kbd><span>o'tirish / turish</span><kbd>F</kbd><span>mashina eshigini ochib o'tirish / tushish</span>
+      <kbd>C</kbd><span>o'tirish / turish</span><kbd>F</kbd><span>mashinaga o'tirish / tushish, haydovchini tushirib olish</span>
+      <kbd>Q</kbd><span>urish, yoki sichqonchaning chap tugmasi</span>
       <kbd>E</kbd><span>mashina signali</span><kbd>O</kbd><span>ovozni o'chirish / yoqish</span>
       <kbd>M</kbd><span>xarita: joyni belgilang, yo'l chiziladi</span><kbd>Esc</kbd><span>shu menyuga qaytish</span>
     </div>
     <div id="touch">
       <b>Ekranning chapi</b><span>yurish va rul. Tezroq yurish uchun «Yugurish»ni yoqing</span>
       <b>Ekranning o'ngi</b><span>kamerani burish</span>
+      <b>Urish</b><span>ketma-ket bossangiz: chap, o'ng, tepki</span>
+      <b>Mashina yonida</b><span>«… olish» tugmasi haydovchini tushiradi</span>
       <b>Kichik xarita</b><span>bosing, joyni belgilang — yo'l chizib beradi</span>
       <b>Menyu</b><span>o'ng yuqoridagi tugma: o'yin to'xtab turadi</span>
     </div><button class="ort">Orqaga</button></section>
@@ -382,6 +393,8 @@ const CITY_CONFIG = {
     chiroyli: { pixels: 2.7e6, ratio: 3, shadow: 2048, soft: false },
   },
   // Qahramon, m/s: Shift bosib turilsa, rush soniyada run dan sprint ga yetadi. jump — sakrash tezligi (balandligi jump²/2/gravity)
+  /* Mushtlashish: len — zarba davomiyligi (s), hit — tegadigan lahza, near — zarba masofasi (m), power — raqibdan ketadigan kuch (erkakda 5) */
+  blows: [{ name: 'chap', len: .36, hit: .13, near: .80, power: 1 }, { name: "o'ng", len: .42, hit: .16, near: .80, power: 1.4 }, { name: 'tepki', len: .66, hit: .25, near: .94, power: 2, heavy: true }],
   walker: { walk: 2.9, run: 6.8, sprint: 10.5, rush: .9, jump: 5.3, gravity: 14 },
 
   /* door — old eshik: hinge — ilgak [x, z], angle — ochilish burchagi, stand — eshik yonida turadigan joy, gap — ochiq eshik oldi,
@@ -394,26 +407,26 @@ const CITY_CONFIG = {
 
   /* Harakat. Massivlar yo'l turi bo'yicha (roadClasses tartibida). speed — m/s, *Weight — qayerda ko'proq bo'lishi.
      Kuzov metrda: df/dr — old va orqa yuz qavariqligi, edge — [z, balandlik] oyna osti chizig'i, cab — salon (zA/zC oyna tagi, z0/z1 tepasi,
-     wr tom yarim eni, bF/bR oyna qavariqligi), win — yon oynalar (0 old ustun, 1 orqa ustun), rim — [spitsa soni, juftlik, rang], ax — g'ildirak o'qlari.
+     wr tom yarim eni, bF/bR oyna qavariqligi), win — yon oynalar (0 old ustun, 1 orqa ustun), drive — o'yinchi haydaganda [tezlanish, eng yuqori tezlik, ushlash], rim — [spitsa soni, juftlik, rang], ax — g'ildirak o'qlari.
      Chiroq, panjara va yozuvlar CAR_ART da chizilgan; bitta rang ko'p takrorlansa, ko'chada ko'proq uchraydi */
   traffic: {
     lod: [34, 22],                                  // shu masofadan narida mashina va odam soddaroq chiziladi
     speed: [13.5, 12.5, 11, 8.5, 6, 4.5], carWeight: [2.4, 2.0, 1.5, .5, .12, .02], turnWeight: [1.5, 1.4, 1.1, .5, .16, .03],
     walkWeight: [2.4, 2.2, 1.7, .8, .35, .1, 1.4, .6, 0, 1.4],
     models: [
-      { name: 'Nexia', art: 'nexia', weight: 22, L: 4.52, W: 1.66, H: 1.39, df: .30, dr: .20, ax: [1.42, -1.10], R: .29, edge: [[2.26, .77], [1.9, .82], [1.02, .93], [0, .94], [-1.42, .97], [-2.26, .95]], cab: { zA: 1.02, z0: .32, z1: -.92, zC: -1.44, wr: .56, bF: .18, bR: .12 },
+      { name: 'Nexia', art: 'nexia', weight: 22, drive: [5.0, 46, 8.6], L: 4.52, W: 1.66, H: 1.39, df: .30, dr: .20, ax: [1.42, -1.10], R: .29, edge: [[2.26, .77], [1.9, .82], [1.02, .93], [0, .94], [-1.42, .97], [-2.26, .95]], cab: { zA: 1.02, z0: .32, z1: -.92, zC: -1.44, wr: .56, bF: .18, bR: .12 },
         win: [[.03, .40], [.43, .71], [.745, .92]], rim: [0, 0, '#b9bfc3'], grip: '#17191c', mirror: { color: '#17191c' }, colors: ['#f0efe6', '#f0efe6', '#f4f5f3', '#b4babf', '#b4babf'] },
-      { name: 'Cobalt', art: 'cobalt', weight: 30, L: 4.48, W: 1.74, H: 1.51, df: .42, dr: .24, ax: [1.41, -1.21], R: .31, edge: [[2.24, .85], [1.95, .91], [1.5, .97], [1.12, 1.0], [0, .985], [-1.6, 1.07], [-2.24, 1.07]], cab: { zA: 1.14, z0: .30, z1: -1.06, zC: -1.62, wr: .58, bF: .22, bR: .10 },
+      { name: 'Cobalt', art: 'cobalt', weight: 30, drive: [5.4, 47, 8.8], L: 4.48, W: 1.74, H: 1.51, df: .42, dr: .24, ax: [1.41, -1.21], R: .31, edge: [[2.24, .85], [1.95, .91], [1.5, .97], [1.12, 1.0], [0, .985], [-1.6, 1.07], [-2.24, 1.07]], cab: { zA: 1.14, z0: .30, z1: -1.06, zC: -1.62, wr: .58, bF: .22, bR: .10 },
         win: [[.03, .41], [.44, .84]], pillar: true, rim: [5, .17], colors: ['#f6f7f5', '#f6f7f5', '#f6f7f5', '#4b5157'] },
-      { name: 'Gentra', art: 'gentra', weight: 26, L: 4.52, W: 1.73, H: 1.45, df: .42, dr: .26, ax: [1.39, -1.21], R: .30, edge: [[2.26, .80], [1.95, .85], [1.45, .92], [1.14, .96], [0, .97], [-1.5, 1.03], [-2.26, 1.01]], cab: { zA: 1.14, z0: .30, z1: -1.02, zC: -1.62, wr: .57, bF: .22, bR: .12 },
+      { name: 'Gentra', art: 'gentra', weight: 26, drive: [5.7, 48, 9.0], L: 4.52, W: 1.73, H: 1.45, df: .42, dr: .26, ax: [1.39, -1.21], R: .30, edge: [[2.26, .80], [1.95, .85], [1.45, .92], [1.14, .96], [0, .97], [-1.5, 1.03], [-2.26, 1.01]], cab: { zA: 1.14, z0: .30, z1: -1.02, zC: -1.62, wr: .57, bF: .22, bR: .12 },
         win: [[.03, .39], [.42, .74], [.77, .91]], rim: [6, 0, '#cfd4d7'], sunroof: true, colors: ['#0b0c0e', '#0b0c0e', '#f4f5f3', '#8f959a'] },
-      { name: 'Malibu', art: 'malibu', weight: 9, L: 4.93, W: 1.85, H: 1.46, df: .50, dr: .34, ax: [1.50, -1.33], R: .335, edge: [[2.47, .81], [2.1, .885], [1.6, .96], [1.3, 1.0], [0, 1.0], [-1.9, 1.08], [-2.47, 1.06]], cab: { zA: 1.30, z0: .38, z1: -1.06, zC: -1.96, wr: .60, bF: .26, bR: .14 },
+      { name: 'Malibu', art: 'malibu', weight: 9, drive: [8.0, 55, 9.8], L: 4.93, W: 1.85, H: 1.46, df: .50, dr: .34, ax: [1.50, -1.33], R: .335, edge: [[2.47, .81], [2.1, .885], [1.6, .96], [1.3, 1.0], [0, 1.0], [-1.9, 1.08], [-2.47, 1.06]], cab: { zA: 1.30, z0: .38, z1: -1.06, zC: -1.96, wr: .60, bF: .26, bR: .14 },
         win: [[.03, .40], [.425, .71], [.725, .86]], chrome: true, rim: [5, .16, '#d3d8db'], sunroof: true, colors: ['#08090b', '#08090b', '#08090b', '#f4f5f3'] },
-      { name: 'Matiz', art: 'matiz', weight: 16, L: 3.50, W: 1.50, H: 1.49, df: .40, dr: .22, ax: [1.12, -1.22], R: .265, crown: .08, edge: [[1.75, .795], [1.70, .82], [1.4, .915], [1.0, 1.0], [0, 1.0], [-1.3, 1.04], [-1.75, 1.03]], cab: { zA: 1.0, z0: .28, z1: -1.28, zC: -1.58, wr: .53, bF: .22, bR: .05 },
+      { name: 'Matiz', art: 'matiz', weight: 16, drive: [4.3, 40, 8.0], L: 3.50, W: 1.50, H: 1.49, df: .40, dr: .22, ax: [1.12, -1.22], R: .265, crown: .08, edge: [[1.75, .795], [1.70, .82], [1.4, .915], [1.0, 1.0], [0, 1.0], [-1.3, 1.04], [-1.75, 1.03]], cab: { zA: 1.0, z0: .28, z1: -1.28, zC: -1.58, wr: .53, bF: .22, bR: .05 },
         win: [[.04, .39], [.42, .78]], rim: [6, .15], grip: '#17191c', mirror: { color: '#cfd5d9' }, colors: ['#6d0f2a', '#6d0f2a', '#6d0f2a', '#f4f5f3', '#b9bfc3'] },
-      { name: 'Tico', art: 'tico', weight: 9, L: 3.34, W: 1.40, H: 1.40, df: .17, dr: .13, ax: [1.10, -1.23], R: .255, f: [.02, 0, 0, .06, .08, .11], edge: [[1.67, .77], [1.3, .84], [.98, .90], [0, .90], [-1.67, .93]], cab: { zA: .98, z0: .40, z1: -1.28, zC: -1.54, wr: .54, bF: .12, bR: .02 },
+      { name: 'Tico', art: 'tico', weight: 9, drive: [4.2, 38, 7.8], L: 3.34, W: 1.40, H: 1.40, df: .17, dr: .13, ax: [1.10, -1.23], R: .255, f: [.02, 0, 0, .06, .08, .11], edge: [[1.67, .77], [1.3, .84], [.98, .90], [0, .90], [-1.67, .93]], cab: { zA: .98, z0: .40, z1: -1.28, zC: -1.54, wr: .54, bF: .12, bR: .02 },
         win: [[.04, .41], [.445, .82]], rim: [8, 0, '#c9ced1'], grip: '#17191c', mirror: { color: '#17191c' }, colors: ['#2f5c59', '#2f5c59', '#2f5c59', '#f4f5f3', '#7c2023'] },
-      { name: 'Avtobus', weight: 8, bus: true, L: 10.2, W: 2.48, ax: [2.55, -2.55], colors: ['#ffffff'] },
+      { name: 'Avtobus', weight: 8, drive: [2.6, 25, 6.4], bus: true, L: 10.2, W: 2.48, ax: [2.55, -2.55], colors: ['#ffffff'] },
     ],
     busSigns: ['SHIFOXONA', 'VOKZAL', 'DEHQON BOZORI', 'MARKAZ'],      // avtobus peshonasidagi yozuvlar (4 tagacha)
     clothes: ['#e8e6e0', '#e8e6e0', '#22262c', '#2d3e57', '#3d6b8c', '#7c2d33', '#b5473c', '#d08a3c', '#4c6b4a', '#8b8f94', '#c9b591', '#5d4a7a', '#c56a86', '#2f7f86'],
@@ -2100,12 +2113,13 @@ const input = {
 let playing = false;
 addEventListener('keydown', e => {
   if (!playing) return;
-  if (/^(Arrow|Space|Key[WASDFMHGCEO]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+  if (/^(Arrow|Space|Key[WASDFMHGCEOQ]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'KeyF') toggleCar();
   if (e.code === 'Space') player.jump();
   if (e.code === 'KeyC') player.squat();
+  if (e.code === 'KeyQ') player.punch();
   if (e.code === 'KeyM' || e.code === 'Escape' && hud.mapOpen) hud.toggleMap(); else if (e.code === 'Escape') gameMenu.pause();
   if (e.code === 'KeyG') nextTier();
   if (e.code === 'KeyO') hud.say(ovoz.mute() ? "Ovoz o'chirildi" : 'Ovoz yoqildi', 1.6);
@@ -2116,7 +2130,7 @@ addEventListener('blur', () => keys.clear());
 
 const lockMouse = () => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ramka ruxsat bermasa — bosib surish ishlaydi */ } };
 let dragging = false;
-canvas.addEventListener('pointerdown', e => { if (!playing) return; canvas.focus(); dragging = true; if (e.pointerType === 'mouse' && document.pointerLockElement !== canvas) lockMouse(); });
+canvas.addEventListener('pointerdown', e => { if (!playing) return; canvas.focus(); dragging = true; if (e.pointerType !== 'mouse') return; if (document.pointerLockElement !== canvas) lockMouse(); else if (e.button === 0) player.punch(); });
 addEventListener('pointerup', () => { dragging = false; });
 addEventListener('pointermove', e => {
   if (!playing || !(document.pointerLockElement === canvas || dragging)) return;
@@ -2173,7 +2187,7 @@ for (const b of pad.querySelectorAll('[data-hold]')) {
 /* Boshqa barmoq bosib turganda brauzer click yubormaydi, shuning uchun pointerup tinglanadi */
 const tap = (id, fn) => { const el = document.getElementById(id); el.addEventListener('pointerup', e => { if (el.contains(document.elementFromPoint(e.clientX, e.clientY))) fn(); }); };
 tap('ride', () => { toggleCar(); releasePad(); });
-document.getElementById('jump').addEventListener('pointerdown', () => player.jump()); tap('sit', () => player.squat());
+document.getElementById('jump').addEventListener('pointerdown', () => player.jump()); tap('sit', () => player.squat()); document.getElementById('urish').addEventListener('pointerdown', () => player.punch());
 tap('dash', () => { touch.fast = !touch.fast; document.getElementById('dash').classList.toggle('lit', touch.fast); });
 tap('mini', () => { if (touch.on) hud.toggleMap(); }); tap('closeMap', () => hud.toggleMap());
 tap('pauza', () => gameMenu.pause()); tap('gfx', () => nextTier()); tap('full', () => document.fullscreenElement ? document.exitFullscreen() : fullScreen());
@@ -2336,14 +2350,15 @@ function buildHero() {
   const arm = s => {
     const up = group(chest, s * .186, .360, 0); up.rotation.order = 'YXZ'; mesh(up, limbCloth(.061, .051, .275), sleeve);
     const fore = group(up, 0, -.275, 0); fore.rotation.order = 'YXZ'; mesh(fore, limbCloth(.053, .040, .235), sleeve);
-    const hand = group(fore, 0, -.245, 0), fing = [];
+    const hand = group(fore, 0, -.245, 0), fing = [], f = i => (i - 1.5) * .0185;
     for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .0185, l = [.050, .062, .058, .044][s > 0 ? 3 - i : i]; fing.push({ geo: new THREE.CapsuleGeometry(.0092, l, 3, 8), m: mat4(x, -.093 - l / 2, .004, 1, 1, 1, -.10, 0, x * 2.4), color: SKIN }); }
-    mesh(hand, mergeGeo([ball(.040, .050, .019, 0, -.052, 0, SKIN), cyl(.026, .030, .05, 0, -.005, 0, SKIN), ...fing, { geo: new THREE.CapsuleGeometry(.0108, .042, 3, 8), m: mat4(-s * .044, -.058, .012, 1, 1, 1, -.25, 0, -s * .62), color: SKIN },
+    const palm = mesh(hand, mergeGeo([ball(.040, .050, .019, 0, -.052, 0, SKIN), cyl(.026, .030, .05, 0, -.005, 0, SKIN), ...fing, { geo: new THREE.CapsuleGeometry(.0108, .042, 3, 8), m: mat4(-s * .044, -.058, .012, 1, 1, 1, -.25, 0, -s * .62), color: SKIN },
       cyl(.0435, .0455, .052, 0, .012, 0, '#20264a')]), paint);
-    const f = i => (i - 1.5) * .0185;
-    mesh(hand, mergeGeo(s < 0 ? [ring(.0105, .0036, f(2), -.106, .004, GOLD, [Math.PI / 2, 0, 0])]
+    const fist = mesh(hand, mergeGeo([ball(.041, .040, .030, 0, -.058, .006, SKIN), cyl(.026, .030, .05, 0, -.005, 0, SKIN), cyl(.0435, .0455, .052, 0, .012, 0, '#20264a'), ...[0, 1, 2, 3].flatMap(i => [ball(.0118, .0135, .0205, f(i) * 1.04, -.090, .010, SKIN), ball(.0108, .0190, .0110, f(i) * 1.04, -.074, .031, SKIN)]),
+      { geo: new THREE.CapsuleGeometry(.0112, .034, 3, 8), m: mat4(-s * .012, -.066, .043, 1, 1, 1, 0, 0, 1.25 * s), color: SKIN }]), paint); fist.visible = false;
+    const rings = mesh(hand, mergeGeo(s < 0 ? [ring(.0105, .0036, f(2), -.106, .004, GOLD, [Math.PI / 2, 0, 0])]
       : [ring(.0105, .0034, f(1), -.106, .004, SILVER, [Math.PI / 2, 0, 0]), ring(.0110, .0044, f(2), -.106, .004, SILVER, [Math.PI / 2, 0, 0]), ring(.034, .0022, 0, -.022, 0, GOLD, [Math.PI / 2, 0, 0])]), metal);
-    return { up, fore, hand };
+    return { up, fore, hand, fist(on) { fist.visible = on; palm.visible = rings.visible = !on; } };
   };
   const armL = arm(1), armR = arm(-1);
 
@@ -2381,6 +2396,7 @@ function buildHero() {
   // Rul uchun: bilakni berilgan nuqtaga olib borib, burilishni darhol qo'llaydi
   const reach = (a, x, y, z, tilt) => { solve(a, V(x, y, z), V(Math.sign(x) * .8, -1, 0), V(-tilt * 3, .55, .84), V(-Math.sign(x) * .35, -.75, .45)); [a.up, a.fore, a.hand].forEach((j, i) => j.quaternion.copy(a.wheel[i])); };
   // Qo'lni ko'krak fazosidagi nuqtaga uzatish; oyoqlar chordana (bir marta hisoblanadi)
+  solveFist = (a, w, s, e) => { solve(a, w, V(s * lerp(.55, .95, e), -1, -.15), palmTo, V(-s * (1 - e), -e, 0)); [a.up, a.fore, a.hand].forEach((j, i) => j.quaternion.copy(a.wheel[i])); };
   const place = (a, w, pole, fingers, palm) => { solve(a, w, V(...pole), fingers, V(...palm)); [a.up, a.fore, a.hand].forEach((j, i) => j.quaternion.copy(a.wheel[i])); };
   const cross = (l, s) => {
     const hip = V(s * .092, 0, 0), knee = V(s * .66, -.15, .74).normalize().multiplyScalar(.40).add(hip), foot = s > 0 ? V(-.22, -.050, .40) : V(.22, -.075, .20), thigh = Q().setFromUnitVectors(DOWN, knee.clone().sub(hip).normalize());
@@ -2390,7 +2406,8 @@ function buildHero() {
   phone.position.copy(V(0, .480, .238).sub(wristR).applyQuaternion(handR.clone().invert()));
   phone.quaternion.copy(handR).invert().multiply(Q().setFromAxisAngle(V(0, 1, 0), Math.PI));
   const joints = [legL.thigh, legL.shin, legR.thigh, legR.shin, chest, head, armL.up, armL.fore, armL.hand, armR.up, armR.fore, armR.hand, legL.foot, legR.foot];
-  return { root, body, chest, head, armL, armR, legL, legR, phone, blob, reach, place, joints, from: joints.map(Q) };
+  root.rotation.order = 'YXZ'; let clench = false;
+  return { root, body, chest, head, armL, armR, legL, legR, phone, blob, reach, place, joints, fists(on) { if (on !== clench) { clench = on; armL.fist(on); armR.fist(on); } }, from: joints.map(Q) };
 }
 
 /* Yurish / yugurish / kutish holatlari; pose = 1 — ko'zgu oldidagi selfi holati */
@@ -2434,6 +2451,30 @@ function crossPose(h, time) {
   for (const [a, s] of [[h.armL, 1], [h.armR, -1]]) h.place(a, grip.set(s * .300, -.010, .235), [s * .9, -.5, -.5], palmTo.set(s * .25, -.45, .85), [0, -1, -.3]);
 }
 const grip = new THREE.Vector3(), palmTo = new THREE.Vector3();
+/* Mushtlashish turishi: chap oyoq oldinda, mushtlar iyak oldida */
+function guardPose(h, time) {
+  const b = Math.sin(time * 5.2) * .014; h.body.position.y = -.035 + b; h.legL.thigh.rotation.set(-.34, 0, .06); h.legL.shin.rotation.set(.38, 0, 0); h.legL.foot.rotation.set(-.04, 0, 0); h.legR.thigh.rotation.set(.20, 0, -.08); h.legR.shin.rotation.set(.34, 0, 0); h.legR.foot.rotation.set(-.40, 0, 0);
+  h.chest.rotation.set(.16, -.30, 0); h.head.rotation.set(.02, .28, 0); fistAt(h.armL, 1, .110, .420 + b, .300, .5); fistAt(h.armR, -1, -.095, .400 - b, .215, .5);
+}
+/* Musht (x, y, z) nuqtada, ko'krak fazosida; e — qo'l qanchalik uzatilgan: kaft pastga buriladi */
+function fistAt(a, s, x, y, z, e) { const S = a.up.position; palmTo.set(x - S.x, (y - S.y) + (1 - e) * .5, z - S.z).normalize(); solveFist(a, grip.set(x, y, z), s, e); }
+let solveFist = () => {};
+/* k: 0…1 — zarbaning boshidan oxirigacha; kind: 0 chap, 1 o'ng, 2 tepki */
+function blowPose(h, kind, k, time) {
+  guardPose(h, time); const hit = [.36, .38, .38][kind], e = k < hit ? smooth(0, hit, k) ** 1.5 : 1 - smooth(hit + .10, 1, k);
+  if (kind === 0) { h.chest.rotation.set(.22, lerp(-.30, -.72, e), 0); h.head.rotation.set(0, lerp(.28, .66, e), 0); fistAt(h.armL, 1, lerp(.110, .24, e), lerp(.420, .42, e), lerp(.300, .52, e), lerp(.5, 1, e)); h.legL.thigh.rotation.x = lerp(-.34, -.52, e); }
+  else if (kind === 1) { h.chest.rotation.set(.26, lerp(-.30, .78, e), 0); h.head.rotation.set(0, lerp(.28, -.66, e), 0); fistAt(h.armR, -1, lerp(-.095, -.24, e), lerp(.400, .42, e), lerp(.215, .52, e), lerp(.5, 1, e)); h.legR.shin.rotation.x = lerp(.34, .62, e); h.legL.thigh.rotation.x = lerp(-.34, -.46, e); }
+  else {                                          // tepki: tizza ko'tariladi, keyin oyoq to'g'rilanadi
+    const up = k < hit ? smooth(0, hit * .7, k) : 1 - smooth(.60, 1, k), out = k < hit ? smooth(hit * .55, hit, k) : 1 - smooth(hit + .12, .85, k);
+    h.legR.thigh.rotation.set(lerp(.20, -1.55, up), 0, -.06); h.legR.shin.rotation.set(lerp(lerp(.34, 1.7, up), .10, out), 0, 0); h.legR.foot.rotation.set(lerp(-.40, -.25, up), 0, 0); h.legL.thigh.rotation.set(lerp(-.34, .10, up), 0, .03); h.legL.shin.rotation.set(lerp(.38, .14, up), 0, 0);
+    h.chest.rotation.set(lerp(.16, -.34, out), lerp(-.30, .25, up), 0); h.head.rotation.set(lerp(.02, .30, out), 0, 0); h.body.position.y = lerp(-.035, .0, up);
+  }
+}
+/* Yerga yiqilish va turish: k — 0 tik, 1 yotibdi */
+function fallPose(h, k, rise) {
+  const c = rise ? Math.sin(Math.PI * clamp(k * 1.25, 0, 1)) : 0; h.legL.thigh.rotation.set(-.30 - c * 1.1, 0, .10); h.legR.thigh.rotation.set(-.08 - c * 1.3, 0, -.12); h.legL.shin.rotation.set(.55 + c * 1.3, 0, 0); h.legR.shin.rotation.set(.18 + c * 1.6, 0, 0); h.body.position.y = -c * .42;
+  h.chest.rotation.set(-.05 + c * .6, .08, 0); h.head.rotation.set(.12, .25, 0); for (const [a, s] of [[h.armL, 1], [h.armR, -1]]) { a.up.rotation.set(-.25 - c * .6, 0, s * .75); a.fore.rotation.set(-.55, 0, 0); a.hand.rotation.set(0, -s * 1.15, 0); }
+}
 /* Eshikni ushlash: p — dunyo nuqtasi, w — qo'lning unga yetgan ulushi */
 function handTo(h, left, p, w) {
   if (w < .01) return; const a = left ? h.armL : h.armR, first = left ? 6 : 9; h.chest.updateWorldMatrix(true, false); h.chest.worldToLocal(grip.copy(p));
@@ -2464,12 +2505,40 @@ class Player {
     this.hero = buildHero(); this.root = this.hero.root; this.idle = 0; this.pose = 0; this.time = 0; this.speed = 0;
     this.vy = 0; this.air = false; this.airK = 0; this.land = 0; this.lead = false; this.wish = 0; this.floor = 0;      // sakrash
     this.rush = 0; this.sit = false; this.sitK = 0; this.act = this.shut = null;                                      // act — mashinaga chiqish yoki tushish sahnasi
+    this.hp = 100; this.calm = 9; this.tense = 0; this.blow = this.ko = null; this.combo = 0; this.next = false; this.guardK = this.blowK = this.sore = this.tilt = 0;      // mushtlashish
     scene.add(this.root);
   }
-  jump() { if (!driving && !this.act) this.wish = .14; }        // yerga tushishidan sal oldin bosilsa ham sakraydi
-  squat() { if (!driving && !this.act && !this.air) this.sit = !this.sit; }
+  jump() { if (!driving && !this.act && !this.ko && !this.blow) this.wish = .14; }        // yerga tushishidan sal oldin bosilsa ham sakraydi
+  squat() { if (!driving && !this.act && !this.air && !this.ko && !this.blow) this.sit = !this.sit; }
+
+  /* ── Mushtlashish: ketma-ket bosilsa chap, o'ng, tepki; eng yaqin odamga o'zi buriladi ── */
+  punch() {
+    if (driving || this.act || this.air || this.ko) return; this.sit = false; if (this.blow) { if (this.blow.t > .10) this.next = true; return; }
+    this.strike();
+  }
+  strike() {
+    const B = CITY_CONFIG.blows, len = Math.hypot(input.fwd, input.side), yaw = len > .3 ? Math.atan2(Math.sin(input.yaw) * input.fwd - Math.cos(input.yaw) * input.side, Math.cos(input.yaw) * input.fwd + Math.sin(input.yaw) * input.side) : this.tense > 0 ? this.heading : input.yaw, foe = traffic.target(2.7, yaw, 1.5) ?? traffic.target(1.6, yaw);
+    this.combo = this.tense > 3 ? (this.combo + 1) % B.length : 0; this.blow = { ...B[this.combo], i: this.combo, t: 0, foe, aim: foe ? Math.atan2(foe.x - this.pos.x, foe.z - this.pos.z) : yaw, done: false }; this.next = false; this.tense = 3.6; ovoz.fight('havo', this.pos.x, this.pos.z, this.combo === 2);
+  }
+  swing(dt) {
+    const b = this.blow, f = b.foe?.live ? b.foe : null, P = this.pos; b.t += dt; let d = 9; if (f) { d = Math.hypot(f.x - P.x, f.z - P.z) / M; if (!b.done) b.aim = Math.atan2(f.x - P.x, f.z - P.z); }
+    const v = f && !b.done ? clamp((d - b.near) / .08, 0, 7) : 0; this.move(dt, Math.sin(b.aim) * v, Math.cos(b.aim) * v); this.heading += wrap(b.aim - this.heading) * (1 - Math.exp(-20 * dt));
+    if (!b.done && b.t >= b.hit) { const ok = f && d < b.near + .42 && f.live && Math.abs(f.y - P.y) < .5 && Math.abs(wrap(b.aim - this.heading)) < .9 && !['fall', 'down', 'rise', 'drag', 'exit'].includes(f.act?.s); if (ok || b.t > b.hit + .09) b.done = true; if (ok) { const out = traffic.strike(f, b.power, b.heavy); ovoz.fight(b.heavy ? 'tepki' : 'zarba', f.x, f.z, out); this.jolt = b.heavy ? .5 : .28; } }
+    if (this.next && b.t > b.hit + .12 && b.t > b.len * .6) return this.strike(); if (b.t >= b.len) this.blow = null; this.animate(dt, 0);
+  }
+  /* NPC zarbasi tegdi */
+  harm(n, p) {
+    if (this.ko || driving || this.act && this.act.step !== 'walk') return; this.hp = Math.max(0, this.hp - n); this.calm = 0; this.tense = 3.6; this.sore = 1; this.sit = false; this.jolt = .5; const a = Math.atan2(this.pos.x - p.x, this.pos.z - p.z); this.vel.x += Math.sin(a) * 1.6; this.vel.z += Math.cos(a) * 1.6; ovoz.fight('zarba', this.pos.x, this.pos.z); hud.pain();
+    if (this.hp <= 0) { this.act = this.blow = null; this.ko = { t: 0, shown: false }; this.heading = wrap(a + Math.PI); this.vel.x = Math.sin(a) * 2.6; this.vel.z = Math.cos(a) * 2.6; ovoz.fight('yiqilish', this.pos.x, this.pos.z); }
+  }
+  knocked(dt) {                                    // yiqildi: ekran qorayadi, kuchi tiklanib turadi
+    const k = this.ko; k.t += dt; const h = this.heading; this.move(dt, 0, 0); this.heading = h; const down = smooth(0, .5, k.t) ** 1.4, up = smooth(4.1, 5.1, k.t); this.tilt = -Math.PI / 2 * down * (1 - smooth(.15, .8, up)); k.k = k.t < 4 ? down : 1 - up; k.up = k.t > 4;
+    if (!k.shown && k.t > .9) { k.shown = true; hud.fallen(true); } if (k.t > 3.7 && this.hp < 100) { this.hp = 100; hud.fallen(false); } if (k.t > 5.15) { this.ko = null; this.tilt = this.tense = 0; } this.animate(dt, 0);
+  }
+
   update(dt) {
-    if (this.act) return this.scene(dt);
+    this.tense -= dt; if ((this.calm += dt) > 6 && this.hp < 100 && !this.ko) this.hp = Math.min(100, this.hp + 8 * dt);
+    if (this.act) return this.scene(dt); if (this.ko) return this.knocked(dt); if (this.blow) return this.swing(dt);
     const W = CITY_CONFIG.walker, f = input.fwd, r = input.side, len = Math.hypot(f, r);
     if (this.sit && (len > .1 || this.wish > 0)) this.sit = false;
     const going = len && this.sitK < .3, fast = going && input.run;                                     // turib olguncha yurmaydi
@@ -2477,7 +2546,8 @@ class Player {
     const speed = !going ? 0 : fast ? lerp(W.run, W.sprint, smooth(.15, 1, this.rush)) : W.walk * Math.min(1, len), s = Math.sin(input.yaw), c = Math.cos(input.yaw);
     if ((this.wish -= dt) > 0 && !this.air && this.sitK < .3) { this.vy = W.jump; this.air = true; this.wish = 0; this.lead = Math.sin(this.phase) > 0; }
     this.move(dt, going ? (s * f - c * r) / len * speed : 0, going ? (c * f + s * r) / len * speed : 0);
-    this.idle = this.speed > .2 || this.air || this.sit ? 0 : this.idle + dt;         // 4 soniya tursa — telefonini chiqaradi
+    if (this.tense > 0 && !going && !this.air) { const f = traffic.target(4.2, this.heading); if (f) this.heading += wrap(Math.atan2(f.x - this.pos.x, f.z - this.pos.z) - this.heading) * (1 - Math.exp(-8 * dt)); }      // raqibdan ko'z uzmaydi
+    this.idle = this.speed > .2 || this.air || this.sit || this.tense > 0 ? 0 : this.idle + dt;         // 4 soniya tursa — telefonini chiqaradi
     this.animate(dt, this.idle > 4 ? 1 : 0);
   }
   /* Berilgan tezlikka intiladi, to'siqdan sirg'alib o'tadi; havoda yo'nalishni sekin o'zgartiradi */
@@ -2501,7 +2571,7 @@ class Player {
 
   /* ── Mashinaga chiqish va tushish: eshik yoniga boradi, ochadi, o'tiradi; eshik o'zi yopiladi ── */
   freeSide(q, first) {                              // eshik yonida joy bormi
-    for (const s of [first, -first]) {
+    for (const s of q.spec.bus ? [-1] : [first, -first]) {      // avtobusga o'ng tomondagi old eshikdan chiqiladi
       const [x, z] = q.world(s * q.spec.door.stand[0], q.spec.door.stand[1]), y = q.pos.y, p = pushOut(x, z, this.radius, y + .3 * M, y + 1.7 * M), moved = Math.hypot(p.x - x, p.z - z), w = pushFromCars(x, z, this.radius, y);
       if (moved > .2 * M || Math.hypot(w.x - x, w.z - z) > .2 * M) continue;
       const [tx, tz] = q.world(s * (q.spec.door.hinge[0] + 1.15), q.spec.door.hinge[1] - .6); q.doors[s].max = pushOut(tx, tz, .1 * M, y + .4 * M, y + 1.4 * M).hit ? .55 : 1; return s;      // tor joyda eshik chala ochiladi
@@ -2512,10 +2582,31 @@ class Player {
     const [lx] = q.local(this.pos.x, this.pos.z), s = this.freeSide(q, lx < -q.spec.halfW * .6 ? -1 : 1); this.sit = false; this.shut = null;
     if (!s) return this.board(q); this.act = { q, s, step: 'walk', t: 0 };
   }
+  /* NPC mashinasini olish: haydovchi to'xtaydi, qahramon uni eshikdan tortib tushiradi */
+  jack(n) {
+    const s = this.freeSide(n, 1); if (!s) return hud.say("Eshik ochilmaydi: joy tor", 1.8);
+    this.sit = false; this.shut = this.blow = null; this.act = { q: n, s, step: 'walk', t: 0, take: true, tries: 0 }; traffic.hold(n);
+  }
+  /* Mashinani aylanib, eshik oldiga borish; yetib kelganda true */
+  approach(a, dt) {
+    const { q, s } = a, D = q.spec.door, w = q.spec.halfW, l = q.spec.halfL, [lx, lz] = q.local(this.pos.x, this.pos.z), T = D.stand; if (!q.live || Math.hypot(lx, lz) > l + 7 || a.t > 10) { this.act = null; hud.say(a.t > 10 ? "Yo'l to'silgan, eshikka o'tib bo'lmaydi" : "Mashina ketib qoldi", 1.8); return false; }
+    traffic.hold(q); let x = s * T[0], z = T[1]; const direct = s * lx >= w + .12, past = Math.abs(lz) > l + .20;
+    if (!direct) { a.way ??= past ? Math.sign(lz) : l - lz + (l - T[1]) < l + lz + (l + T[1]) ? 1 : -1; if (past && lz * a.way > 0) { x = s * (w + .55); z = a.way * (l + .52); } else { x = -s * (w + .45); z = past && s * lx > -w - .15 ? lz : a.way * (l + .60); } }
+    const d = Math.hypot(x - lx, z - lz); if (direct && d < .16 && q.v < .3 && !this.air) return true;
+    if (a.t - (a.seen ??= { t: a.t, x: this.pos.x, z: this.pos.z }).t > .55) {      // yo'l to'silgan: narigi uchidan yoki narigi eshikdan
+      const still = Math.hypot(this.pos.x - a.seen.x, this.pos.z - a.seen.z) < .35 * M && !(direct && d < .5); a.seen = null; if (still) { a.stuck = (a.stuck ?? 0) + 1; if (a.stuck > (q.spec.bus ? 2 : 4)) { this.act = null; hud.say("Yo'l to'silgan, eshikka o'tib bo'lmaydi", 1.8); return false; } if (a.stuck % 2) a.way = -(a.way ?? 1); else if (!q.spec.bus && this.freeSide(q, -s) === -s) { a.s = -s; a.way = undefined; } }
+    } const [wx, wz] = q.world(x, z), dx = wx - this.pos.x, dz = wz - this.pos.z, L = Math.hypot(dx, dz) || 1, v = direct ? Math.min(5.4, d * 7) : 5.4; this.move(dt, dx / L * v, dz / L * v); this.animate(dt, 0); return false;
+  }
   leave() { this.act = { q: car, s: 0, step: 'stop', t: 0 }; }
   attach(q) { const r = this.root, [x, z] = q.local(this.pos.x, this.pos.z); q.shell.add(r); r.scale.setScalar(1); r.position.set(x, 0, z); r.rotation.set(0, wrap(this.heading - q.heading), 0); }
   detach(q) { const r = this.root, [x, z] = q.world(r.position.x, r.position.z); this.pos.set(x, q.pos.y, z); this.floor = q.pos.y; this.heading = wrap(q.heading + r.rotation.y); this.board(null); this.vel.x = this.vel.z = this.speed = this.vy = 0; this.air = false; }
   hand(q, s, w) { const [x, y, z] = q.spec.door.grip, [hx, hz] = q.spec.door.hinge, n = q.doors[s].node; n.updateWorldMatrix(true, false); handTo(this.hero, s > 0, n.localToWorld(gripAt.set(s * (x - hx), y, z - hz)), w); }
+  haul(a, q, r) {
+    const D = q.spec.door, h = this.hero, t = a.t, p = a.foe, s = a.s, lean = smooth(0, .16, t) * (1 - smooth(.20, .52, t)), back = smooth(.20, .55, t) * (1 - smooth(.80, 1.10, t)); animateHero(h, this.phase, 0, 0, this.time); h.fists(false);
+    r.position.set(s * (D.stand[0] - .16 * lean + .10 * back), 0, D.stand[1] + .16 * lean - .26 * back); r.rotation.y = -s * Math.PI / 2 + s * (.55 * lean - .75 * back);
+    mixPose(h, i => (i < 4 || i > 11 ? 1 : i < 6 ? 1 : 0), () => { h.legL.thigh.rotation.set(lerp(-.05, s > 0 ? .28 : -.5, back), 0, .08); h.legR.thigh.rotation.set(lerp(-.05, s > 0 ? -.5 : .28, back), 0, -.08); h.legL.shin.rotation.set(.15 + .35 * back, 0, 0); h.legR.shin.rotation.set(.15 + .35 * back, 0, 0); h.body.position.y = -.05 * back - .03 * lean; h.chest.rotation.set(.62 * lean - .20 * back, -s * .55 * back, 0); h.head.rotation.set(.1 * lean, s * .3 * back, 0); });
+    if (p) { const w = smooth(.02, .16, t) * (1 - smooth(.52, .72, t)); for (const L of [true, false]) handTo(h, L, gripAt.set(p.x + p.sn * .1 * M, p.y + (1.12 - .22 * smooth(.16, .5, t)) * M, p.z + p.cs * .1 * M), w); }
+  }
   /* k: 0 — eshik yonida tik turibdi, 1 — o'rindiqda */
   slip(q, s, k, dt) {
     const { stand, gap } = q.spec.door, S = q.spec.seat, r = this.root, h = this.hero, a = smooth(0, .46, k), b = smooth(.36, .96, k), inner = s > 0 ? 2 : 0, duck = Math.sin(clamp((k - .22) / .74, 0, 1) * Math.PI);
@@ -2526,6 +2617,10 @@ class Player {
   }
   scene(dt) {
     const a = this.act, { q } = a, r = this.root, S = q.spec.seat, door = q.doors[a.s], next = step => { a.step = step; a.t = 0; }; a.t += dt; this.idle = this.pose = 0;
+    if (a.step === 'walk' && a.take) {
+      if (!this.approach(a, dt)) return; const side = this.freeSide(q, a.s); if (side !== a.s) { if (!side || a.tries++ > 1) { this.act = null; return hud.say("Eshik ochilmaydi: joy tor", 1.8); } a.s = side; a.way = undefined; return; }
+      const car = a.q = traffic.take(q); this.freeSide(car, a.s); this.airK = this.sitK = this.land = 0; this.tense = Math.min(this.tense, 0); this.attach(car); a.from = [r.position.x, r.position.z, r.rotation.y]; return next('open');
+    }
     if (a.step === 'walk') {
       const [x, z] = q.world(a.s * q.spec.door.stand[0], q.spec.door.stand[1]), dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz) / M;
       if ((d > .14 || this.air) && a.t < 1.8) { const v = Math.min(4.4, d * 6) / Math.max(d * M, 1e-4); this.move(dt, dx * v, dz * v); return this.animate(dt, 0); }
@@ -2535,7 +2630,9 @@ class Player {
     if (a.step === 'open') {                        // tashqaridan ochish
       const k = smooth(0, .22, a.t), D = q.spec.door; animateHero(this.hero, this.phase, 0, 0, this.time);
       r.position.set(lerp(a.from[0], a.s * D.stand[0], k), 0, lerp(a.from[1], D.stand[1], k)); r.rotation.y = a.from[2] + wrap(-a.s * Math.PI / 2 - a.from[2]) * k;
-      this.hand(q, a.s, smooth(.04, .20, a.t) * (1 - smooth(.45, .85, door.open))); if (a.t > .17) door.want = 1; if (door.open > .8) { next('in'); rig.align = 2; }
+      this.hand(q, a.s, smooth(.04, .20, a.t) * (1 - smooth(.45, .85, door.open))); if (a.t > .17) door.want = 1; if (door.open > .8 || q.spec.bus && a.t > .4) { if (a.take && q.crew.length) { a.foe = traffic.drag(q, a.s); if (a.s > 0) traffic.bail(q, -1); next('pull'); } else { next('in'); rig.align = 2; } }
+    } else if (a.step === 'pull') {                 // yoqasidan ushlab tashqariga tortadi
+      this.haul(a, q, r); if (a.t > 1.12) { if (a.s < 0) traffic.bail(q, -1); next('in'); rig.align = 2; }
     } else if (a.step === 'in') { const k = Math.min(1, a.t / .78); this.slip(q, a.s, k, dt); if (k === 1) { if (a.s > 0) return this.board(q); next('slide'); } }
     else if (a.step === 'slide') {                  // o'ng eshikdan kirsa yoki tushsa, o'rindiqlar bo'ylab suriladi
       const k = Math.min(1, a.t / .45), e = smooth(0, 1, k); r.position.set(S.x * (a.out ? lerp(1, -1, e) : lerp(-1, 1, e)), S.y - .88 + .06 * Math.sin(e * Math.PI), S.z); seatHero(this.hero, 0, this.time, S.legs);
@@ -2565,7 +2662,7 @@ class Player {
     const seat = q?.spec.seat, r = this.root; this.idle = this.pose = 0; this.hero.blob.visible = !q; r.visible = true;
     if (!q) { scene.add(r); r.scale.setScalar(M); return; }
     if (this.act) q.doors[this.act.s].want = 0; this.act = null; car = q; driving = true; this.vel.x = this.vel.z = this.speed = 0;
-    q.shell.add(r); r.scale.setScalar(1); r.position.set(seat.x, seat.y - .88, seat.z); r.rotation.set(0, 0, 0); this.ride(0, q); rig.align = 1.4;
+    hud.title(q.spec.name); q.shell.add(r); r.scale.setScalar(1); r.position.set(seat.x, seat.y - .88, seat.z); r.rotation.set(0, 0, 0); this.ride(0, q); rig.align = 1.4;
   }
   ride(dt, q) { this.time += dt; this.pos.copy(q.pos); seatHero(this.hero, q.steer * 1.6, this.time, q.spec.seat.legs); }
   animate(dt, pose) {
@@ -2576,9 +2673,15 @@ class Player {
     if (low > .01) { for (const l of [h.legL, h.legR]) { l.thigh.rotation.x -= .75 * low; l.shin.rotation.x += 1.45 * low; } h.body.position.y -= .20 * low; h.chest.rotation.x += .32 * low; }
     if (this.airK > .01) mixPose(h, this.airK, () => airPose(h, this.lead, this.speed, this.vy / 5));
     if (this.sitK > .002) mixPose(h, smooth(0, 1, this.sitK), () => crossPose(h, this.time));
-    this.root.position.copy(this.pos); this.root.rotation.set(0, this.heading, 0);
+    // Mushtlashish holatlari: himoya, zarba, zarbadan silkinish, yiqilish
+    this.guardK = damp(this.guardK, this.tense > 0 && !this.air && !this.act && !this.ko ? 1 : 0, 9, dt); this.blowK = damp(this.blowK, this.blow ? 1 : 0, this.blow ? 34 : 12, dt); this.sore = damp(this.sore, 0, 7, dt); const go = 1 - smooth(.6, 2.2, this.speed); h.fists(this.guardK > .35);
+    if (this.guardK > .01) { const run = 1 - .75 * smooth(3.6, 6, this.speed); mixPose(h, i => this.guardK * (i < 4 || i > 11 ? go : i < 6 ? .4 + .6 * go : run), () => guardPose(h, this.time)); }
+    if (this.blow) this.last = [this.blow.i, this.blow.t / this.blow.len]; if (this.blowK > .02 && this.last) mixPose(h, this.blowK, () => blowPose(h, this.last[0], this.blow ? this.last[1] : 1, this.time));
+    if (this.sore > .02) { h.chest.rotation.x -= .45 * this.sore; h.chest.rotation.y += .35 * this.sore; h.head.rotation.x -= .35 * this.sore; }
+    if (this.ko) mixPose(h, clamp(this.ko.k * 1.6, 0, 1), () => fallPose(h, this.ko.k, this.ko.up));
+    this.root.position.copy(this.pos); if (this.tilt) this.root.position.y += .13 * M * Math.abs(Math.sin(this.tilt)); this.root.rotation.set(this.tilt, this.heading, 0);
     if (this.shut) { const u = this.shut; u.t += dt; if (u.t > .5 || this.speed > .6 || this.air) this.shut = null; else this.hand(u.q, u.s, smooth(0, .1, u.t) * (1 - smooth(.26, .5, u.t))); }
-    const hop = Math.max(0, this.pos.y - this.floor) / M; h.blob.visible = true; h.blob.position.y = .015 - hop; h.blob.scale.setScalar(1 - Math.min(.5, hop * .3));
+    const hop = Math.max(0, this.pos.y - this.floor) / M; h.blob.visible = Math.abs(this.tilt) < .3; h.blob.position.y = .015 - hop; h.blob.scale.setScalar(1 - Math.min(.5, hop * .3));
   }
 }
 const gripAt = new THREE.Vector3();
@@ -2993,25 +3096,25 @@ function buildByd(shell) {
    inertsiya bilan suriladi, yon sirg'anishni shina ushlashi so'ndiradi.
    Har bir turning tezlanishi, o'lchami va og'ishi CITY_CONFIG.vehicles'da.
    ════════════════════════════════════════════════════════════════════ */
-const cars = [];
+const cars = []; let carId = 0;
 class Car {
-  constructor(kind, place) {
-    this.spec = CITY_CONFIG.vehicles[kind]; this.kind = kind;
+  constructor(kind, place, made) {                // made — tayyor kuzov: NPC'dan olingan mashina
+    this.spec = made?.spec ?? CITY_CONFIG.vehicles[kind]; this.kind = kind; this.id = carId++;
     this.pos = new THREE.Vector3(); this.vel = { x: 0, z: 0 }; this.heading = 0;
     this.steer = 0; this.yawRate = 0; this.spin = 0; this.pitch = 0; this.lean = 0; this.squat = 0; this.shake = 0; this.vf = 0; this.slip = 0;
     this.root = new THREE.Group(); this.root.scale.setScalar(M); this.root.rotation.order = 'YXZ'; scene.add(this.root);
     this.shell = new THREE.Group(); this.root.add(this.shell);
-    const { tail, wheel, axles, rudder, kit } = (kind === 'damas' ? buildDamas : buildByd)(this.shell), wm = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const { tail, wheel, axles, rudder, kit } = (made?.build ?? (kind === 'damas' ? buildDamas : buildByd))(this.shell), wm = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.tail = tail; this.rudder = rudder; this.kit = kit; this.doors = kit.doors;
-    this.wheels = axles.map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, this.spec.wheelR, z); const m = new THREE.Mesh(wheel, wm); m.castShadow = true; p.add(m); this.root.add(p); return p; });
+    this.wheels = axles.map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, this.spec.wheelR, z); const m = made ? wheel() : new THREE.Mesh(wheel, wm); if (!made) m.castShadow = true; p.add(m); this.root.add(p); return p; });
     const under = softShadow(this.spec.halfW * 3, this.spec.halfL * 2.55, .72); under.position.y = .015; this.root.add(under);
-    this.place(place); cars.push(this);
+    if (place) this.place(place); cars.push(this);
   }
   place({ x, z, yaw }) { this.pos.set(x, 0, z); this.vel.x = this.vel.z = 0; this.heading = yaw * DEG; this.sync(); }
   /* Mashinalar bir-birini doiralar bilan itaradi, zarba ikkalasiga teng bo'linadi */
   bump(q) {
     const s = Math.sin(this.heading), c = Math.cos(this.heading), s2 = Math.sin(q.heading), c2 = Math.cos(q.heading), R = (this.spec.r + q.spec.r) * M;
-    for (const o of [this.spec.off, 0, -this.spec.off]) for (const o2 of q.spec.dots ?? [q.spec.off, 0, -q.spec.off]) {
+    for (const o of this.spec.dots ?? [this.spec.off, 0, -this.spec.off]) for (const o2 of q.spec.dots ?? [q.spec.off, 0, -q.spec.off]) {
       const dx = this.pos.x + s * o * M - q.pos.x - s2 * o2 * M, dz = this.pos.z + c * o * M - q.pos.z - c2 * o2 * M, d = Math.hypot(dx, dz);
       if (d >= R || d < 1e-5) continue;
       const nx = dx / d, nz = dz / d, h = (R - d) / 2, vn = (this.vel.x - q.vel.x) * nx + (this.vel.z - q.vel.z) * nz;
@@ -3049,7 +3152,7 @@ class Car {
       this.pos.x = clamp(this.pos.x + this.vel.x * M * dt / n, -497, 497); this.pos.z = clamp(this.pos.z + this.vel.z * M * dt / n, -497, 497);
       for (const q of cars) if (q !== this && Math.abs(q.pos.y - this.pos.y) < 1) this.bump(q);
       if (drive || Math.abs(vf) > .3) traffic?.touch(this);
-      for (const o of [T.off, 0, -T.off]) {
+      for (const o of T.dots ?? [T.off, 0, -T.off]) {
         const ox = s * o * M, oz = c * o * M, p = pushOut(this.pos.x + ox, this.pos.z + oz, T.r * M, this.pos.y + .3 * M, this.pos.y + 1.4 * M);
         if (!p.hit) continue;
         this.pos.x = p.x - ox; this.pos.z = p.z - oz;
@@ -3078,9 +3181,14 @@ class Car {
 
 let player, car, driving = false;                 // car — haydalayotgan yoki oxirgi haydalgan mashina
 const reachable = () => cars.map(q => [Math.hypot(player.pos.x - q.pos.x, player.pos.z - q.pos.z), q]).filter(([d, q]) => d < 3.4 * M && Math.abs(player.pos.y - q.pos.y) < 1).sort((a, b) => a[0] - b[0])[0]?.[1];
+/* Eng yaqin mashina: q — o'ziniki (yoki egasiz qolgani), n — ichida haydovchisi bor NPC mashinasi */
+function ride() {
+  const q = reachable(), t = traffic.jackable(); if (!t) return { q }; if (!q) return { n: t.n };
+  const [a, b] = q.local(player.pos.x, player.pos.z), d = Math.hypot(Math.max(0, Math.abs(a) - q.spec.halfW), Math.max(0, Math.abs(b) - q.spec.halfL)); return d < t.d + .4 ? { q } : { n: t.n };
+}
 function toggleCar() {
-  if (player.act) { if (player.act.step === 'walk') player.act = null; return; }      // eshikka yetguncha qayta bosilsa — bekor
-  if (!driving) { const q = reachable(); if (q) player.enter(q); return; }
+  if (player.ko || player.blow) return; if (player.act) { if (player.act.step === 'walk') player.act = null; return; }      // eshikka yetguncha qayta bosilsa — bekor
+  if (!driving) { const { q, n } = ride(); if (q) player.enter(q); else if (n) player.jack(n); return; }
   if (car.kmh > 25) { hud.say("Avval sekinlashtiring", 1.6); return; }
   player.leave();
 }
@@ -5004,50 +5112,53 @@ function carShape(k, i) {
   return { h, w, y0, F, B, zf, zr, E, C, wb: w - .065, side: [x0, Y, 160], front: [x0, Y + 215, Math.min(145, 169 / F.A)], rear: [x0 + 340, Y + 215, Math.min(145, 169 / B.A)], wheel: [x0 + 2, Y + 412, 96], blank: [x0 + 400, Y + 460] };
 }
 
-function carModel(k, i, lite = false) {
-  const { H, W, cab, ax, R } = k, S = carShape(k, i), { h, w, y0, F, B, zf, zr, E, wb } = S, V = [], N = [], U = [], I = [], parts = [], M4 = mat4, DARK = '#17191c';
+/* drive — o'yinchi haydaydigan nusxa: old eshiklar, g'ildirak va rul alohida bo'lak */
+function carModel(k, i, lite = false, drive = false) {
+  const { H, W, cab, ax, R } = k, S = carShape(k, i), { h, w, y0, F, B, zf, zr, E, wb } = S, sink = () => ({ V: [], N: [], U: [], I: [], parts: [] }), main = sink(), leaf = { 1: sink(), [-1]: sink() }, parts = main.parts, fB = k.win[0][1] + .02, zF = cab.zA - .09, zB = lerp(cab.zA, cab.zC, fB), M4 = mat4, DARK = '#17191c';
   const at = (a, t) => { let j = 1; while (j < 5 && CAR_ROWS.t[j] < t) j++; const f = k[a] ?? CAR_ROWS[a]; return lerp(f[j - 1], f[j], clamp((t - CAR_ROWS.t[j - 1]) / (CAR_ROWS.t[j] - CAR_ROWS.t[j - 1]), 0, 1)); };
   const px = ([x, y, s], a, b) => [(x + a * s) / 2048, 1 - (y + (H - b) * s) / 1024], blank = [S.blank[0] / 2048, 1 - S.blank[1] / 1024];
   /* Yarim yuza (+X): P[qator][ustun], cell(i, j) — surat bo'lagi yoki null; ikkinchi yarmi ko'zgudagidek */
-  const emit = (P, cell, uv) => {
+  const emit = (P, cell, uv, door = null) => {
     const n = P[0].length, m = P.length, Q = P.map(r => r.map(() => [0, 0, 0]));
     for (let j = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const a = P[j][i], b = P[j][i + 1], c = P[j + 1][i + 1], d = P[j + 1][i], p = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], q = [d[0] - b[0], d[1] - b[1], d[2] - b[2]], x = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; for (const v of [Q[j][i], Q[j][i + 1], Q[j + 1][i + 1], Q[j + 1][i]]) for (let e = 0; e < 3; e++) v[e] += x[e]; }
-    for (const s of [1, -1]) { const seen = new Map(), vert = (i, j, c) => { const key = c + i * 64 + j * 4096, o = seen.get(key); if (o !== undefined) return o; const p = P[j][i], q = Q[j][i], nx = p[0] < .001 ? 0 : q[0], l = Math.hypot(nx, q[1], q[2]) || 1, id = V.length / 3; V.push(p[0] * s, p[1], p[2]); N.push(nx / l * s, q[1] / l, q[2] / l); U.push(...uv(i, j, c, s, p)); seen.set(key, id); return id; };
-      for (let j = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const c = cell(i, j); if (c === null) continue; const a = vert(i, j, c), b = vert(i + 1, j, c), d = vert(i + 1, j + 1, c), e = vert(i, j + 1, c); s > 0 ? I.push(a, b, d, a, d, e) : I.push(a, d, b, a, e, d); } }
+    for (const s of [1, -1]) { const seen = new Map(), vert = (i, j, c, { V, N, U }, d) => { const key = c + i * 64 + j * 4096 + d * 1e6, o = seen.get(key); if (o !== undefined) return o; const p = P[j][i], q = Q[j][i], nx = p[0] < .001 ? 0 : q[0], l = Math.hypot(nx, q[1], q[2]) || 1, id = V.length / 3; V.push(p[0] * s, p[1], p[2]); N.push(nx / l * s, q[1] / l, q[2] / l); U.push(...uv(i, j, c, s, p)); seen.set(key, id); return id; };
+      for (let j = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const c = cell(i, j); if (c === null) continue; const q = drive && door?.(i, j) ? 1 : 0, T = q ? leaf[s] : main, { I } = T, a = vert(i, j, c, T, q), b = vert(i + 1, j, c, T, q), d = vert(i + 1, j + 1, c, T, q), e = vert(i, j + 1, c, T, q); s > 0 ? I.push(a, b, d, a, d, e) : I.push(a, d, b, a, e, d); } }
   };
   // Pastki kuzov: old yoy, yon, orqa yoy
   const NF = lite ? 3 : 6, col = []; for (let i = 0; i <= NF; i++) { const s = F.A * i / NF, [x, z] = F.at(s); col.push({ x, z: zf + z, k: z / k.df, s, e: 1 }); }
-  for (const z of lite ? [cab.zA, cab.zC] : [(zf + cab.zA) / 2, cab.zA, (cab.zA + cab.zC) / 2, cab.zC]) if (z < zf - .05 && z > zr + .05) col.push({ x: w, z, k: 0 });
+  for (const z of drive ? [(zf + cab.zA) / 2, cab.zA, zF, zB, (zB + cab.zC) / 2, cab.zC] : lite ? [cab.zA, cab.zC] : [(zf + cab.zA) / 2, cab.zA, (cab.zA + cab.zC) / 2, cab.zC]) if (z < zf - .05 && z > zr + .05) col.push({ x: w, z, k: 0 });
   const n1 = col.length; for (let i = NF; i >= 0; i--) { const s = B.A * i / NF, [x, z] = B.at(s); col.push({ x, z: zr - z, k: -z / k.dr, s, e: -1 }); }
-  const T = lite ? [0, .3, .72, 1] : CAR_ROWS.t, body = T.map(t => col.map(c => [c.x * (1 - at('s', t) / w), lerp(y0, E(c.z), t), c.z - (c.k > 0 ? at('f', t) * c.k : at('r', t) * c.k)]));
-  emit(body, i => i < NF ? 0 : i < n1 ? 1 : 2, (i, j, c, s, p) => c === 1 ? px(S.side, col[i].z - zr, p[1]) : c ? px(S.rear, B.A - col[i].s * s, p[1]) : px(S.front, F.A + col[i].s * s, p[1]));
+  const T = drive ? [0, .14, .45, .72, .90, 1] : lite ? [0, .3, .72, 1] : CAR_ROWS.t, body = T.map(t => col.map(c => [c.x * (1 - at('s', t) / w), lerp(y0, E(c.z), t), c.z - (c.k > 0 ? at('f', t) * c.k : at('r', t) * c.k)]));
+  emit(body, i => i < NF ? 0 : i < n1 ? 1 : 2, (i, j, c, s, p) => c === 1 ? px(S.side, col[i].z - zr, p[1]) : c ? px(S.rear, B.A - col[i].s * s, p[1]) : px(S.front, F.A + col[i].s * s, p[1]), (i, j) => j > 0 && col[i].z === zF && col[i + 1].z === zB);
   // Kapot va yukxona: ko'ndalang chiziqlar, o'rtasi qavariq
   const deck = (list, cr) => emit(list.map(([x, y, z]) => (lite ? [0, 1] : [0, .6, 1]).map(q => [x * q, y + cr * (1 - q * q) * Math.min(1, x / w * 1.2), z])), () => 0, () => blank), top = body.at(-1);
   deck(top.filter((p, i) => col[i].z >= cab.zA - .01), k.crown ?? .055); deck(top.filter((p, i) => col[i].z <= cab.zC + .01), .03);
   // Salon ustki qismi: peshona, yon va orqa oynalar, tom
-  const cs = []; for (const q of [0, .5, .87, 1]) cs.push([q, 0, 1]); for (const f of lite ? [] : [.33, .66]) cs.push([1, f, 0]); for (const q of [1, .87, .5, 0]) cs.push([q, 1, -1]);
+  const cs = []; for (const q of [0, .5, .87, 1]) cs.push([q, 0, 1]); for (const f of drive ? [fB, (fB + 1) / 2] : lite ? [] : [.33, .66]) cs.push([1, f, 0]); for (const q of [1, .87, .5, 0]) cs.push([q, 1, -1]);
   const yA = E(cab.zA), yC = E(cab.zC), g = cs.map(([q, f, e]) => {
     const u = 1 - q * q, zb = lerp(cab.zA, cab.zC, f), zt = lerp(cab.z0, cab.z1, f), a = [wb * q, (e > 0 ? yA + (k.crown ?? .055) * u : e < 0 ? yC + .03 * u : E(zb)) - .035, zb + (e > 0 ? cab.bF : e < 0 ? -cab.bR : 0) * u], b = [(cab.wr + .035) * q, H - .13 + .035 * u * Math.abs(e), zt + e * .09 * u];
     const c = [lerp(a[0], b[0], .55) + .028 * q, lerp(a[1], b[1], .55) + .022 * Math.abs(e), lerp(a[2], b[2], .55) + e * .045]; return [a, c, b, [(cab.wr - .06) * q, H - .03 + .012 * u * Math.abs(e), zt + e * (.09 * u - .13)]];
   });
   const nc = cs.length, cabin = (lite ? [0, 2, 3] : [0, 1, 2, 3]).map(j => g.map(p => p[j])), lip = cabin.length - 2;
-  emit(cabin, (i, j) => j === lip ? 3 : i < 2 ? null : i === 2 ? 3 : i < nc - 4 ? 1 : 2, (i, j, c, s, p) => c === 3 ? blank : c === 1 ? px(S.side, p[2] - zr, p[1]) : px(S.rear, B.A - p[0] * s, p[1]));
+  emit(cabin, (i, j) => j === lip ? 3 : i < 2 ? null : i === 2 ? 3 : i < nc - 4 ? 1 : 2, (i, j, c, s, p) => c === 3 ? blank : c === 1 ? px(S.side, p[2] - zr, p[1]) : px(S.rear, B.A - p[0] * s, p[1]), (i, j) => i === 3 && j < lip);
   deck(cabin.at(-1).map(p => [Math.max(p[0], 1e-4), p[1], p[2]]), .03);
   const pane = []; for (const s of [1, -1]) for (let j = 0; j < lip; j++) for (let i = 0; i < 2; i++) pane.push([cabin[j][i], cabin[j][i + 1], cabin[j + 1][i + 1], cabin[j + 1][i]].map(p => [p[0] * s, p[1], p[2]]));
   // G'ildiraklar: diski suratdan, shinasi oddiy silindr
-  for (const z of ax) for (const s of [-1, 1]) {
-    const n = lite ? 8 : 16, o = V.length / 3, r = R * .70, [wx, wy, ws] = S.wheel; V.push(s * (w + .006), R, z); N.push(s, 0, 0); U.push((wx + ws / 2) / 2048, 1 - (wy + ws / 2) / 1024);
-    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), d = Math.sin(a); V.push(s * (w + .004), R + d * r, z + c * r); N.push(s, 0, 0); U.push((wx + ws / 2 + c * s * ws * .49) / 2048, 1 - (wy + ws / 2 - d * ws * .49) / 1024); if (i) s > 0 ? I.push(o, o + i + 1, o + i) : I.push(o, o + i, o + i + 1); }
-    parts.push({ geo: new THREE.CylinderGeometry(R, R, .19, lite ? 8 : 16, 1, lite).rotateZ(Math.PI / 2), m: M4(s * (w - .095), R, z), color: '#151618' });
+  const disc = ({ V, N, U, I }, s, X, z, y = R) => {
+    const n = lite ? 8 : 16, o = V.length / 3, r = R * .70, [wx, wy, ws] = S.wheel; V.push(X + s * .002, y, z); N.push(s, 0, 0); U.push((wx + ws / 2) / 2048, 1 - (wy + ws / 2) / 1024);
+    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), d = Math.sin(a); V.push(X, y + d * r, z + c * r); N.push(s, 0, 0); U.push((wx + ws / 2 + c * s * ws * .49) / 2048, 1 - (wy + ws / 2 - d * ws * .49) / 1024); if (i) s > 0 ? I.push(o, o + i + 1, o + i) : I.push(o, o + i, o + i + 1); }
+  };
+  if (!drive) for (const z of ax) for (const s of [-1, 1]) {
+    disc(main, s, s * (w + .004), z); parts.push({ geo: new THREE.CylinderGeometry(R, R, .19, lite ? 8 : 16, 1, lite).rotateZ(Math.PI / 2), m: M4(s * (w - .095), R, z), color: '#151618' });
   }
   // Rasmli yuza va oddiy bo'laklar bitta geometriyaga: aFlat — bo'lak rangi (a = 1) yoki rasm (a = 0)
-  const fuse = () => {
+  const fuse = ({ V, N, U, I, parts } = main) => {
     const g = new THREE.BufferGeometry(), F4 = new Float32Array(V.length / 3 * 4), e = tagged(parts), a = e.attributes, n = a.position.count, o = V.length / 3, f = []; for (let i = 0; i < n; i++) { const t = a.aTint.getX(i); f.push(...t ? [0, 0, 0, 0] : [a.color.getX(i), a.color.getY(i), a.color.getZ(i), 1]); U.push(...blank); I.push(o + i); }
     const set = (k, d, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, s)); set('position', V.concat(Array.from(a.position.array)), 3); set('normal', N.concat(Array.from(a.normal.array)), 3); set('uv', U, 2); set('aFlat', Array.from(F4).concat(f), 4); g.setIndex(I); return g;
   };
   if (lite) { parts.push({ geo: quads(pane), color: '#1d262c' }); return { geo: fuse() }; }
   const mc = k.mirror ?? { color: '#ffffff', tint: 1 }, my = E(cab.zA) + .075, mz = cab.zA - .16;
-  for (const s of [-1, 1]) parts.push({ geo: new THREE.SphereGeometry(1, 8, 5), m: M4(s * (w + .055), my, mz, .105, .068, .062), ...mc }, boxAt(.10, .03, .05, s * (w - .02), my - .06, mz, DARK));
+  for (const s of [-1, 1]) (drive ? leaf[s] : main).parts.push({ geo: new THREE.SphereGeometry(1, 8, 5), m: M4(s * (w + .055), my, mz, .105, .068, .062), ...mc }, boxAt(.10, .03, .05, s * (w - .02), my - .06, mz, DARK));
   // Old oyna ostidagi qora tasma, tozalagichlar, lyuk
   const cowl = []; for (const s of [1, -1]) for (let i = 0; i < 2; i++) { const a = g[i][0], b = g[i + 1][0]; cowl.push([[a[0] * s, a[1] + .044, a[2] + .05], [b[0] * s, b[1] + .044, b[2] + .05], [b[0] * s, b[1] + .055, b[2] - .02], [a[0] * s, a[1] + .055, a[2] - .02]]); }
   parts.push({ geo: quads(cowl), color: '#1a1c1f' }); for (const x of [-.17, .34]) parts.push(boxAt(.46, .014, .02, x, yA + .07, cab.zA + cab.bF * (1 - (x / wb) ** 2) - .07 * (cab.zA - cab.z0) / (H - .13 - yA) + .045, '#0e0f11', { ry: (cab.bF * 2 * x) / wb / wb * .9 }));
@@ -5056,6 +5167,14 @@ function carModel(k, i, lite = false) {
   const sx = W * .21, sz = cab.z0 - .38, sy = H - 1.0, seats = [[sx, sy, sz, 1], [-sx, sy, sz, 0]];
   parts.push({ geo: quads([[[-w + .1, .32, cab.zA + .1], [w - .1, .32, cab.zA + .1], [w - .1, .32, cab.zC], [-w + .1, .32, cab.zC]]]), color: '#1d1f22' }, boxAt(W - .22, .22, .42, 0, yA - .045, cab.zA - .10, '#24272b'), boxAt(W * .72, .55, .12, 0, sy + .22, sz - 1.0, '#3a3e44'));
   for (const [x, y, z] of seats) parts.push(boxAt(.44, .1, .44, x, y - .06, z, '#3f444b'), boxAt(.44, .56, .1, x, y + .22, z - .24, '#3f444b'), boxAt(.24, .15, .08, x, y + .60, z - .27, '#3f444b'));
+  if (drive) {                                    // eshikning ichki qoplamasi, g'ildirak uyasi, ostona; tutqich va ilgak joyi
+    for (const s of [1, -1]) leaf[s].parts.push(boxAt(.05, E(zB) - .44, zF - zB - .12, s * (w - .075), (E(zB) + .30) / 2, (zF + zB) / 2, '#4b5056'), boxAt(.05, .05, .34, s * (w - .115), E(zB) - .20, lerp(zF, zB, .55), '#17191c'));
+    for (const s of [1, -1]) { for (const z of ax) parts.push({ geo: new THREE.CylinderGeometry(R + .05, R + .05, .30, 14, 1, true, 0, Math.PI).rotateZ(Math.PI / 2), m: M4(s * (w - .16), R, z), color: '#0b0c0d' }); parts.push(boxAt(.16, .07, zF - zB, s * (w - .19), .27, (zF + zB) / 2, '#17191c')); }
+    parts.push(boxAt(W - .16, E(zF) - .30, .04, 0, (E(zF) + .22) / 2, zF + .05, '#141618'));      // motor to'sig'i
+    const wheel = sink(); for (const s of [1, -1]) disc(wheel, s, s * .101, 0, 0); wheel.parts.push({ geo: new THREE.CylinderGeometry(R, R, .19, 18).rotateZ(Math.PI / 2), m: M4(0, 0, 0), color: '#151618' });
+    const slab = s => fuse(leaf[s]).translate(-s * (w - .02), 0, -zF);
+    return { body: fuse(), doors: { 1: slab(1), [-1]: slab(-1) }, wheel: fuse(wheel), seats, hinge: [w - .02, zF], edge: zB, belt: E(zB), hub: w - .095 };
+  }
   parts.push({ geo: new THREE.RingGeometry(.145, .185, 10), m: M4(sx, Math.max(yA + .06, sy + .4), sz + .46, 1, 1, 1, -.45), color: DARK });
   return { geo: fuse(), glass: quads(pane), seats, hw: w * M, hl: h * M, ax: (ax[0] - ax[1]) / 2 * M };
 }
@@ -5217,16 +5336,26 @@ function walker(kind, lite = false) {
 }
 
 /* Lambert + ikki rang; WALK bo'lsa qo'l-oyoq vertex shaderda qimirlaydi (protsessorga yuk yo'q) */
-function crowdMaterial(walk) {
+function crowdMaterial(walk, act = false) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float aTint; attribute vec3 iB;
+        ${act ? 'attribute vec4 iArm; attribute vec4 iLeg; attribute vec2 iBack;' : ''}
         ${walk ? `attribute vec3 aLimb; attribute vec2 iWalk;
         vec3 bend(vec3 p, float y, float a){ float c=cos(a), s=sin(a); p.y-=y; return vec3(p.x, p.y*c-p.z*s+y, p.y*s+p.z*c); }` : ''}`)
       .replace('#include <color_vertex>', 'vColor = color * (aTint > 1.5 ? iB : aTint > .5 ? instanceColor : vec3(1.));');
-    if (walk) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    if (act) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float up = smoothstep(.86, 1.02, position.y); bool left = aLimb.x > 0.;
+          if (aLimb.x != 0.) {
+            float ph = iWalk.x + (left ? 0. : 3.14159), sw = sin(ph) * iWalk.y;
+            if (abs(aLimb.x) > 1.5) { if (position.y < 1.118) transformed = bend(transformed, 1.115, left ? iArm.z : iArm.w); transformed = bend(transformed, aLimb.y, sw * .8 + (left ? iArm.x : iArm.y)); up = 1.; }
+            else { if (aLimb.z > 0.) transformed = bend(transformed, aLimb.z, .04 + max(0., cos(ph)) * iWalk.y * 1.2 + (left ? iLeg.z : iLeg.w)); transformed = bend(transformed, aLimb.y, (left ? iLeg.x : iLeg.y) - sw); up = 0.; }
+          }
+          transformed = bend(transformed, .95, iBack.x * up); float tw = iBack.y * up, ct = cos(tw), st = sin(tw); transformed.xz = vec2(transformed.x * ct + transformed.z * st, transformed.z * ct - transformed.x * st);
+          transformed.y += abs(cos(iWalk.x)) * .045 * iWalk.y; }`);
+    else if (walk) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         if (aLimb.x != 0.) {
           float ph = iWalk.x + (aLimb.x > 0. ? 0. : 3.14159), sw = sin(ph) * iWalk.y;
           if (aLimb.z > 0.) transformed = bend(transformed, aLimb.z, .04 + max(0., cos(ph)) * iWalk.y * 1.2);
@@ -5234,8 +5363,17 @@ function crowdMaterial(walk) {
         }
         transformed.y += abs(cos(iWalk.x)) * .045 * iWalk.y;`);
   };
-  m.customProgramCacheKey = () => 'olomon' + (walk ? 'W' : 'S');
+  m.customProgramCacheKey = () => 'olomon' + (act ? 'A' : walk ? 'W' : 'S');
   return m;
+}
+
+/* NPC modelini o'yinchi haydaganda: BYD va Damasniki kabi ko'rsatkichlar */
+function driveSpec(k) {
+  const [accel, vmax, grip] = k.drive, w = k.W / 2, l = k.L / 2, r = k.W * .46, base = { name: k.name, accel, vmax, grip, r, off: l - r, halfW: w, halfL: l, glow: .32, icon: '#c9d6dd' };
+  if (k.bus) return { ...base, bus: true, dots: [-2, -1, 0, 1, 2].map(i => i / 2 * (l - r)), base: 5.1, wheelR: .48, lean: .006, gauge: 100, eye: 3.25, sound: 'dizel', horn: 'signalbus', seat: { x: .64, y: 1.0, z: 3.95 }, door: { hinge: [w, 4.40], angle: 0, stand: [w + .50, 3.87], gap: [w + .20, 3.87], grip: [w, 1.15, 3.6] } };
+  const [sx, sy, sz] = k.seats[0], { zA, zC } = k.cab, B = lerp(zA, zC, k.win[0][1] + .02), tiny = k.L < 4;
+  return { ...base, base: k.ax0 - k.ax1, wheelR: k.R, lean: .0085, gauge: tiny ? 150 : k.name === 'Malibu' ? 220 : 180, eye: k.H + .22, sound: tiny ? 'damas' : 'byd', horn: tiny ? 'signaldamas' : 'signalbyd', seat: { x: sx, y: sy + .02, z: sz, legs: [-1.80, .80] },
+    door: { hinge: [w - .02, zA - .09], angle: 62, stand: [w + .50, B - .60], gap: [w + .20, B + .12], grip: [w - .01, carShape(k, 0).E(B) - .10, B + .17] } };
 }
 
 let traffic = null;
@@ -5350,16 +5488,18 @@ function buildTraffic() {
   const GAP = 3.4, YEL = 1.4, tick = (g, now) => { const l = g.c.green, G = l[g.ph]; let all = 0, from = 0; for (let i = 0; i < l.length; i++) { if (i === g.ph) from = all; all += l[i] + GAP; } const k = ((now + g.c.id * 5.3 - from) % all + all) % all; return k < G ? [2, G - k] : k < G + YEL ? [1, G + YEL - k] : [0, all - k]; }, light = (g, now) => tick(g, now)[0];
 
   /* ── Ko'rinish ── */
-  const small = T.models.filter(k => !k.bus), mirror = busMirror(), paint = carMaterial(small, mirror), kinds = T.models.map(k => { const make = k.bus ? busCar : (o, lite) => carModel(o, small.indexOf(o), lite); return { ...k, ...make(k), lite: make(k, true).geo }; }), MAX = Object.values(CITY_CONFIG.quality).reduce((a, q) => [Math.max(a[0], q.npc[0]), Math.max(a[1], q.npc[1])], [0, 0]);
+  const small = T.models.filter(k => !k.bus), mirror = busMirror(), paint = carMaterial(small, mirror), kinds = T.models.map(k => { const make = k.bus ? busCar : (o, lite) => carModel(o, small.indexOf(o), lite); return { ...k, ...make(k), lite: make(k, true).geo, ax0: k.ax[0], ax1: k.ax[1] }; }), MAX = Object.values(CITY_CONFIG.quality).reduce((a, q) => [Math.max(a[0], q.npc[0]), Math.max(a[1], q.npc[1])], [0, 0]);
+  for (const k of kinds) k.spec = driveSpec(k);
   const crowd = crowdMaterial(false), walkMat = crowdMaterial(true), big = busMaterials(T.busSigns, kinds.find(k => k.bus), mirror);
-  function instanced(geo, mat, max, { color = true, b = false, walk = false } = {}) {
+  function instanced(geo, mat, max, { color = true, b = false, walk = false, pose = false } = {}) {
     const m = new THREE.InstancedMesh(geo, mat, max); m.count = 0; m.frustumCulled = false; m.receiveShadow = !mat.transparent; m.matrixAutoUpdate = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     if (color) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); }
     if (b) geo.setAttribute('iB', m.iB = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(THREE.DynamicDrawUsage));
     if (walk) geo.setAttribute('iWalk', m.iWalk = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage));
+    if (pose) for (const [k, s] of [['iArm', 4], ['iLeg', 4], ['iBack', 2]]) geo.setAttribute(k, m[k] = new THREE.InstancedBufferAttribute(new Float32Array(max * s), s).setUsage(THREE.DynamicDrawUsage));
     scene.add(m); return m;
   }
-  const flush = m => { for (const a of [m.instanceMatrix, m.instanceColor, m.iB, m.iWalk]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = m.count > 0; } m.visible = m.count > 0; };
+  const flush = m => { for (const a of [m.instanceMatrix, m.instanceColor, m.iB, m.iWalk, m.iArm, m.iLeg, m.iBack]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, m.count * a.itemSize); a.needsUpdate = m.count > 0; } m.visible = m.count > 0; };
   function put(m, x, y, z, s, c, sc, pitch = 0, sx = sc) {
     const i = m.count, e = m.instanceMatrix.array, o = i * 16, ca = Math.cos(pitch), sa = -Math.sin(pitch); if (o >= e.length) return -1;
     e[o] = c * sx; e[o + 1] = 0; e[o + 2] = -s * sx; e[o + 4] = s * sa * sc; e[o + 5] = ca * sc; e[o + 6] = c * sa * sc; e[o + 8] = s * ca * sc; e[o + 9] = -sa * sc; e[o + 10] = c * ca * sc; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1;
@@ -5455,7 +5595,7 @@ function buildTraffic() {
   }
   function dressCar(n) {
     let r = R() * T.models.reduce((a, k) => a + k.weight, 0); const k = kinds.find(k => (r -= k.weight) <= 0) ?? kinds[0];
-    Object.assign(n, { k, hw: k.hw, hl: k.hl, color: any(k.colors), mood: .82 + R() * .34, sign: (R() * T.busSigns.length) | 0, spec: { r: k.W * .46, off: k.L / 2 - k.W * .46, dots: k.bus ? [-2, -1, 0, 1, 2].map(i => i / 2 * (k.L / 2 - k.W * .46)) : null, halfW: k.W / 2, halfL: k.L / 2 } });
+    Object.assign(n, { k, hw: k.hw, hl: k.hl, color: any(k.colors), mood: .82 + R() * .34, sign: (R() * T.busSigns.length) | 0, spec: k.spec });
     n.crew = k.seats.filter((s, i) => !i || R() < (k.bus ? .75 : .34)).map(s => ({ s, top: any(TOP), hair: R() < .2 ? any(SCARF) : any(HAIR) }));
   }
   function placeCar(n, open) {
@@ -5566,6 +5706,7 @@ function buildTraffic() {
     n.a = a;
   }
   function drive(n, dt) {
+    if (n.held > now) { n.v = Math.max(0, n.v - 9.5 * dt); n.brake = 1; n.still = n.hurt = 0; return move(n, dt); }      // o'yinchi eshikka kelyapti
     if ((n.tick -= dt) <= 0) { n.tick = .12; sense(n); }
     n.hurt = Math.max(0, n.hurt - dt);
     const v = n.v, v0 = Math.max(.5, n.vmax), gap = Math.max(.1, n.gap), ss = 1.7 + Math.max(0, v * .95 + v * (v - n.vl) / (2 * Math.sqrt(n.a * 3)));
@@ -5603,7 +5744,7 @@ function buildTraffic() {
       const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[3] || !open && d < quality.npc[3] * .7 && seen(q.x, q.z, 1) || Math.hypot(q.x - me.x, q.z - me.z) < 1.2 || Math.max(Math.abs(q.x), Math.abs(q.z)) > 496) continue;
       if (!playing && dist(q, CITY_CONFIG.spawn.player) < 3.2) continue;
       const kid = R() < .13, kind = R() < .47 ? 1 : R() < .16 ? 2 : 0;
-      Object.assign(p, { live: true, zone: g ? null : l, segs: g ? [g] : null, x: q.x, z: q.z, y: 0, s: g ? p.s : 0, jit: (R() * 2 - 1), v: 0, v0: (kid ? 1.5 : kind === 2 ? .85 : 1.15) + R() * .5, ph: R() * 6.3, h: R() * 6.3, sc: M * (kid ? .66 + R() * .1 : kind === 1 ? .92 + R() * .07 : .97 + R() * .08), kind: kid && kind === 2 ? 0 : kind,
+      Object.assign(p, { live: true, zone: g ? null : l, segs: g ? [g] : null, x: q.x, z: q.z, y: 0, s: g ? p.s : 0, jit: (R() * 2 - 1), v: 0, v0: (kid ? 1.5 : kind === 2 ? .85 : 1.15) + R() * .5, ph: R() * 6.3, h: R() * 6.3, sc: M * (kid ? .66 + R() * .1 : kind === 1 ? .92 + R() * .07 : .97 + R() * .08), kind: kid && kind === 2 ? 0 : kind, kid, act: null, hp: undefined, brave: undefined,
         top: any(TOP), low: kind === 1 ? any(SCARF) : any(PANTS), tx: q.x, tz: q.z, rest: R() * 6, kx: 0, kz: 0, flee: 0, fx: 0, fz: 0, hold: 0, ped: true, hw: .22 * M, hl: .22 * M, road: false, sn: 0, cs: 1 });
       return true;
     }
@@ -5650,9 +5791,128 @@ function buildTraffic() {
     p.ph += p.v * dt * (p.v > 4 ? 1.6 : 2.35) * M / p.sc; p.sn = Math.sin(p.h); p.cs = Math.cos(p.h); p.y = raisedAt(p.x, p.z) || (p.segs?.[0].link.high ? groundAt(p.x, p.z, 99) : 0);
   }
 
+  /* ── Mashinani olib qo'yish: NPC mashinasi haydaladigan Car'ga aylanadi. Kuzov har model uchun bir marta yig'iladi, uzoqda qolgan nusxa garajga qaytadi ── */
+  const garage = new Map(), still = new THREE.Matrix4();
+  /* Shader va geometriya NPC niki, faqat rangi o'ziniki: nusxalar soni 1 bo'lgan InstancedMesh */
+  function single(geo, mat, tint, b) {
+    const g = new THREE.BufferGeometry(); for (const k in geo.attributes) if (k !== 'iB') g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); const m = new THREE.InstancedMesh(g, mat, 1); m.setMatrixAt(0, still);
+    if (tint) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3).fill(1), 3); if (b) g.setAttribute('iB', m.iB = new THREE.InstancedBufferAttribute(new Float32Array(TAIL[0]), 3));
+    m.receiveShadow = !mat.transparent; if (!mat.transparent) { m.castShadow = quality.live; m.userData.live = true; } else m.renderOrder = 5; return m;
+  }
+  const rudderGeo = mergeGeo([{ geo: new THREE.TorusGeometry(.18, .015, 7, 22), color: '#17191c' }, { geo: new THREE.CylinderGeometry(.055, .06, .03, 10).rotateX(Math.PI / 2), color: '#202326' }, { geo: new THREE.BoxGeometry(.34, .034, .012), color: '#2a2e32' }, { geo: new THREE.BoxGeometry(.03, .17, .012).translate(0, -.09, 0), color: '#2a2e32' }]), rudderMat = new THREE.MeshLambertMaterial({ vertexColors: true, ...PAINTS }), hole = new THREE.MeshBasicMaterial({ color: '#0b0e11', ...PAINTS });
+  function kitOf(k) {
+    const D = k.bus ? null : k.parts ??= carModel(small.find(o => o.name === k.name), small.findIndex(o => o.name === k.name), false, true), tinted = []; let body, sign, lit = 0;
+    const add = (geo, mat, parent) => { const m = single(geo, mat, true, true); parent.add(m); tinted.push(m); return m; };
+    return {
+      spec: k.spec,
+      dress(color, s) { for (const m of tinted) { m.instanceColor.array.set(color); m.instanceColor.needsUpdate = true; } if (sign) { sign.iB.array[0] = s; sign.iB.needsUpdate = true; } },
+      build(shell) {
+        const { seat, door } = k.spec, doors = {}; body = add(D ? D.body : k.geo, D ? paint : crowd, shell); if (k.skin) { sign = single(k.skin, big.skin, false, true); shell.add(sign); } shell.add(single(k.glass, big.glass));
+        for (const s of [1, -1]) { const node = new THREE.Group(); node.position.set(s * door.hinge[0], 0, door.hinge[1]); shell.add(node); if (D) add(D.doors[s], paint, node); doors[s] = { node, open: 0, want: 0, max: 1 }; }
+        let way; if (!D) { way = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.05).rotateY(-Math.PI / 2), hole); way.position.set(-k.W / 2 - .014, 1.42, 3.865); way.visible = false; shell.add(way); }      // avtobusning ochiq eshigi
+        const column = new THREE.Group(), rudder = new THREE.Group(); column.position.set(seat.x, seat.y + .38, seat.z + .50); column.rotation.x = .72; if (D) shell.add(column); column.add(rudder); rudder.add(new THREE.Mesh(rudderGeo, rudderMat));
+        const tail = { material: { set emissiveIntensity(v) { const on = v > 1 ? 1 : 0; if (on !== lit) { lit = on; body.iB.array.set(TAIL[on]); body.iB.needsUpdate = true; } } } };
+        return { tail, rudder, wheel: D && (() => { const m = single(D.wheel, paint, true, true); tinted.push(m); return m; }), axles: D ? [[D.hub, k.ax0], [-D.hub, k.ax0], [D.hub, k.ax1], [-D.hub, k.ax1]] : [],
+          kit: { doors, swing(dt) { for (const s of [1, -1]) { const d = doors[s]; if (d.open === d.want) continue; d.open = clamp(d.open + Math.sign(d.want - d.open) * dt / (d.want ? .42 : .34), Math.min(d.open, d.want), Math.max(d.open, d.want)); d.node.rotation.y = -s * door.angle * DEG * d.max * smooth(0, 1, d.open); if (way && s < 0) { way.visible = d.open > 0; way.scale.z = .98 * smooth(0, 1, d.open) + .001; } } } } };
+      },
+    };
+  }
+  function take(n) {
+    const k = n.k, pool = garage.get(k) ?? garage.set(k, []).get(k), L = cars.filter(q => q.stolen && q !== car).sort((a, b) => dist(b.pos, me) - dist(a.pos, me)); if (L.length > 2) retire(L[0]);
+    let q = pool.pop(); if (q) { cars.push(q); scene.add(q.root); } else { const kit = kitOf(k); q = new Car('npc', null, kit); q.dress = kit.dress; }
+    q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign); q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
+    Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
+  }
+  function retire(q) { cars.splice(cars.indexOf(q), 1); scene.remove(q.root); garage.get(q.k).push(q); if (car === q) car = cars[0]; }
+  /* Yonida turgan mashina: qahramondan kuzov chetigacha 1,7 m */
+  function jackable() {
+    const p = player.pos; let best = null, near = 1.7;
+    if (enabled) for (const n of npc) if (n.live && Math.abs(n.pos.y - p.y) < 1 && Math.abs(n.pos.x - p.x) < 4 && Math.abs(n.pos.z - p.z) < 4 && (n.v < 4 || n.held > now)) { const [a, b] = n.local(p.x, p.z), d = Math.hypot(Math.max(0, Math.abs(a) - n.spec.halfW), Math.max(0, Math.abs(b) - n.spec.halfL)); if (d < near) { near = d; best = n; } }
+    return best && { n: best, d: near };
+  }
+
+  /* ── Mushtlashish. Janjalga aralashgan odam p.act holatida yashaydi va alohida shaderda chiziladi (tirsak, tizza, bel ham bukiladi).
+     Holat: [chap yelka, o'ng yelka, chap tirsak, o'ng tirsak, chap son, o'ng son, chap tizza, o'ng tizza, bel, burilish] ── */
+  const acting = ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k), crowdMaterial(true, true), 26, { b: true, walk: true, pose: true }));
+  const POSE = { stand: [0, 0, -.15, -.15, 0, 0, 0, 0, 0, 0], guard: [-.95, -.80, -1.75, -1.95, -.28, .22, .30, .30, .14, -.25], hitL: [-1.62, -.70, -.05, -2.0, -.42, .30, .35, .25, .24, -.55], hitR: [-.70, -1.62, -2.0, -.05, -.30, .34, .30, .35, .26, .60], hurt: [.35, .10, -.9, -.7, -.22, .18, .35, .15, -.42, .35], bent: [-.4, -.5, -1.1, -.9, -.20, .15, .30, .25, .62, -.3],
+    back: [-.35, .25, -.5, -.35, -.22, -.04, .42, .10, .06, .1], front: [-2.3, -2.0, -.9, -1.1, .06, -.06, .12, .30, -.06, .15], crouch: [-.9, -.5, -.6, -.5, -1.35, -1.15, 2.0, 2.1, .62, 0], seat: [-1.0, -1.0, -.7, -.7, -1.45, -1.45, 1.3, 1.3, .05, 0], haul: [-1.5, -1.2, -.5, -.6, -.75, -.35, 1.1, .8, .95, 0], out: [-1.6, -1.3, -.4, -.5, -1.35, -1.15, 1.45, 1.45, .85, 0], wave: [-2.75, -2.75, -.35, -.35, 0, 0, 0, 0, .06, 0], calm: [0, 0, -.15, -.15, 0, 0, 0, 0, .05, 0], fear: [-1.25, -1.25, -2.1, -2.1, -.10, .10, .25, .25, .30, 0] };
+  const fresh = p => { p.P ??= new Float32Array(10); p.P.set(POSE.stand); p.tilt = 0; };
+  function begin(p, s, more) { if (!p.act) fresh(p); p.act = { s, t: 0, ...more }; p.road = true; p.flee = 0; p.kx = p.kz = 0; p.hw = p.hl = .22 * M; }
+  function settle(p) { p.act = null; p.road = false; p.segs = null; p.zone = { x: p.x, z: p.z, r: 7 }; p.tx = p.x; p.tz = p.z; p.kx = p.kz = 0; p.face = null; p.rest = 1 + R() * 2; }
+  function shove(p, vx, vz, dt) {                  // erkin yurish: devor, mashina va suvga kirmaydi
+    const w = pushFromCars(p.x + vx * M * dt, p.z + vz * M * dt, .1, p.y), o = pushOut(w.x, w.z, .1, p.y + .3 * M, p.y + 1.7 * M), bad = YOP.inside(o.x, o.z) || VOKZAL.pool(o.x, o.z) || Math.max(Math.abs(o.x), Math.abs(o.z)) > 497;
+    const hit = o.hit || bad; if (!bad) { p.x = o.x; p.z = o.z; } p.y = raisedAt(p.x, p.z) || groundAt(p.x, p.z, p.y); return hit;
+  }
+  const crew = () => peds.reduce((n, p) => n + (p.live && p.act?.s === 'foe'), 0);
+  const run = (p, len, wave) => begin(p, 'flee', { len, wave, bias: (R() - .5) * .9, v: (p.kind === 2 ? 3.4 : 4.6) + R() * .9, wait: 0 });
+  function mood(p) {                               // o'ziga kelgach: qaytarib uradi yoki qochadi
+    const d = dist(p, me) / M; if (p.brave && !driving && !player.ko && d < 14 && crew() < 3) begin(p, 'foe', { cool: .3 + R() * .5, blow: 0, lost: 0, hand: 0 }); else run(p, 6 + R() * 4, R() < .4);
+  }
+  function scare(x, z, r) {                        // atrofdagilar qochadi
+    let n = 0; for (const p of peds) if (p.live && p.act) n++;
+    for (const p of peds) if (n < 22 && p.live && !p.act && Math.hypot(p.x - x, p.z - z) < r * M && Math.abs(p.y - me.y) < 1 && (p.kid || R() < .6)) { n++; run(p, 3 + R() * 3, !p.kid && R() < .4); p.act.wait = R() * .55; }
+  }
+  /* Urish mumkin bo'lgan odam: bolalarga va yiqilganlarga tegilmaydi */
+  const open = p => p.live && !p.kid && Math.abs(p.y - player.pos.y) < .5 && (!p.act || p.act.s === 'foe' || p.act.s === 'flee' || p.act.s === 'hurt' && p.act.t > .1);
+  function target(r, yaw, wide = 7) {              // yaw — qaragan tomoni, r — metr
+    const o = player.pos; let best = null, s = 1e9; for (const p of peds) { if (!open(p)) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) / M; if (d > r) continue; const a = Math.abs(wrap(Math.atan2(dx, dz) - yaw)); if (a > wide) continue; const k = d + a * .9 + (p.kind ? .7 : 0) - (p.act?.s === 'foe' ? 1.4 : 0); if (k < s) { s = k; best = p; } } return best;
+  }
+  /* Qahramon zarbasi tegdi: heavy — tepki */
+  function strike(p, power, heavy) {
+    const o = player.pos, dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz) || 1, nx = dx / d, nz = dz / d, front = (p.act ? Math.sin(p.h) * nx + Math.cos(p.h) * nz : p.sn * nx + p.cs * nz) < .2;
+    p.hp = (p.hp ?? (p.kind ? 3 : 5)) - power; p.brave ??= p.kind === 0 && R() < .5; const out = p.hp <= 0;
+    if (out || heavy && R() < .8) { begin(p, 'fall', { dir: front ? 1 : -1, vx: nx * 3.6, vz: nz * 3.6, len: out ? 6 + R() * 3 : 1.3 + R() * .9 }); if (out) { p.hp = 3; p.brave = false; } }
+    else begin(p, 'hurt', { front, vx: nx * 2.2, vz: nz * 2.2 });
+    scare(p.x, p.z, 8); return out;
+  }
+  /* O'rindiqdan tushgan odam: bo'sh yoki eng uzoqdagi piyoda o'rnini oladi */
+  function rider(m, q) {
+    let p = null, far = -1; const [x, z] = q.world(m.s[0], m.s[2]); for (const o of peds) { if (!o.live) { p = o; break; } const d = dist(o, me); if (!o.act && d > far && !(d < 60 && seen(o.x, o.z, 1))) { far = d; p = o; } } if (!p) return null;
+    const woman = SCARF.includes(m.hair); Object.assign(p, { live: true, kid: false, zone: null, segs: null, act: null, x, z, y: q.pos.y, s: 0, jit: 0, v: 0, v0: 1.3 + R() * .4, ph: 0, h: q.heading, sc: M * (woman ? .95 : 1), kind: woman ? 1 : 0, top: m.top, low: woman ? m.hair : any(PANTS), tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: !woman && R() < .55, off: undefined, ts: 1 });
+    p.sn = Math.sin(p.h); p.cs = Math.cos(p.h); return p;
+  }
+  function drag(q, s) { const p = rider(q.crew.shift(), q); if (p) { const [lx, lz] = q.local(p.x, p.z); begin(p, 'drag', { q, door: s, lx, lz }); p.P.set(POSE.seat); perform(p, 0); } return p; }
+  function bail(q, s) {                            // yo'lovchilar narigi eshikdan chiqib qochadi; avtobusdagilar joyida qoladi
+    if (q.k.bus || !q.crew.length) return; q.doors[s].want = 1; q.shutAt = now + 1.7; q.crew.splice(0).forEach((m, i) => { const p = rider(m, q); if (p) { const [lx, lz] = q.local(p.x, p.z); begin(p, 'exit', { q, door: s, lx, lz, wait: .30 + i * .32 }); p.P.set(POSE.seat); } });
+  }
+  function perform(p, dt) {
+    const a = p.act, dx = me.x - p.x, dz = me.z - p.z, d = Math.hypot(dx, dz) / M, to = Math.atan2(dx, dz); let T = POSE.stand, v = 0, rate = 15; a.t += dt;
+    const turn = (h, k) => { p.h += wrap(h - p.h) * (1 - Math.exp(-k * dt)); }, fall = dt => { const e = Math.exp(-5.5 * a.t); shove(p, a.vx * e, a.vz * e, dt); };
+    if (a.s === 'hurt') { fall(dt); T = a.front ? POSE.hurt : POSE.bent; rate = 26; if (a.t > .36) mood(p); }
+    else if (a.s === 'fall') { fall(dt); p.tilt = a.dir * Math.PI / 2 * smooth(0, .44, a.t) ** 1.4; T = a.dir > 0 ? POSE.back : POSE.front; if (a.t > .46) p.act = { s: 'down', t: 0, dir: a.dir, len: a.len }; }
+    else if (a.s === 'down') { p.tilt = a.dir * Math.PI / 2; T = a.dir > 0 ? POSE.back : POSE.front; rate = 8; if (a.t > a.len) p.act = { s: 'rise', t: 0, dir: a.dir }; }
+    else if (a.s === 'rise') { const k = Math.min(1, a.t / .95); p.tilt = a.dir * Math.PI / 2 * (1 - smooth(.10, .72, k)); T = k < .62 ? POSE.crouch : POSE.stand; rate = 9; if (k === 1) { p.tilt = 0; mood(p); } }
+    else if (a.s === 'flee') {
+      if ((a.wait -= dt) > 0) { turn(to, 6); T = POSE.fear; }
+      else { const h = to + Math.PI + a.bias; v = a.v; turn(h, 9); if (shove(p, Math.sin(p.h) * v, Math.cos(p.h) * v, dt)) a.bias += (a.turn ??= R() < .5 ? 1 : -1) * 3.2 * dt; else a.bias *= Math.exp(-.35 * dt); T = a.wave ? POSE.wave : POSE.calm; if (a.t > a.len && (d > 9 || a.t > 13)) return settle(p); }
+    } else if (a.s === 'foe') {
+      if (driving || player.ko || d > 15 || a.t > 40) { if ((a.lost += dt) > (player.ko ? .6 : 1.6)) return run(p, 2, false); } else a.lost = 0;
+      turn(to, 10); T = POSE.guard;
+      if (a.blow) {                                // zarba: qo'l uzatiladi, chorak soniyada tegadi
+        a.blow += dt; T = a.blow < .34 ? (a.hand ? POSE.hitR : POSE.hitL) : POSE.guard; rate = 24;
+        if (!a.done && a.blow > .22) { a.done = true; if (d < 1.3 && Math.abs(wrap(to - p.h)) < .8) { player.harm(5 + R() * 5, p); scare(p.x, p.z, 6); } } if (a.blow > .52) { a.blow = 0; a.cool = .55 + R() * 1.1; }
+      } else if (d > .96) { v = d > 3.2 ? 4.7 : 2.0; const side = (a.side ??= (R() - .5) * 1.1) * clamp(d - 1.6, 0, 1); shove(p, Math.sin(to + side) * v, Math.cos(to + side) * v, dt); if (d > 3.2) T = POSE.calm; a.cool = Math.max(a.cool - dt, .12); }
+      else if ((a.cool -= dt) < 0 && !player.act) { a.blow = 1e-3; a.done = false; a.hand ^= 1; }
+      for (const o of peds) if (o !== p && o.live && o.act?.s === 'foe') { const x = p.x - o.x, z = p.z - o.z, r = Math.hypot(x, z) / M; if (r < .9 && r > 1e-3) shove(p, x / r / M * (.9 - r) * 3, z / r / M * (.9 - r) * 3, dt); }
+    } else if (a.s === 'drag' || a.s === 'exit') { // o'rindiqdan eshik orqali yerga
+      const { q, door: s } = a, D = q.spec.door, yank = a.s === 'drag'; if ((a.wait ?? 0) > a.t) a.k = 0; else { const t = a.t - (a.wait ?? 0), u = yank ? smooth(.16, .56, t) : smooth(0, .40, t), w = yank ? smooth(.50, .98, t) : smooth(.34, .62, t), X = s * (D.gap[0] + .12), Z = D.gap[1] + .06; a.k = u;
+        const [x, z] = q.world(lerp(lerp(a.lx, X, u), s * (D.gap[0] + (yank ? .62 : .85)), w), lerp(lerp(a.lz, Z, u), Z + (yank ? .02 : -.25), w)); p.x = x; p.z = z; p.h = q.heading + s * Math.PI / 2 * smooth(0, .8, u); p.y = q.pos.y;
+        T = u < .10 ? POSE.seat : u < .85 ? POSE.out : POSE.haul; if (yank) { p.tilt = -Math.PI / 2 * smooth(.62, 1.04, t); if (t > .72) T = POSE.front; if (t > 1.06) p.act = { s: 'down', t: 0, dir: -1, len: 1.1 + R() * .7 }; } else if (t > .66) run(p, 6 + R() * 4, R() < .5); }
+      if (!a.k) { const [x, z] = q.world(a.lx, a.lz); p.x = x; p.z = z; p.y = q.pos.y; T = POSE.seat; }
+    }
+    if (!driving && p.act && p.act.s !== 'down' && p.act.s !== 'drag' && p.act.s !== 'exit' && Math.abs(me.y - p.y) < 1) { const x = p.x - me.x, z = p.z - me.z, r = Math.hypot(x, z), w = .62 * M; if (r < w && r > 1e-4) { p.x += x / r * (w - r); p.z += z / r * (w - r); } }
+    const e = 1 - Math.exp(-rate * dt); const robe = p.kind && T[4] > -.8 ? .35 : 1; for (let i = 0; i < 10; i++) p.P[i] += (T[i] * (i > 3 && i < 8 ? robe : 1) - p.P[i]) * e;      // ko'ylak va chopon ostidan tizza chiqib qolmasin
+    p.v = damp(p.v, v, 9, dt); p.ph += p.v * dt * (p.v > 4 ? 1.6 : 2.35) * M / p.sc; p.sn = Math.sin(p.h); p.cs = Math.cos(p.h);
+  }
+  /* Tizzasi bukilgan odam yerdan uzilmasin: tovon balandligidan hisoblanadi */
+  const sink = P => { const f = i => .42 * Math.cos(P[4 + i]) + .48 * Math.cos(P[4 + i] + P[6 + i]); return Math.max(f(0), f(1)) - .90; };
+  /* Nishon belgisi: raqib tepasidagi uchburchak, kuchi kamaygani sari yashildan qizilga o'tadi */
+  const mark = new THREE.Mesh(new THREE.ConeGeometry(.13 * M, .22 * M, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: '#39d353', toneMapped: false })); mark.visible = false; scene.add(mark);
+  function aimMark() { const p = playing && !driving && player.tense > 0 && !player.act && !player.ko ? target(4.5, player.heading) : null; mark.visible = !!p; if (p) { const k = clamp((p.hp ?? 5) / (p.kind ? 3 : 5), 0, 1); mark.position.set(p.x, p.y + (1.98 + .05 * Math.sin(now * 5)) * p.sc, p.z); mark.rotation.y = now * 2.4; mark.material.color.setHSL(k * .33, .85, .5); } }
+
   /* ── Chizish ro'yxati ── */
   function draw() {
-    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.body) k.body.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0;
+    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.body) k.body.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
     const cx = camera.position.x, cz = camera.position.z;
     for (const n of npc) {
       if (!n.live || !seen(n.x, n.z, n.hl + .6)) continue;
@@ -5661,13 +5921,20 @@ function buildTraffic() {
       if (d < 75) { const o = shade.count; put(shade, n.x, n.y + .008, n.z, s, c, k.L * 1.25 * M, n.pitch, k.W * 1.55 * M); shade.instanceMatrix.array[o * 16 + 5] = M; }
       if (m === k.mesh) { const cp = Math.cos(n.pitch), sp = Math.sin(n.pitch); for (const m of n.crew) { const [x, y, z] = m.s, zz = (z * cp - y * sp) * M, j = put(seated, n.x + c * x * M + s * zz, n.y + (y * cp + z * sp) * M, n.z - s * x * M + c * zz, s, c, M, n.pitch); if (j < 0) break; rgb(seated.instanceColor, j, m.top); rgb(seated.iB, j, m.hair); } }
     }
+    const sit = (o, n, d = 0) => { const cp = Math.cos(n.pitch), sp = Math.sin(n.pitch); for (const m of n.crew) { const [x, y, z] = m.s, zz = (z * cp - y * sp) * M, j = put(seated, o.x + n.c * x * M + n.s * zz, o.y + (y * cp + z * sp) * M, o.z - n.s * x * M + n.c * zz, n.s, n.c, M, n.pitch); if (j < 0) break; rgb(seated.instanceColor, j, m.top); rgb(seated.iB, j, m.hair); } };
+    for (const q of cars) if (q.crew?.length) sit(q.pos, { crew: q.crew, pitch: q.pitch, s: Math.sin(q.heading), c: Math.cos(q.heading) });
     for (const p of peds) {
-      if (!p.live || !seen(p.x, p.z, .6)) continue;
+      if (!p.live || !seen(p.x, p.z, p.act ? 1.2 : .6)) continue;
+      if (p.act) {
+        const f = acting[p.kind], P = p.P, lie = Math.abs(Math.sin(p.tilt)), i = put(f, p.x, p.y + (sink(P) * (1 - lie) + .11 * lie) * p.sc, p.z, p.sn, p.cs, p.sc, p.tilt); if (i < 0) continue;
+        rgb(f.instanceColor, i, p.top); rgb(f.iB, i, p.low); f.iWalk.array[i * 2] = p.ph; f.iWalk.array[i * 2 + 1] = clamp(p.v / 1.5, 0, 1) * (p.v > 3 ? .85 : .4); f.iArm.array.set(P.subarray(0, 4), i * 4); f.iLeg.array.set(P.subarray(4, 8), i * 4); f.iBack.array.set(P.subarray(8, 10), i * 2);
+        const o = shade.count, r = -Math.sin(p.tilt) * .8 * M; if (put(shade, p.x + p.sn * r, p.y + .007, p.z + p.cs * r, p.sn, p.cs, lerp(.82, 2.1, lie) * M, 0, .95 * M) >= 0) shade.instanceMatrix.array[o * 16 + 5] = M; continue;
+      }
       const d = Math.hypot(p.x - cx, p.z - cz), f = folk[p.kind + (d < T.lod[1] ? 0 : 3)], i = put(f, p.x, p.y, p.z, p.sn, p.cs, p.sc); if (i < 0) continue;
       rgb(f.instanceColor, i, p.top); rgb(f.iB, i, p.low); f.iWalk.array[i * 2] = p.ph; f.iWalk.array[i * 2 + 1] = clamp(p.v / 1.5, 0, 1) * (p.v > 3 ? .85 : p.kind ? .3 : .5);
       if (d < 45) { const o = shade.count; if (put(shade, p.x, p.y + .007, p.z, 0, 1, .82 * M, 0, .95 * M) >= 0) shade.instanceMatrix.array[o * 16 + 5] = M; }
     }
-    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.body) flush(k.body); } flush(seated); flush(shade); folk.forEach(flush);
+    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.body) flush(k.body); } flush(seated); flush(shade); folk.forEach(flush); acting.forEach(flush); aimMark();
     const st = poles.map(p => light(p.s, now)).join(''); if (st !== lastState && poles.length) { lastState = st; bulbs.forEach(([g, j], i) => rgb(lamp.instanceColor, i, light(g, now) === j ? LAMP[j] : OFF[j])); lamp.instanceColor.needsUpdate = true; }
     for (const d of digits) {                      // sanagich: qizil va yashilda qolgan soniya
       if (Math.abs(d.x - camera.position.x) > 130 || Math.abs(d.z - camera.position.z) > 130) continue;
@@ -5682,16 +5949,17 @@ function buildTraffic() {
     camera.getWorldDirection(eyeDir); const fl = Math.hypot(eyeDir.x, eyeDir.z) || 1; eye.fx = eyeDir.x / fl; eye.fz = eyeDir.z / fl; eye.tan = tan / Math.max(.35, fl) * 1.08 + .06; eye.on = fl > .72;
     const lead = quality.npc[2] * .42, nx = ox + eye.fx * lead, nz = oz + eye.fz * lead, jump = Math.hypot(nx - C.x, nz - C.z) > 150 || !npc.length; if (jump) { C.x = nx; C.z = nz; } else { C.x = damp(C.x, nx, 1.4, dt); C.z = damp(C.z, nz, 1.4, dt); }
     // O'yinchi: o'zi va mashinalari to'siq sifatida
-    cars.forEach((q, i) => { const e = own[i] ??= { own: true }; e.x = q.pos.x; e.y = q.pos.y; e.z = q.pos.z; e.s = Math.sin(q.heading); e.c = Math.cos(q.heading); e.v = q.vf; e.hw = q.spec.halfW * M; e.hl = q.spec.halfL * M; if (driving && q === car) me.car = e; }); if (!driving) me.car = null;
+    cars.forEach((q, i) => { const e = own[i] ??= { own: true }; e.x = q.pos.x; e.y = q.pos.y; e.z = q.pos.z; e.s = Math.sin(q.heading); e.c = Math.cos(q.heading); e.v = q.vf; e.hw = q.spec.halfW * M; e.hl = q.spec.halfL * M; if (driving && q === car) me.car = e; }); own.length = cars.length; if (!driving) me.car = null;
     me.x = ox; me.z = oz; me.y = o?.pos.y ?? 0; me.s = Math.sin(player.heading); me.c = Math.cos(player.heading); me.v = driving ? 0 : player.speed ?? 0;
-    if ((scan -= dt) < 0 || jump) { scan = .4; survey(); }
-    const [N, P] = want(); while (npc.length < N) npc.push({ id: npc.length, pos: new THREE.Vector3(), vel: { x: 0, z: 0 }, live: false }); while (peds.length < P) peds.push({ live: false });
+    if ((scan -= dt) < 0 || jump) { scan = .4; survey(); for (const q of cars.filter(q => q.stolen && !(driving && q === car) && player.act?.q !== q)) { const d = dist(q.pos, me); if (d > 75 && !seen(q.pos.x, q.pos.z, 3) || d > quality.npc[2]) retire(q); } }
+    for (const q of cars) if (q.shutAt && now > q.shutAt) { q.shutAt = 0; q.doors[-1].want = q.doors[1].want = 0; }
+    const [N, P] = want(); while (npc.length < N) npc.push({ id: npc.length, pos: new THREE.Vector3(), vel: { x: 0, z: 0 }, live: false, held: 0, world: Car.prototype.world, local: Car.prototype.local, doors: { 1: {}, [-1]: {} } }); while (peds.length < P) peds.push({ live: false });
     let quota = jump ? 1e9 : 5;
     const RC = quality.npc[2], RP = quality.npc[3];
     npc.forEach((n, i) => { if (n.live && (i >= N || jump || dist(n, C) > RC + 14 || n.still > 5 && !n.red && dist(n, me) > 9 && !seen(n.x, n.z, 3) || n.still > 80)) n.live = false; if (!n.live && i < N && quota > 0) { quota--; placeCar(n, jump); } });
     quota = jump ? 1e9 : 6; peds.forEach((p, i) => { if (p.live && (i >= P || jump || dist(p, C) > RP + 10)) p.live = false; if (!p.live && i < P && quota > 0) { quota--; placePed(p, jump); } });
     ents = own.slice(); if (!driving && playing) ents.push(me); for (const n of npc) if (n.live) ents.push(n); for (const p of peds) if (p.live && p.road) ents.push(p.ent = Object.assign(p.ent ?? { ped: true, hw: p.hw, hl: p.hl }, { x: p.x, z: p.z, y: p.y ?? 0, s: p.sn, c: p.cs, v: 0 }));
-    for (const n of npc) if (n.live) drive(n, dt); for (const p of peds) if (p.live) stroll(p, dt);
+    for (const n of npc) if (n.live) drive(n, dt); for (const p of peds) if (p.live) p.act ? perform(p, dt) : stroll(p, dt);
     draw();
   }
   const eyeDir = new THREE.Vector3();
@@ -5707,7 +5975,7 @@ function buildTraffic() {
   }
   const each = (x, z, r, fn) => { if (enabled) for (const n of npc) if (n.live && Math.abs(n.pos.x - x) < r && Math.abs(n.pos.z - z) < r) fn(n); };
   function clear() { enabled = false; for (const n of npc) n.live = false; for (const p of peds) p.live = false; draw(); }
-  return { bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
+  return { take, retire, jackable, hold: n => { n.held = now + .25; }, drag, bail, target, strike, scare, begin, settle, run, get crew() { return crew(); }, get acting() { return acting; }, bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
 }
 
 
@@ -5979,7 +6247,10 @@ const tovush = (() => {                          // sof hisob: Float32Array qayt
     const d = [[.137, .22], [.211, .16], [.293, .11]].map(([t, g]) => [t * S | 0, g]), y = x.slice(); yield; for (const [o, g] of d) { for (let i = 0; i < N; i++) y[i] += x[(i + N - o) % N] * g; yield; }      // zalning yengil aks-sadosi
     return { x: level(y, -19, .25), rate: S };
   }
-  return { SR, motors, shovqin, shagal, karnay, starter, jarang, musiqa };
+  /* Musht: past «gup» va qisqa teri shovqini; havo — qo'l shuvillashi */
+  function zarba(f0, hiss, sec) { const N = SR * sec | 0, x = new Float32Array(N), R = rnd(61 + f0); let p = 0, l = 0, l2 = 0; for (let i = 0; i < N; i++) { const t = i / SR; p += (f0 * (.42 + .58 * Math.exp(-t * 26))) / SR; l += (R() * 2 - 1 - l) * .34; l2 += (l - l2) * .5; x[i] = (Math.sin(2 * Math.PI * p) * Math.exp(-t * 17) + l2 * hiss * Math.exp(-t * 62)) * Math.min(1, i / 28, (N - i) / 500); } return level(x, -15, .5); }
+  function shuv() { const N = SR * .20 | 0, x = new Float32Array(N), R = rnd(63); let a = 0, b = 0; for (let i = 0; i < N; i++) { const u = i / N, k = .10 + .22 * Math.sin(Math.PI * u); a += (R() * 2 - 1 - a) * k; b += (a - b) * .07; x[i] = (a - b) * Math.sin(Math.PI * u) ** 2; } return level(x, -20); }
+  return { SR, zarba, shuv, motors, shovqin, shagal, karnay, starter, jarang, musiqa };
 })();
 /*OVOZ*/
 const ovoz = (() => {
@@ -5996,7 +6267,7 @@ const ovoz = (() => {
       const bir = await open(D.bir), x = bir.getChannelData(0); let k = 0; for (let i = 0; i < tovush.SR * .24; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i;      // boshidagi belgi: har brauzerda mp3 biroz surilib ochiladi
       B.t0 = k / tovush.SR; B.bir = { buf: bir }; B.one = D.one; await rest();
       for (const n in tovush.motors) { B[n] = { buf: buffer(tovush.motors[n]()) }; await rest(); }
-      for (const [n, f] of [['shovqin', () => tovush.shovqin(2.3, 900, 90, 1)], ['shagal', tovush.shagal], ['signalbyd', () => tovush.karnay([415, 520], 1)], ['signaldamas', () => tovush.karnay([465], 1.3)], ['signalbus', () => tovush.karnay([290, 365], .7)], ['starter', tovush.starter], ['vokzal', () => tovush.jarang([76, 72, 67], .45, 1.8)], ['yetdi', () => tovush.jarang([67, 72, 76, 79], .13, 1.5)], ['yoqildi', () => tovush.jarang([74, 81], .11, .9)]]) { B[n] = { buf: buffer(f()) }; await rest(); }
+      for (const [n, f] of [['shovqin', () => tovush.shovqin(2.3, 900, 90, 1)], ['shagal', tovush.shagal], ['signalbyd', () => tovush.karnay([415, 520], 1)], ['signaldamas', () => tovush.karnay([465], 1.3)], ['signalbus', () => tovush.karnay([290, 365], .7)], ['starter', tovush.starter], ['musht', () => tovush.zarba(150, 2.4, .20)], ['oyoq', () => tovush.zarba(105, 1.7, .26)], ['shuv', tovush.shuv], ['vokzal', () => tovush.jarang([76, 72, 67], .45, 1.8)], ['yetdi', () => tovush.jarang([67, 72, 76, 79], .13, 1.5)], ['yoqildi', () => tovush.jarang([74, 81], .11, .9)]]) { B[n] = { buf: buffer(f()) }; await rest(); }
       for (const n in D.halqa) { const [a, L, s] = D.halqa[n]; B[n] = { buf: await open(s), a, b: a + L }; await rest(); }
       B.ready = true; const g = tovush.musiqa(); let r; do { r = g.next(); await rest(); } while (!r.done); B.musiqa = { buf: buffer(r.value.x, r.value.rate) }; apply();
     } catch (e) { fail(e); }
@@ -6044,12 +6315,20 @@ const ovoz = (() => {
   function ear(x, z, y = 0) { const o = me(), e = camera.matrixWorld.elements, dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), m = Math.hypot(d, (y - o.y) * 2.2) / M; return { m, pan: d < .05 ? 0 : (dx * e[0] + dz * e[2]) / d * .85 * clamp(m / 4, 0, 1), dull: 1100 + 12000 / (1 + m / 13) }; }
   const near = (m, r) => 1 / (1 + (m / r) ** 1.6);
 
+  /* Mushtlashish tovushlari */
+  function fight(kind, x, z, hard) {
+    if (!C || C.state !== 'running' || !B.ready || broken) return; try {
+      const o = ear(x, z, player.pos.y), g = near(o.m, 9); if (kind === 'havo') play('shuv', { vol: hard ? .42 : .30, rate: hard ? .72 : any(.95, 1.15), pan: o.pan });
+      else { if (kind !== 'yiqilish') play(kind === 'tepki' ? 'oyoq' : 'musht', { vol: .85 * g, rate: any(.9, 1.12), pan: o.pan }); if (kind !== 'zarba' || hard) play('tushish', { vol: .55 * g, rate: any(.8, .95), at: kind === 'yiqilish' ? .12 : .30, pan: o.pan }); play(`mato${R() * 2 | 0}`, { vol: .22 * g, rate: any(1, 1.3), pan: o.pan }); }
+    } catch (e) { fail(e); }
+  }
+
   /* ── O'yinchi mashinasi: motor aylanishi, uzatma, shina, shamol ── */
   const GEAR = [1000, 530, 325, 208, 132];       // Damas: 1 m/s ga to'g'ri keladigan aylanish
   let E = null, horn = null;
   function engineOn(q) {
-    const D = q.kind === 'damas', out = gain(1, G.dunyo), lp = low(900, out); E = { q, D, out, lp, rpm: D ? 300 : 700, gear: 0, cut: 0, hold: 0, t: 0, load: 0, a: loop(D ? 'damasPast' : 'bydPast', lp), b: loop(D ? 'damasBaland' : 'bydBaland', lp), c: loop('generator', lp), yol: loop('shovqin', out), shamol: loop('shovqin', out), shina: loop('chiyillash', out), tosh: loop('shagal', out) };
-    if (D) play('starter', { vol: .34 }); else {
+    const snd = q.spec.sound ?? q.kind, D = snd !== 'byd' || !!q.stolen, S = { damas: ['damasPast', 'damasBaland', 1400, 3800, 1], byd: ['bydPast', 'bydBaland', 1300, 3400, 1], dizel: ['dizel', 'dizel', 900, 1500, .46] }[snd], out = gain(1, G.dunyo), lp = low(900, out); E = { q, D, S, out, lp, rpm: D ? 300 : 700, gear: 0, cut: 0, hold: 0, t: 0, load: 0, a: loop(S[0], lp), b: loop(S[1], lp), c: loop('generator', lp), yol: loop('shovqin', out), shamol: loop('shovqin', out), shina: loop('chiyillash', out), tosh: loop('shagal', out) };
+    if (D) { if (q.stolen && !q.off) E.t = 1.3; else play('starter', { vol: .34 }); q.off = true; } else {
       play('yoqildi', { vol: .3 }); E.osc = [1, 2.02].map((k, i) => { const o = C.createOscillator(), g = gain(0, out); o.type = i ? 'triangle' : 'sine'; o.frequency.value = 150; o.connect(g); o.start(); return { o, g, k }; });
     }
   }
@@ -6063,14 +6342,14 @@ const ovoz = (() => {
       if (e.cut > 0) load = .08; const flare = e.t < 1.2 ? 1100 * Math.sin(Math.PI * smooth(.5, 1.2, e.t)) : 0; e.rpm = damp(e.rpm, Math.max(880 + flare + load * 1500 * (1 - smooth(2, 7, v)), Math.min(5900, v * GEAR[e.gear])), e.cut > 0 ? 7 : 11, dt);
     } else { const want = 1020 + push * (1050 + 2300 * clamp(v / 36, 0, 1)) + v * 27; e.rpm = damp(e.rpm, want, want > e.rpm ? 2.7 : 2.1, dt); }      // BYD: pog'onasiz gibrid — aylanish gazga ergashadi
     e.load = damp(e.load, load, load > e.load ? 14 : 8, dt); const L = e.load, n = e.rpm * (1 + .006 * Math.sin(e.t * 9.1) + .004 * Math.sin(e.t * 23)), x = e.D ? smooth(2200, 3500, n) : smooth(2000, 3100, n), vol = catches * (e.D ? .10 + .38 * L + .20 * clamp((n - 900) / 4600, 0, 1) : .075 + .32 * L + .16 * clamp((n - 1000) / 3800, 0, 1));
-    e.a.set(vol * Math.cos(x * Math.PI / 2), n / (e.D ? 1400 : 1300), .03); e.b.set(vol * Math.sin(x * Math.PI / 2), n / (e.D ? 3800 : 3400), .03); e.c.set(vol * (e.D ? .30 : .13) * (.6 + .4 * L), n / (e.D ? 2040 : 2300), .03); to(e.lp.frequency, 850 + 5600 * L ** .8 + n * .32, .06);
+    e.a.set(vol * Math.cos(x * Math.PI / 2), n * e.S[4] / e.S[2], .03); e.b.set(vol * Math.sin(x * Math.PI / 2), n * e.S[4] / e.S[3], .03); e.c.set(vol * (e.D ? .30 : .13) * (.6 + .4 * L), n / (e.D ? 2040 : 2300), .03); to(e.lp.frequency, 850 + 5600 * L ** .8 + n * .32, .06);
     for (const { o, g, k } of e.osc ?? []) { to(o.frequency, (150 + v * 47) * k, .04); to(g.gain, (.007 + .022 * Math.max(L, way < 0 && q.vf > 1 ? .8 : 0)) * smooth(.4, 5, v) * (1 - .6 * smooth(26, 44, v)) / k, .08); }
     e.yol.set((hard ? .30 : .16) * clamp(v / 38, 0, 1.2) ** 1.15, .62 + v / 46, .08); e.shamol.set(.26 * clamp((v - 11) / 34, 0, 1.1) ** 1.8, 1.9 + v / 60, .1);
     const drift = Math.max(smooth(1.6, 5.4, q.slip), hand ? .75 * smooth(3, 9, v) : 0, way < 0 ? .4 * smooth(9, 17, q.vf) : 0, !e.D && push > .8 && q.vf > .2 ? .35 * (1 - smooth(1.5, 5, q.vf)) : 0);
     e.shina.set(hard ? .62 * drift ** 1.2 : 0, .84 + .22 * clamp(v / 32, 0, 1) + .05 * Math.sin(e.t * 13) * drift, .045); e.tosh.set(hard ? .05 * drift : .30 * clamp(v / 11, 0, 1) + .2 * drift, .72 + v / 45, .07);
   }
   function hornKey() {
-    const on = driving && !player.act && (keys.has('KeyE') || !!touch.signal); if (on && !horn) horn = loop(`signal${car.kind}`, G.dunyo, 0), horn.set(car.kind === 'damas' ? .34 : .40, 0, .008); else if (!on && horn) { horn.stop(.05); horn = null; }
+    const on = driving && !player.act && (keys.has('KeyE') || !!touch.signal); if (on && !horn) horn = loop(car.spec.horn ?? `signal${car.kind}`, G.dunyo, 0), horn.set(car.kind === 'damas' ? .34 : .40, 0, .008); else if (!on && horn) { horn.stop(.05); horn = null; }
   }
 
   /* ── Yurish, eshik, zarba: har kadrda tekshiriladi ── */
@@ -6082,9 +6361,9 @@ const ovoz = (() => {
     if (p.air !== seen.air) { seen.air = p.air; if (p.air && p.vy > 1) { play('mato1', { vol: .22, rate: 1.1 }); step(.5); } else if (!p.air && walk) { step(.6 + .3 * p.land); play('tushish', { vol: .6 * p.land, rate: any(.95, 1.1) }); if (p.land > .6) play('mato0', { vol: .2, at: .04 }); } }
     if (p.sit !== seen.sit) { seen.sit = p.sit; if (walk) play(p.sit ? 'mato0' : 'mato1', { vol: .34, rate: any(.95, 1.1) }); }
     for (const q of cars) {
-      const o = ear(q.pos.x, q.pos.z, q.pos.y), g = near(o.m, 9), D = q.kind === 'damas';
-      for (const s of [1, -1]) { const id = q.kind + s, was = seen.door.get(id) ?? 0, is = q.doors[s].open; if (is !== was) { seen.door.set(id, is); if (!was) { play('dasta', { vol: .42 * g, rate: D ? 1.1 : .85, pan: o.pan }); play('eshik1', { vol: .22 * g, rate: D ? 1.25 : .9, at: .05, pan: o.pan }); } else if (!is) { play('eshik0', { vol: .62 * g, rate: D ? 1.2 : .82, pan: o.pan }); play('gup', { vol: (D ? .25 : .5) * g, rate: D ? 1.5 : 1, pan: o.pan }); if (D) play('tiq0', { vol: .10 * g, rate: .8, pan: o.pan }); } } }
-      const was = seen.shake.get(q.kind) ?? 0, h = q.shake; seen.shake.set(q.kind, h);
+      const o = ear(q.pos.x, q.pos.z, q.pos.y), g = near(o.m, 9), D = q.kind !== 'byd';
+      for (const s of [1, -1]) { const id = q.id * 2 + (s > 0 ? 1 : 0), was = seen.door.get(id) ?? 0, is = q.doors[s].open; if (is !== was) { seen.door.set(id, is); if (!was) { play('dasta', { vol: .42 * g, rate: D ? 1.1 : .85, pan: o.pan }); play('eshik1', { vol: .22 * g, rate: D ? 1.25 : .9, at: .05, pan: o.pan }); } else if (!is) { play('eshik0', { vol: .62 * g, rate: D ? 1.2 : .82, pan: o.pan }); play('gup', { vol: (D ? .25 : .5) * g, rate: D ? 1.5 : 1, pan: o.pan }); if (D) play('tiq0', { vol: .10 * g, rate: .8, pan: o.pan }); } } }
+      const was = seen.shake.get(q.id) ?? 0, h = q.shake; seen.shake.set(q.id, h);
       if (h > .035 && h > was + .025 && now - hitAt > .11) {
         hitAt = now; const i = R() * 3 | 0; play('gup', { vol: clamp(.25 + h, 0, .8) * g, rate: any(.85, 1.1), pan: o.pan });
         if (h < .15) play(`tiq${i % 2}`, { vol: (.10 + 1.6 * h) * g, rate: any(.7, 1), pan: o.pan }); else play(`tunuka${i}`, { vol: clamp(.35 + h * .7, 0, .95) * g, rate: any(.86, 1.12), pan: o.pan });
@@ -6136,7 +6415,7 @@ const ovoz = (() => {
   function mute(v = !set.yoq) { set.yoq = v; keep(); show(); try { if (!v && !C) wire(); settle(); apply(); } catch (e) { fail(e); } return v; }
   for (const k of ['oyin', 'musiqa']) { const r = $(`ovoz-${k}`); r.addEventListener('input', () => { set[k] = r.value / 100; if (set.yoq) mute(false); keep(); show(); apply(); }); r.addEventListener('change', () => { if (k === 'oyin') ui('ha', .6); }); }
   $('jim').addEventListener('click', () => { if (!mute()) setTimeout(() => ui('ha', .6), 120); }); show();
-  return { prepare, scene, update, ui, mute, settle, set, B, G, get ctx() { return C; }, get mode() { return mode; }, get motor() { return E; }, get voices() { return voices; }, get bed() { return bed; }, get live() { return live; }, get broken() { return broken; } };
+  return { prepare, scene, update, fight, ui, mute, settle, set, B, G, get ctx() { return C; }, get mode() { return mode; }, get motor() { return E; }, get voices() { return voices; }, get bed() { return bed; }, get live() { return live; }, get broken() { return broken; } };
 })();
 
 /* ════════════════════════════════════════════════════════════════════
@@ -6148,6 +6427,7 @@ function updateCamera(dt) {
   input.idle += dt;
   const v = driving ? Math.abs(car.vf) : 0, obj = driving ? car : player;
   if ((rig.align -= dt) > 0 && input.idle > .25) input.yaw += wrap((player.act?.q ?? car).heading - input.yaw) * (1 - Math.exp(-4 * dt));      // mashinaga o'tirganda kamera orqasiga o'tadi
+  if (player.act?.take && /open|pull/.test(player.act.step) && input.idle > .25) { const o = wrap(player.act.q.heading - player.act.s * .85 - input.yaw), k = .55; if (Math.abs(o) > k) input.yaw += (o - Math.sign(o) * k) * (1 - Math.exp(-5 * dt)); }      // eshik ochilayotgan tomon ko'rinib turadi
   if (driving && input.idle > 1.1 && v > 1.5) input.yaw += wrap(car.heading + (car.vf < -2 ? Math.PI : 0) - input.yaw) * (1 - Math.exp(-3.4 * dt));
   if (driving && input.idle > 1.6) input.pitch = damp(input.pitch, CITY_CONFIG.camera.pitch, 2, dt);
   if (!driving && touch.stick && !touch.look && input.idle > .8) input.yaw -= touch.x * 1.1 * dt;      // bir qo'lda: yonga yursa, kamera ham buriladi
@@ -6161,7 +6441,7 @@ function updateCamera(dt) {
   const off = rig.side = side < rig.side ? side : damp(rig.side, side, 5, dt);
   // Sakraganda kamera yarmigacha ko'tariladi; mashinaga chiqish-tushishda nishon sakramay, sirg'alib o'tadi
   rig.hop = driving ? 0 : damp(rig.hop, Math.max(0, player.pos.y - player.floor) * -.5, 12, dt);
-  rig.aim.set(obj.pos.x - cy * off, obj.pos.y + rig.hop + (driving ? car.spec.eye : lerp(K.eye, .92, player.sitK)) * M, obj.pos.z + sy * off);
+  rig.aim.set(obj.pos.x - cy * off, obj.pos.y + rig.hop + (driving ? car.spec.eye : lerp(K.eye, .92, Math.max(player.sitK, Math.abs(player.tilt) * .6))) * M, obj.pos.z + sy * off);
   if (rig.inCar !== driving) { rig.inCar = driving; rig.slide.subVectors(rig.target, rig.aim); if (rig.slide.length() > 3) rig.slide.set(0, 0, 0); }
   rig.target.copy(rig.aim).add(rig.slide.multiplyScalar(Math.exp(-5 * dt)));
   let max = want * M;
@@ -6176,6 +6456,7 @@ function updateCamera(dt) {
   camera.position.y = Math.max(camera.position.y, floor + .32 * M);
   if (inTunnel(camera.position.x, camera.position.z, obj.pos.y)) camera.position.y = Math.min(camera.position.y, -.46);
   if (driving && car.shake > .02) { camera.position.x += (Math.random() - .5) * car.shake * .1; camera.position.y += (Math.random() - .5) * car.shake * .1; }
+  if (player?.jolt > .02 && !calm) { const j = player.jolt * .05; camera.position.x += (Math.random() - .5) * j; camera.position.y += (Math.random() - .5) * j; } if (player) player.jolt = damp(player.jolt ?? 0, 0, 9, dt);
   camera.lookAt(rig.target);
   rig.fov = damp(rig.fov, lerp(...(driving ? K.carFov : K.walkFov), fast) + 13 * tall, 4, dt);
   if (Math.abs(camera.fov - rig.fov) > .02) { camera.fov = rig.fov; camera.updateProjectionMatrix(); }
@@ -6337,21 +6618,24 @@ const hud = (() => {
     if (l && l.name !== lastPlace) { lastPlace = l.name; place.textContent = l.name; place.classList.add('on'); placeUntil = now + 4; }
     if (!l) lastPlace = '';
   }
-  let rideText = '';
-  const ride = $('ride');
+  let rideText = '', life = -1; const button = $('ride'), jon = $('jon'), zarb = $('zarb');
   return {
     drawBase,
     get mapOpen() { return $('big').classList.contains('on'); },
     toggleMap, screen,
+    title(text) { place.textContent = text; place.classList.add('on'); placeUntil = now + 2.6; },
+    pain() { zarb.classList.remove('on'); void zarb.offsetWidth; zarb.classList.add('on'); },
+    fallen(on) { $('yiqildi').classList.toggle('on', on); },
     say(text, sec) { hint.textContent = text; hint.style.visibility = 'visible'; sayUntil = now + sec; },
     update(dt) {
       now += dt; clock -= dt;
       if (clock < 0) { clock = .3; locate(); if (!base.getContext('2d').getImageData(0, 0, 1, 1).data[3]) drawBase(); }   // videokarta to'xtaganda xarita o'chadi
       if (now > placeUntil) place.classList.remove('on');
-      if (now > sayUntil) { const near = !driving && !touch.on && !player.act && reachable(); hint.style.visibility = near ? 'visible' : 'hidden'; if (near) hint.textContent = `F — ${near.spec.name}ga o'tirish`; }
+      if (now > sayUntil) { const { q, n } = !driving && !touch.on && !player.act && !player.ko ? ride() : {}; hint.style.visibility = q || n ? 'visible' : 'hidden'; if (q) hint.textContent = `F — ${q.spec.name}ga o'tirish`; else if (n) hint.textContent = `F — haydovchini tushirib, ${n.spec.name}ni olish`; }
+      if (Math.ceil(player.hp) !== life) { life = Math.ceil(player.hp); jon.firstElementChild.style.width = `${life}%`; jon.classList.toggle('kam', life < 35); jon.hidden = life >= 100; }
       if (touch.on) {                               // telefonda "F" o'rniga tugma
-        const q = !driving && !player.act && reachable(), text = player.act ? '' : driving ? 'Tushish' : q ? `${q.spec.name}ga o'tirish` : '', key = text + driving + player.sit;
-        if (key !== rideText) { rideText = key; ride.textContent = text; ride.hidden = !text; $('sit').textContent = player.sit ? 'Turish' : "O'tirish"; document.body.classList.toggle('drive', driving); }
+        const { q, n } = !driving && !player.act && !player.ko ? ride() : {}, text = player.act ? '' : driving ? 'Tushish' : q ? `${q.spec.name}ga o'tirish` : n ? `${n.spec.name}ni olish` : '', key = text + driving + player.sit;
+        if (key !== rideText) { rideText = key; button.textContent = text; button.hidden = !text; $('sit').textContent = player.sit ? 'Turish' : "O'tirish"; document.body.classList.toggle('drive', driving); }
       }
       speed.style.visibility = driving ? 'visible' : 'hidden';
       if (driving) { num.textContent = Math.round(car.kmh); bar.style.width = clamp(car.kmh / car.spec.gauge * 100, 0, 100) + '%'; }
