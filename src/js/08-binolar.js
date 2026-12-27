@@ -17,28 +17,32 @@ function addFootprint(ring, h, style, color, seed = rng()) {
   const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length;
   const key = Math.floor(cx / CHUNK) + ',' + Math.floor(cz / CHUNK);
   let b = extruded.get(key);
-  if (!b) extruded.set(key, b = { x: (Math.floor(cx / CHUNK) + .5) * CHUNK, z: (Math.floor(cz / CHUNK) + .5) * CHUNK, pos: [], nor: [], col: [], wall: [], sty: [] });
+  if (!b) extruded.set(key, b = { x: (Math.floor(cx / CHUNK) + .5) * CHUNK, z: (Math.floor(cz / CHUNK) + .5) * CHUNK, pos: [], nor: [], col: [], wall: [], sty: [], sheet: PHOTO_WALLS && new WallSheet() });
   const c = new THREE.Color(color), H = h * M;
   const v = (x, y, z, nx, ny, nz, u, W) => { b.pos.push(x, y, z); b.nor.push(nx, ny, nz); b.col.push(c.r, c.g, c.b); b.wall.push(u, y / M, W, h); b.sty.push(style, seed); };
   for (let i = 0; i < ring.length; i++) {
     const p = ring[i], q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz);
     if (L < .01) continue;
     const nx = dz / L, nz = -dx / L, W = L / M;
-    v(p[0], 0, p[1], nx, 0, nz, 0, W); v(q[0], H, q[1], nx, 0, nz, W, W); v(q[0], 0, q[1], nx, 0, nz, W, W);
-    v(p[0], 0, p[1], nx, 0, nz, 0, W); v(p[0], H, p[1], nx, 0, nz, 0, W); v(q[0], H, q[1], nx, 0, nz, W, W);
+    if (b.sheet) b.sheet.wall([q[0], 0, q[1]], [-dx, 0, -dz], [0, H, 0], [nx, 0, nz], W, h, style, seed, c);
+    else {
+      v(p[0], 0, p[1], nx, 0, nz, 0, W); v(q[0], H, q[1], nx, 0, nz, W, W); v(q[0], 0, q[1], nx, 0, nz, W, W);
+      v(p[0], 0, p[1], nx, 0, nz, 0, W); v(p[0], H, p[1], nx, 0, nz, 0, W); v(q[0], H, q[1], nx, 0, nz, W, W);
+    }
     addCollider((p[0] + q[0]) / 2 - nx * .5, (p[1] + q[1]) / 2 - nz * .5, L, 1, -Math.atan2(dz, dx), -.1, H, 'bino');
   }
   const top = new FlatLayer(1); top.poly(ring);
-  for (let i = 0; i < top.pos.length; i += 3) v(top.pos[i], H, top.pos[i + 2], 0, 1, 0, 0, 1);
+  if (b.sheet) b.sheet.roof(Array.from({ length: top.pos.length / 3 }, (_, i) => [top.pos[i * 3], H, top.pos[i * 3 + 2]]), [0, 1, 0], c);
+  else for (let i = 0; i < top.pos.length; i += 3) v(top.pos[i], H, top.pos[i + 2], 0, 1, 0, 0, 1);
   occupancy.fill(ring, .8);
 }
 function flushFootprints() {
-  const mat = facadeMaterial({ vertexColors: true });
+  const mat = PHOTO_WALLS ? MATS.facade : facadeMaterial({ vertexColors: true });
   for (const b of extruded.values()) {
+    if (b.sheet) { addWalls(b.sheet.geometry(), b); continue; }
     const g = new THREE.BufferGeometry();
     for (const [n, a, s] of [['position', b.pos, 3], ['normal', b.nor, 3], ['color', b.col, 3], ['aWall', b.wall, 4], ['aStyle', b.sty, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s));
-    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false;
-    scene.add(m); cullables.push({ mesh: m, x: b.x, z: b.z, far: 1e9 });
+    addWalls(g, b, mat);
   }
 }
 /* To'rtburchak bino: devor — instans quti, hovli uylarida valma tunuka tom. w,d,h metrda */

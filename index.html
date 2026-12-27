@@ -7,7 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
-if (matchMedia('(hover:none) and (pointer:coarse)').matches) document.documentElement.classList.add('touch');
+// Kompyuterda telefon tugmalari hech qachon chiqmaydi, ekrani sensorli bo'lsa ham (iPad o'zini Macintosh deb tanitadi)
+const PC = /Windows|Macintosh|CrOS/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if (!PC && matchMedia('(hover:none) and (pointer:coarse)').matches) document.documentElement.classList.add('touch');
 // Telefon ekraniga ilova qilib qo'yish uchun. Fayl faqat saytda bor, index.html yolg'iz ochilganda so'ralmaydi
 if (location.protocol === 'https:' && window === top) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="ilova/urganch.webmanifest"><link rel="apple-touch-icon" href="ilova/belgi-192.png">');
 </script>
@@ -110,7 +112,7 @@ body.play #place.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#menu,#menu.off{transition:none}#menu *,#menu *::before{animation:none!important}#uch{left:30vw}}
 #lost{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:#07283cf2}
 #lost[hidden]{display:none}#lost p{margin:0;max-width:48ch}#lost p:first-child{font:400 28px/1.2 "Russo One",Rubik,sans-serif}#lost small{opacity:.75;max-width:80ch}
-#reload{border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 17px/1 Rubik,sans-serif;padding:15px 26px;cursor:pointer}#reload{font-variant-numeric:tabular-nums}#reload:disabled{background:#ffffff1f;color:#fff;cursor:default}#reload:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#reload{border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 17px/1 Rubik,sans-serif;padding:15px 26px;cursor:pointer}#reload:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #touch{display:none;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center;margin:0 0 20px;font-size:15px}#touch b{font-weight:500;font-size:13px;line-height:1;background:var(--paper);color:var(--ink);border-radius:5px;padding:5px 8px;justify-self:start}
 #pad,#tools{display:none}
 @media(max-width:700px){#help{display:none}#place{font-size:26px}#mini{width:168px}#mini canvas{width:168px;height:122px}#speed b{font-size:44px}#bar{width:130px}}
@@ -652,33 +654,40 @@ const gpuInfo = g => {
   const x = g?.getExtension('WEBGL_debug_renderer_info'), name = g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '';
   return { name, software: /swiftshader|llvmpipe|basic render|software/i.test(name), weak: /intel.*\bu?hd graphics|radeon(\(tm\))? (vega \d+ |r\d )?graphics|mali|adreno|powervr/i.test(name), strong: /geforce|nvidia|rtx|gtx|quadro|radeon (rx|pro)|arc\W+a\d|apple m\d/i.test(name) };
 };
-const PHONE = matchMedia('(hover:none) and (pointer:coarse)').matches;
+const PHONE = document.documentElement.classList.contains('touch');      // sahifa boshida aniqlanadi; kompyuterda hech qachon
 if (PHONE) for (const k in CITY_CONFIG.phone) Object.assign(CITY_CONFIG.quality[k], CITY_CONFIG.phone[k]);
 const TIERS = Object.keys(CITY_CONFIG.quality);
 const saved = { get() { try { return localStorage.getItem('urganch-grafika'); } catch { return null; } }, set(v) { try { localStorage.setItem('urganch-grafika', v); } catch { /* ramkada xotira yopiq bo'lishi mumkin */ } } };
 /* Himoya: videokarta to'xtagan bo'lsa (odatda drayver xatosi), keyingi safar o'yin eng yengil holatda va shoshmasdan ochiladi.
    Chrome bitta to'xtashni kechiradi, 2 daqiqada ikkinchisi bo'lsa saytga WebGL'ni yopadi. Blok muddati tugaganda yoki
    sahifani foydalanuvchining o'zi yangilaganda (F5) ochiladi; location.reload() uni ochmaydi.
-   at — to'xtagan vaqtlar, log — qaysi bosqichda, n — nechta (menyuda rejim tanlansa, hammasi o'chadi) */
+   at — to'xtagan vaqtlar, log — qaysi bosqichda, n — nechta (menyuda rejim tanlansa, shular o'chadi).
+   bad — videokartani yiqitgan maxsus shaderlar: ular shu qurilmada boshqa ishlatilmaydi, o'rniga oddiy material turadi */
 const guard = {
-  at: [], log: [], n: 0, step: 'ochilish',
-  read() { try { const s = JSON.parse(localStorage.getItem('urganch-himoya')); if (Array.isArray(s?.at) && Array.isArray(s.log)) Object.assign(this, { at: s.at, log: s.log, n: +s.n || 0 }); } catch { /* xotira yopiq */ } this.level = Math.min(2, this.n); return this; },
-  write() { try { if (this.at.length) localStorage.setItem('urganch-himoya', JSON.stringify({ at: this.at, log: this.log, n: this.n })); else localStorage.removeItem('urganch-himoya'); } catch { /* xotira yopiq */ } },
-  add() { this.at = [...this.at, Date.now()].slice(-3); this.log = [...this.log, `${this.step}, ${Math.round(performance.now() / 1000)} s`].slice(-3); if (!document.hidden) this.n++; this.write(); },
+  at: [], log: [], bad: [], n: 0, step: 'ochilish', part: '',
+  read() {
+    try {
+      if (localStorage.getItem('urganch-himoya')) for (const k of ['urganch-himoya', 'urganch-grafika']) localStorage.removeItem(k);      // eski nusxadagi to'xtashlar: sababi tuzatilgan, hammasi boshidan
+      const s = JSON.parse(localStorage.getItem('urganch-himoya2')); if (['at', 'log', 'bad'].every(k => Array.isArray(s?.[k]))) Object.assign(this, { at: s.at, log: s.log, bad: s.bad, n: +s.n || 0 });
+    } catch { /* xotira yopiq */ }
+    this.level = Math.min(2, this.n); return this;
+  },
+  write() { try { if (this.at.length || this.bad.length) localStorage.setItem('urganch-himoya2', JSON.stringify({ at: this.at, log: this.log, bad: this.bad, n: this.n })); else localStorage.removeItem('urganch-himoya2'); } catch { /* xotira yopiq */ } },
+  add() { if (this.part && !document.hidden && !this.bad.includes(this.part)) this.bad.push(this.part); this.at = [...this.at, Date.now()].slice(-3); this.log = [...this.log, `${this.step}, ${Math.round(performance.now() / 1000)} s`].slice(-3); if (!document.hidden) this.n++; this.write(); },
   clear() { this.at = this.log = []; this.n = 0; this.write(); },
   wait() { return Math.max(0, (this.at.at(-2) ?? 0) + 122000 - Date.now()); },      // blok ochilishigacha, ms
 }.read();
 if (guard.level) Object.assign(CITY_CONFIG.quality.yengil, CITY_CONFIG.guarded[guard.level - 1]);
-/* Xabar oynasi. wait bo'lsa, tugma vaqtni sanaydi va muddat tugagach sahifa o'zi ochiladi */
+/* Xabar oynasi. Brauzer grafikani yopgan bo'lsa, F5 kutiladi; bosilmasa, blok ochilishi bilan sahifa o'zi yangilanadi */
 const lostBox = {
   show(text, button = false, name = '', label = '') {
-    const $ = id => document.getElementById(id), b = $('reload'); clearInterval(this.timer); $('lostText').textContent = text; $('lost').hidden = false; b.hidden = !button; b.disabled = false; b.textContent = 'Qayta ochish';
+    const $ = id => document.getElementById(id), b = $('reload'); clearInterval(this.timer); $('lostText').textContent = text; $('lost').hidden = false; b.hidden = !button;
     $('lostInfo').textContent = [name, label, ...guard.log.map((s, i) => `${i + 1}) ${s}`), `${navigator.deviceMemory ?? '?'} GB`].filter(Boolean).join(' · ');
-    if (button && guard.wait()) { b.disabled = true; const tick = () => { const s = Math.ceil(guard.wait() / 1000); if (!s) return location.reload(); b.textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')} dan keyin o'zi ochiladi`; }; tick(); this.timer = setInterval(tick, 500); }
   },
   blocked(name, label) {
     const maker = /direct3d|d3d/i.test(name) && name.match(/amd|nvidia|intel/i)?.[0].toUpperCase();
-    this.show(`Brauzer himoya uchun o'yinni 2 daqiqaga to'xtatib qo'ydi. Kutmaslik uchun ${PHONE ? 'brauzer menyusidan sahifani yangilang' : 'klaviaturada F5 ni bosing'}.${maker ? ` Takrorlanaversa, ${maker} videokarta drayverini yangilang.` : ''}`, true, name, label);
+    this.show(`${PHONE ? 'Brauzer menyusidan sahifani yangilang' : 'Klaviaturada F5 ni bosing'}, o'yin yengilroq holatda ochiladi.${maker ? ` Takrorlanaversa, ${maker} videokarta drayverini yangilang.` : ''}`, false, name, label);
+    this.timer = setInterval(() => { if (!guard.wait()) location.reload(); }, 1000);
   },
   hide() { clearInterval(this.timer); document.getElementById('lost').hidden = true; },
 };
@@ -1078,6 +1087,10 @@ function flushBatches() {
   const col = new THREE.Color();
   for (const b of batches.values()) {
     let geo = PRIMS[b.prim];
+    if (b.mat === 'facade' && PHOTO_WALLS) {
+      const s = new WallSheet(); for (const it of b.items) s.box(it.matrix, col.set(it.color), it.style, it.seed);
+      addWalls(s.geometry(), b); continue;
+    }
     if (b.mat === 'facade') {
       geo = geo.clone();
       geo.setAttribute('aStyle', new THREE.InstancedBufferAttribute(new Float32Array(b.items.flatMap(i => [i.style, i.seed])), 2));
@@ -1094,6 +1107,78 @@ function flushBatches() {
   batches.clear();
 }
 
+/* AMD kartalarning Windows drayveri (Direct3D) pastdagi fasad shaderini yig'ayotganda yiqiladi. Bunday kartada (va u yiqitgan
+   boshqa har qanday kartada) devorlar shadersiz chiziladi: har qavat alohida to'rtburchak, derazalar bitta suratdan olinadi */
+const PHOTO_WALLS = /amd|radeon/i.test(gpu.name) && /direct3d|d3d/i.test(gpu.name) || guard.bad.some(k => k.startsWith('facade'));
+const WALL = {                                    // [oraliq, qavat, oyna eni, bo'yi, tokchasi] — fasad shaderidagi sonlar
+  kinds: [[4.2, 3.1, .34, .44, .32], [3.3, 2.9, .48, .50, .28], [3.6, 3.5, .54, .60, .20], [6.0, 4.4, .70, .36, .46], [2.6, 3.6, .90, .86, .07]],
+  rows: ['hovli', 'panel', 'jamoat', 'savdo', 'oynavand', 'balkon', 'balkonOq', 'dokon', 'tekis', 'koshin'], cols: 6,
+};
+/* Surat: ustunda oltita oraliq, har qatorda bitta qavat turi. Devor oq qoldiriladi, rangini uchlar beradi */
+function wallPicture() {
+  const S = quality.tex > .5 ? 192 : 128, cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), r = makeRng(77), c = new THREE.Color();
+  cv.width = S * WALL.cols; cv.height = S * WALL.rows.length; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  const tone = (a, k = 1) => c.setRGB(...a.map(v => Math.min(1, v * k))).getStyle(), mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+  const cell = (row, i, kind, { win = kind, shop = false, deck = null } = {}) => {
+    const [, , w, h, sill] = win, X = i * S, Y = (row + 1) * S, box = (x, y, bw, bh, fill) => { g.fillStyle = fill; g.fillRect(X + x * S, Y - (y + bh) * S, bw * S, bh * S); };      // x, y — katakning chap pastidan
+    const tint = v => v.map((k, j) => k / [.86, .80, .70][j]);                      // devor rangi ko'paytirilganda oyna sarg'aymasin
+    if (kind !== WALL.kinds[0]) box(0, 0, 1, .03, tone([.9, .9, .9]));              // qavatlar orasidagi chok
+    const k = r(); if (kind === WALL.kinds[0] && k < .22) return;                   // hovli uyida ayrim oynalar yo'q
+    box(.5 - w / 2 - .0175, sill - .015, w + .035, h + .03, tone(tint([.72, .72, .69])));
+    const glazed = kind === WALL.kinds[4], lo = glazed ? [.05, .19, .27] : [.075, .105, .125], hi = glazed ? [.24, .48, .57] : [.23, .33, .42], G = g.createLinearGradient(0, Y - sill * S, 0, Y - (sill + h) * S), shade = q => tint(k > .8 && !glazed ? mix(q, [.55, .50, .42], .5) : mix(q, [.26, .38, .46], k * .3));
+    G.addColorStop(0, tone(shade(lo))); G.addColorStop(1, tone(shade(hi))); box(.5 - w / 2, sill, w, h, G);
+    box(.488, sill, .024, h, tone(tint(mix(hi, [.7, .7, .7], .55))));
+    if (deck) { box(.03, .02, .94, .40, tone(deck)); for (let j = 0; j < 9; j += 2) box(.03 + j * .1044, .02, .1044, .40, tone(deck, .9)); }
+    if (shop) box(0, .77, 1, .20, tone(tint([[.55, .05, .05], [.02, .22, .45], [.03, .30, .16]][i >> 1])));
+  };
+  for (let i = 0; i < WALL.cols; i++) {
+    for (let k = 0; k < 5; k++) cell(k, i, WALL.kinds[k]);
+    const deckWin = [0, 0, .92, .50, .44];
+    for (const [row, deck] of [[5, [.19, .46, .62]], [6, [.78, .78, .78]]]) if (i % 3) cell(row, i, WALL.kinds[1]); else cell(row, i, WALL.kinds[1], { win: deckWin, deck });
+    cell(7, i, WALL.kinds[2], { win: [0, 0, .90, .66, .06], shop: true });
+  }
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 12; x++) { g.fillStyle = tone(x + y & 1 ? [.70, .78, .80] : [.03, .36, .54]); g.fillRect(x * S / 2, 9 * S + y * S / 2, S / 2, S / 2); }
+  const t = pixelTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+class WallSheet {
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.uv = []; this.index = []; }
+  corner(p, n, c, k, u, v) { this.pos.push(...p); this.nor.push(...n); this.col.push(c.r * k, c.g * k, c.b * k); this.uv.push(u, v); }
+  /* o — chap pastki burchak, a — eni, e — bo'yi (vektorlar), W, H — metrda; soat miliga teskari tomoni ko'rinadi */
+  wall(o, a, e, n, W, H, style, seed, c) {
+    const [bay, fl] = WALL.kinds[style], top = style ? .8 : .25, body = Math.max(0, H - top), wide = W >= 2.4, office = style === 2;
+    const nb = Math.max(1, Math.floor(W / bay + .3)), nf = Math.max(1, Math.floor(body / fl + .4)), rows = WALL.rows.length, soot = y => lerp(.78, 1, clamp(y / 2.2, 0, 1));
+    const band = (row, y0, y1, u0, u1, k0, k1) => {
+      const at = (x, y) => o.map((v, i) => v + a[i] * x + e[i] * y / H), i = this.pos.length / 3, v0 = 1 - (row + .996) / rows, v1 = 1 - (row + .004) / rows;
+      this.corner(at(0, y0), n, c, k0, u0, v0); this.corner(at(1, y0), n, c, k0, u1, v0); this.corner(at(1, y1), n, c, k1, u1, v1); this.corner(at(0, y1), n, c, k1, u0, v1); this.index.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    };
+    if (body > .01) {
+      if (!wide) band(8, 0, body, 0, .1, soot(0), soot(body));
+      else for (let f = 0, h = body / nf; f < nf; f++) {
+        const shop = (style === 1 || office) && seed > .62 && !f && H > 5, row = shop ? 7 : style === 1 && f ? (seed * 7.3 % 1 > .5 ? 5 : 6) : style, u = (Math.floor(seed * 97) * 2 + f * 3) % 6 / 6;
+        band(row, f * h, (f + 1) * h, u, u + nb / 6, soot(f * h), soot((f + 1) * h));
+      }
+    }
+    if (office && seed > .55) band(9, body, H, 0, W / 9.6, 1, 1); else band(8, body, H, 0, .1, style ? 1.08 : 1, style ? 1.08 : 1);
+  }
+  /* Yassi tom: uchburchaklar ro'yxati */
+  roof(pts, n, c) {
+    const k = this.pos.length / 3, q = new THREE.Color().setRGB(.36, .35, .33).lerp(c, .3); pts.forEach((p, i) => { this.corner(p, n, q, .97, .05, 1 - 8.5 / WALL.rows.length); this.index.push(k + i); });
+  }
+  box(m, c, style, seed) {
+    const e = m.elements, X = [e[0], e[1], e[2]], Y = [e[4], e[5], e[6]], Z = [e[8], e[9], e[10]], O = [e[12], e[13], e[14]], len = v => Math.hypot(...v), unit = (v, s) => v.map(k => k * s / len(v)), neg = v => v.map(k => -k), at = (x, y, z) => O.map((v, i) => v + X[i] * x + Y[i] * y + Z[i] * z), W = len(X) / M, D = len(Z) / M, H = len(Y) / M;
+    this.wall(at(-.5, 0, .5), X, Y, unit(Z, 1), W, H, style, seed, c); this.wall(at(.5, 0, -.5), neg(X), Y, unit(Z, -1), W, H, style, seed, c);
+    this.wall(at(.5, 0, .5), neg(Z), Y, unit(X, 1), D, H, style, seed, c); this.wall(at(-.5, 0, -.5), Z, Y, unit(X, -1), D, H, style, seed, c);
+    const lid = y => [at(-.5, y, .5), at(.5, y, .5), at(.5, y, -.5), at(-.5, y, -.5)]; { const [p, q, r, s] = lid(1); this.roof([p, q, r, p, r, s], unit(Y, 1), c); } { const [p, q, r, s] = lid(0); this.roof([p, r, q, p, s, r], unit(Y, -1), c); }
+  }
+  geometry() {
+    const g = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', this.pos, 3], ['normal', this.nor, 3], ['color', this.col, 3], ['uv', this.uv, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s));
+    g.setIndex(this.index); return g;
+  }
+}
+/* Bo'lakdagi yaxlit devorlar (instanssiz) */
+function addWalls(geo, b, mat = MATS.facade) {
+  const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); cullables.push({ mesh: m, x: b.x, z: b.z, far: 1e9 });
+}
 /* Fasad shaderi: deraza, balkon, do'kon va karniz bitta materialda, teksturasiz.
    aStyle.x: 0 hovli uyi, 1 ko'p qavatli panel uy, 2 jamoat binosi, 3 savdo/sanoat, 4 oynavand */
 function facadeMaterial(params) {
@@ -1197,7 +1282,7 @@ const MATS = {
   metal: glossy({ metalness: 0.55, roughness: 0.42 }, .16),
   bronze: glossy({ metalness: 0.35, roughness: 0.55 }, .08),
   glow: new THREE.MeshBasicMaterial(),
-  facade: facadeMaterial(),
+  facade: PHOTO_WALLS ? new THREE.MeshLambertMaterial({ map: wallPicture(), vertexColors: true }) : facadeMaterial(),
 };
 
 /* ════════════════════════════════════════════════════════════════════
@@ -1864,28 +1949,32 @@ function addFootprint(ring, h, style, color, seed = rng()) {
   const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length;
   const key = Math.floor(cx / CHUNK) + ',' + Math.floor(cz / CHUNK);
   let b = extruded.get(key);
-  if (!b) extruded.set(key, b = { x: (Math.floor(cx / CHUNK) + .5) * CHUNK, z: (Math.floor(cz / CHUNK) + .5) * CHUNK, pos: [], nor: [], col: [], wall: [], sty: [] });
+  if (!b) extruded.set(key, b = { x: (Math.floor(cx / CHUNK) + .5) * CHUNK, z: (Math.floor(cz / CHUNK) + .5) * CHUNK, pos: [], nor: [], col: [], wall: [], sty: [], sheet: PHOTO_WALLS && new WallSheet() });
   const c = new THREE.Color(color), H = h * M;
   const v = (x, y, z, nx, ny, nz, u, W) => { b.pos.push(x, y, z); b.nor.push(nx, ny, nz); b.col.push(c.r, c.g, c.b); b.wall.push(u, y / M, W, h); b.sty.push(style, seed); };
   for (let i = 0; i < ring.length; i++) {
     const p = ring[i], q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz);
     if (L < .01) continue;
     const nx = dz / L, nz = -dx / L, W = L / M;
-    v(p[0], 0, p[1], nx, 0, nz, 0, W); v(q[0], H, q[1], nx, 0, nz, W, W); v(q[0], 0, q[1], nx, 0, nz, W, W);
-    v(p[0], 0, p[1], nx, 0, nz, 0, W); v(p[0], H, p[1], nx, 0, nz, 0, W); v(q[0], H, q[1], nx, 0, nz, W, W);
+    if (b.sheet) b.sheet.wall([q[0], 0, q[1]], [-dx, 0, -dz], [0, H, 0], [nx, 0, nz], W, h, style, seed, c);
+    else {
+      v(p[0], 0, p[1], nx, 0, nz, 0, W); v(q[0], H, q[1], nx, 0, nz, W, W); v(q[0], 0, q[1], nx, 0, nz, W, W);
+      v(p[0], 0, p[1], nx, 0, nz, 0, W); v(p[0], H, p[1], nx, 0, nz, 0, W); v(q[0], H, q[1], nx, 0, nz, W, W);
+    }
     addCollider((p[0] + q[0]) / 2 - nx * .5, (p[1] + q[1]) / 2 - nz * .5, L, 1, -Math.atan2(dz, dx), -.1, H, 'bino');
   }
   const top = new FlatLayer(1); top.poly(ring);
-  for (let i = 0; i < top.pos.length; i += 3) v(top.pos[i], H, top.pos[i + 2], 0, 1, 0, 0, 1);
+  if (b.sheet) b.sheet.roof(Array.from({ length: top.pos.length / 3 }, (_, i) => [top.pos[i * 3], H, top.pos[i * 3 + 2]]), [0, 1, 0], c);
+  else for (let i = 0; i < top.pos.length; i += 3) v(top.pos[i], H, top.pos[i + 2], 0, 1, 0, 0, 1);
   occupancy.fill(ring, .8);
 }
 function flushFootprints() {
-  const mat = facadeMaterial({ vertexColors: true });
+  const mat = PHOTO_WALLS ? MATS.facade : facadeMaterial({ vertexColors: true });
   for (const b of extruded.values()) {
+    if (b.sheet) { addWalls(b.sheet.geometry(), b); continue; }
     const g = new THREE.BufferGeometry();
     for (const [n, a, s] of [['position', b.pos, 3], ['normal', b.nor, 3], ['color', b.col, 3], ['aWall', b.wall, 4], ['aStyle', b.sty, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s));
-    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false;
-    scene.add(m); cullables.push({ mesh: m, x: b.x, z: b.z, far: 1e9 });
+    addWalls(g, b, mat);
   }
 }
 /* To'rtburchak bino: devor — instans quti, hovli uylarida valma tunuka tom. w,d,h metrda */
@@ -2322,8 +2411,8 @@ function setTouch(on) {
   touch.on = on; document.documentElement.classList.toggle('touch', on); releasePad();
   const mini = document.querySelector('#mini canvas'); mini.width = on ? 272 : 464; mini.height = on ? 196 : 336;
 }
-setTouch(matchMedia('(hover:none) and (pointer:coarse)').matches);
-addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); }, true);      // sensorli noutbuk: barmoq bilan —
+setTouch(PHONE);
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !PC) setTouch(true); }, true);      // klaviatura ulangan planshet: barmoq bilan —
 addEventListener('keydown', e => { if (/^(Key|Arrow|Space)/.test(e.code)) setTouch(false); }, true);   // sensorli, tugma bilan — klaviatura
 
 function moveStick(e) {
@@ -7562,19 +7651,24 @@ const rich = quality.env;                         // materiallar turi sahifa och
 /* Shaderlar bittalab yig'iladi: hammasi birdan yig'ilsa, kuchsiz kompyuterda brauzer grafikani to'xtatib qo'yishi mumkin */
 async function warmUp(report = () => {}) {
   const gl = renderer.getContext();
-  const first = new Map(); let i = 0;
+  const first = new Map(); let i = 0, since = 0;
   scene.traverse(o => { if (o.material && !first.has(o.material)) first.set(o.material, o); });
   for (const o of first.values()) {
     if (gone.now) return;
-    guard.step = `shader ${++i}/${first.size} ${o.material.type?.replace(/^Mesh|Material$/g, '') ?? ''}`; report(i / first.size); await Promise.race([renderer.compileAsync(o, camera, scene), new Promise(r => setTimeout(r, 8000))]);
-    if (guard.level) { gl.finish(); await new Promise(r => setTimeout(r, 8)); }      // himoyada videokarta har qadamni tugatib oladi
+    const m = o.material, own = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? m.customProgramCacheKey().slice(0, 40) : '';
+    if (own && guard.bad.includes(own)) { m.onBeforeCompile = THREE.Material.prototype.onBeforeCompile; m.customProgramCacheKey = () => 'oddiy'; m.needsUpdate = true; }      // shu kartani yiqitgan shader: oddiysi bilan
+    if (own) { guard.part = own; since = i; } else if (i - since > 8) guard.part = '';      // yiqilish xabari bir necha qadam kechikishi mumkin
+    guard.step = `shader ${++i}/${first.size} ${own.split('\n')[0].slice(0, 12) || m.type?.replace(/^Mesh|Material$/g, '') || ''}`; report(i / first.size); await Promise.race([renderer.compileAsync(o, camera, scene), new Promise(r => setTimeout(r, 8000))]);
+    if (guard.level || PHOTO_WALLS) gl.finish();                          // xavfli kartada har qadam tugatib olinadi: yiqilsa, qaysi shaderligi aniq bo'ladi
+    if (guard.level) await new Promise(r => setTimeout(r, 8));
   }
+  guard.part = '';
 }
 
 /* Videokarta to'xtab qolsa (xotira tugashi, drayver qayta yonishi). Og'ir materiallar bilan ochilgan bo'lsa, sahifa himoyalangan
    yengil holatda qayta ochiladi va o'yinchi turgan joyida qoladi; yengil bo'lsa, shu yerning o'zida davom etadi.
    Ikkinchi to'xtashdan keyin brauzer grafikani qaytarmaydi: lostBox.blocked() */
-const gone = { now: false, count: 0, timer: 0, redo: false, loaded: false, heavy: quality.env || quality.aa, get reload() { return this.heavy && !this.aside; } };
+const gone = { now: false, count: 0, timer: 0, redo: false, loaded: false, heavy: quality.env || quality.aa, get reload() { return (this.heavy || guard.part) && !this.aside; } };      // part: shader yiqitgan, u faqat qayta ochilganda almashadi
 const RESUME = 'urganch-davom';
 canvas.addEventListener('webglcontextlost', e => {
   e.preventDefault(); gone.now = true; gone.count++; gone.aside = document.hidden; ovoz.settle(); keys.clear();

@@ -8,33 +8,40 @@ const gpuInfo = g => {
   const x = g?.getExtension('WEBGL_debug_renderer_info'), name = g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '';
   return { name, software: /swiftshader|llvmpipe|basic render|software/i.test(name), weak: /intel.*\bu?hd graphics|radeon(\(tm\))? (vega \d+ |r\d )?graphics|mali|adreno|powervr/i.test(name), strong: /geforce|nvidia|rtx|gtx|quadro|radeon (rx|pro)|arc\W+a\d|apple m\d/i.test(name) };
 };
-const PHONE = matchMedia('(hover:none) and (pointer:coarse)').matches;
+const PHONE = document.documentElement.classList.contains('touch');      // sahifa boshida aniqlanadi; kompyuterda hech qachon
 if (PHONE) for (const k in CITY_CONFIG.phone) Object.assign(CITY_CONFIG.quality[k], CITY_CONFIG.phone[k]);
 const TIERS = Object.keys(CITY_CONFIG.quality);
 const saved = { get() { try { return localStorage.getItem('urganch-grafika'); } catch { return null; } }, set(v) { try { localStorage.setItem('urganch-grafika', v); } catch { /* ramkada xotira yopiq bo'lishi mumkin */ } } };
 /* Himoya: videokarta to'xtagan bo'lsa (odatda drayver xatosi), keyingi safar o'yin eng yengil holatda va shoshmasdan ochiladi.
    Chrome bitta to'xtashni kechiradi, 2 daqiqada ikkinchisi bo'lsa saytga WebGL'ni yopadi. Blok muddati tugaganda yoki
    sahifani foydalanuvchining o'zi yangilaganda (F5) ochiladi; location.reload() uni ochmaydi.
-   at — to'xtagan vaqtlar, log — qaysi bosqichda, n — nechta (menyuda rejim tanlansa, hammasi o'chadi) */
+   at — to'xtagan vaqtlar, log — qaysi bosqichda, n — nechta (menyuda rejim tanlansa, shular o'chadi).
+   bad — videokartani yiqitgan maxsus shaderlar: ular shu qurilmada boshqa ishlatilmaydi, o'rniga oddiy material turadi */
 const guard = {
-  at: [], log: [], n: 0, step: 'ochilish',
-  read() { try { const s = JSON.parse(localStorage.getItem('urganch-himoya')); if (Array.isArray(s?.at) && Array.isArray(s.log)) Object.assign(this, { at: s.at, log: s.log, n: +s.n || 0 }); } catch { /* xotira yopiq */ } this.level = Math.min(2, this.n); return this; },
-  write() { try { if (this.at.length) localStorage.setItem('urganch-himoya', JSON.stringify({ at: this.at, log: this.log, n: this.n })); else localStorage.removeItem('urganch-himoya'); } catch { /* xotira yopiq */ } },
-  add() { this.at = [...this.at, Date.now()].slice(-3); this.log = [...this.log, `${this.step}, ${Math.round(performance.now() / 1000)} s`].slice(-3); if (!document.hidden) this.n++; this.write(); },
+  at: [], log: [], bad: [], n: 0, step: 'ochilish', part: '',
+  read() {
+    try {
+      if (localStorage.getItem('urganch-himoya')) for (const k of ['urganch-himoya', 'urganch-grafika']) localStorage.removeItem(k);      // eski nusxadagi to'xtashlar: sababi tuzatilgan, hammasi boshidan
+      const s = JSON.parse(localStorage.getItem('urganch-himoya2')); if (['at', 'log', 'bad'].every(k => Array.isArray(s?.[k]))) Object.assign(this, { at: s.at, log: s.log, bad: s.bad, n: +s.n || 0 });
+    } catch { /* xotira yopiq */ }
+    this.level = Math.min(2, this.n); return this;
+  },
+  write() { try { if (this.at.length || this.bad.length) localStorage.setItem('urganch-himoya2', JSON.stringify({ at: this.at, log: this.log, bad: this.bad, n: this.n })); else localStorage.removeItem('urganch-himoya2'); } catch { /* xotira yopiq */ } },
+  add() { if (this.part && !document.hidden && !this.bad.includes(this.part)) this.bad.push(this.part); this.at = [...this.at, Date.now()].slice(-3); this.log = [...this.log, `${this.step}, ${Math.round(performance.now() / 1000)} s`].slice(-3); if (!document.hidden) this.n++; this.write(); },
   clear() { this.at = this.log = []; this.n = 0; this.write(); },
   wait() { return Math.max(0, (this.at.at(-2) ?? 0) + 122000 - Date.now()); },      // blok ochilishigacha, ms
 }.read();
 if (guard.level) Object.assign(CITY_CONFIG.quality.yengil, CITY_CONFIG.guarded[guard.level - 1]);
-/* Xabar oynasi. wait bo'lsa, tugma vaqtni sanaydi va muddat tugagach sahifa o'zi ochiladi */
+/* Xabar oynasi. Brauzer grafikani yopgan bo'lsa, F5 kutiladi; bosilmasa, blok ochilishi bilan sahifa o'zi yangilanadi */
 const lostBox = {
   show(text, button = false, name = '', label = '') {
-    const $ = id => document.getElementById(id), b = $('reload'); clearInterval(this.timer); $('lostText').textContent = text; $('lost').hidden = false; b.hidden = !button; b.disabled = false; b.textContent = 'Qayta ochish';
+    const $ = id => document.getElementById(id), b = $('reload'); clearInterval(this.timer); $('lostText').textContent = text; $('lost').hidden = false; b.hidden = !button;
     $('lostInfo').textContent = [name, label, ...guard.log.map((s, i) => `${i + 1}) ${s}`), `${navigator.deviceMemory ?? '?'} GB`].filter(Boolean).join(' · ');
-    if (button && guard.wait()) { b.disabled = true; const tick = () => { const s = Math.ceil(guard.wait() / 1000); if (!s) return location.reload(); b.textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')} dan keyin o'zi ochiladi`; }; tick(); this.timer = setInterval(tick, 500); }
   },
   blocked(name, label) {
     const maker = /direct3d|d3d/i.test(name) && name.match(/amd|nvidia|intel/i)?.[0].toUpperCase();
-    this.show(`Brauzer himoya uchun o'yinni 2 daqiqaga to'xtatib qo'ydi. Kutmaslik uchun ${PHONE ? 'brauzer menyusidan sahifani yangilang' : 'klaviaturada F5 ni bosing'}.${maker ? ` Takrorlanaversa, ${maker} videokarta drayverini yangilang.` : ''}`, true, name, label);
+    this.show(`${PHONE ? 'Brauzer menyusidan sahifani yangilang' : 'Klaviaturada F5 ni bosing'}, o'yin yengilroq holatda ochiladi.${maker ? ` Takrorlanaversa, ${maker} videokarta drayverini yangilang.` : ''}`, false, name, label);
+    this.timer = setInterval(() => { if (!guard.wait()) location.reload(); }, 1000);
   },
   hide() { clearInterval(this.timer); document.getElementById('lost').hidden = true; },
 };

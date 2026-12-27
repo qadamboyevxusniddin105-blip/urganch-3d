@@ -62,8 +62,8 @@ function setTouch(on) {
   touch.on = on; document.documentElement.classList.toggle('touch', on); releasePad();
   const mini = document.querySelector('#mini canvas'); mini.width = on ? 272 : 464; mini.height = on ? 196 : 336;
 }
-setTouch(matchMedia('(hover:none) and (pointer:coarse)').matches);
-addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); }, true);      // sensorli noutbuk: barmoq bilan —
+setTouch(PHONE);
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !PC) setTouch(true); }, true);      // klaviatura ulangan planshet: barmoq bilan —
 addEventListener('keydown', e => { if (/^(Key|Arrow|Space)/.test(e.code)) setTouch(false); }, true);   // sensorli, tugma bilan — klaviatura
 
 function moveStick(e) {

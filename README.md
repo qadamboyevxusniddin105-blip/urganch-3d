@@ -94,7 +94,11 @@ Ko'rinishni nima yasaydi:
 - Maysa: o't tig'lari shaderda, faqat kamera oldida chiziladi (`grass: [radius, oraliq]`). Bog'da baland, tuproqda siyrak.
 - Yer va devor: tekstura takrori ikki xil o'lchamdagi shovqin bilan yashiriladi (`fine`).
 
-Brauzerda videokarta to'xtab qolsa (WebGL context lost), o'yin himoyalangan "Yengil" holatda qayta ochiladi va o'yinchi turgan joyida qoladi. 2 daqiqa ichida ikkinchi marta to'xtasa, Chrome saytga WebGL'ni vaqtincha yopadi: ekranda F5 bosish kerakligi yoziladi va vaqt sanaladi, muddat tugagach o'yin o'zi ochiladi. Xabar ostidagi mayda yozuvda videokarta nomi va u qaysi bosqichda to'xtagani turadi. Himoya menyuda boshqa grafika rejimi tanlanguncha saqlanadi. Shu tez-tez takrorlansa, videokarta drayverini yangilash kerak.
+AMD kartalarning Windows drayveri (Direct3D) bino fasadlari shaderini yig'ayotganda yiqiladi. Shuning uchun bunday kartada devorlar shadersiz, bitta deraza suratidan chiziladi (`06-nusxalar.js`, `WallSheet`), ko'rinishi deyarli bir xil. Boshqa kartani biror maxsus shader yiqitsa, o'yin uni eslab qoladi va o'zi qayta ochilib, o'sha qurilmada oddiy material ishlatadi.
+
+Videokarta o'yin paytida to'xtab qolsa (WebGL context lost), o'yin yengilroq holatda qayta ochiladi va o'yinchi turgan joyida qoladi. 2 daqiqa ichida ikkinchi marta to'xtasa, Chrome'ning o'zi saytga WebGL'ni vaqtincha yopadi: F5 bosilsa darhol, bosilmasa muddat tugagach o'yin o'zi ochiladi. Xabar ostidagi mayda yozuvda videokarta nomi va u qaysi bosqichda to'xtagani turadi.
+
+Kompyuterda (Windows, Mac, ChromeOS) telefon tugmalari hech qachon chiqmaydi, ekrani sensorli bo'lsa ham.
 
 Rejimlar sozlamasi `src/js/01-sozlamalar.js` da, `CITY_CONFIG.quality` bo'limida.
 

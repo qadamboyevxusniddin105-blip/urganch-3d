@@ -64,19 +64,24 @@ const rich = quality.env;                         // materiallar turi sahifa och
 /* Shaderlar bittalab yig'iladi: hammasi birdan yig'ilsa, kuchsiz kompyuterda brauzer grafikani to'xtatib qo'yishi mumkin */
 async function warmUp(report = () => {}) {
   const gl = renderer.getContext();
-  const first = new Map(); let i = 0;
+  const first = new Map(); let i = 0, since = 0;
   scene.traverse(o => { if (o.material && !first.has(o.material)) first.set(o.material, o); });
   for (const o of first.values()) {
     if (gone.now) return;
-    guard.step = `shader ${++i}/${first.size} ${o.material.type?.replace(/^Mesh|Material$/g, '') ?? ''}`; report(i / first.size); await Promise.race([renderer.compileAsync(o, camera, scene), new Promise(r => setTimeout(r, 8000))]);
-    if (guard.level) { gl.finish(); await new Promise(r => setTimeout(r, 8)); }      // himoyada videokarta har qadamni tugatib oladi
+    const m = o.material, own = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? m.customProgramCacheKey().slice(0, 40) : '';
+    if (own && guard.bad.includes(own)) { m.onBeforeCompile = THREE.Material.prototype.onBeforeCompile; m.customProgramCacheKey = () => 'oddiy'; m.needsUpdate = true; }      // shu kartani yiqitgan shader: oddiysi bilan
+    if (own) { guard.part = own; since = i; } else if (i - since > 8) guard.part = '';      // yiqilish xabari bir necha qadam kechikishi mumkin
+    guard.step = `shader ${++i}/${first.size} ${own.split('\n')[0].slice(0, 12) || m.type?.replace(/^Mesh|Material$/g, '') || ''}`; report(i / first.size); await Promise.race([renderer.compileAsync(o, camera, scene), new Promise(r => setTimeout(r, 8000))]);
+    if (guard.level || PHOTO_WALLS) gl.finish();                          // xavfli kartada har qadam tugatib olinadi: yiqilsa, qaysi shaderligi aniq bo'ladi
+    if (guard.level) await new Promise(r => setTimeout(r, 8));
   }
+  guard.part = '';
 }
 
 /* Videokarta to'xtab qolsa (xotira tugashi, drayver qayta yonishi). Og'ir materiallar bilan ochilgan bo'lsa, sahifa himoyalangan
    yengil holatda qayta ochiladi va o'yinchi turgan joyida qoladi; yengil bo'lsa, shu yerning o'zida davom etadi.
    Ikkinchi to'xtashdan keyin brauzer grafikani qaytarmaydi: lostBox.blocked() */
-const gone = { now: false, count: 0, timer: 0, redo: false, loaded: false, heavy: quality.env || quality.aa, get reload() { return this.heavy && !this.aside; } };
+const gone = { now: false, count: 0, timer: 0, redo: false, loaded: false, heavy: quality.env || quality.aa, get reload() { return (this.heavy || guard.part) && !this.aside; } };      // part: shader yiqitgan, u faqat qayta ochilganda almashadi
 const RESUME = 'urganch-davom';
 canvas.addEventListener('webglcontextlost', e => {
   e.preventDefault(); gone.now = true; gone.count++; gone.aside = document.hidden; ovoz.settle(); keys.clear();

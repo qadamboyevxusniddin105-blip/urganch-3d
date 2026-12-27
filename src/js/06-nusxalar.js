@@ -34,6 +34,10 @@ function flushBatches() {
   const col = new THREE.Color();
   for (const b of batches.values()) {
     let geo = PRIMS[b.prim];
+    if (b.mat === 'facade' && PHOTO_WALLS) {
+      const s = new WallSheet(); for (const it of b.items) s.box(it.matrix, col.set(it.color), it.style, it.seed);
+      addWalls(s.geometry(), b); continue;
+    }
     if (b.mat === 'facade') {
       geo = geo.clone();
       geo.setAttribute('aStyle', new THREE.InstancedBufferAttribute(new Float32Array(b.items.flatMap(i => [i.style, i.seed])), 2));
@@ -50,6 +54,78 @@ function flushBatches() {
   batches.clear();
 }
 
+/* AMD kartalarning Windows drayveri (Direct3D) pastdagi fasad shaderini yig'ayotganda yiqiladi. Bunday kartada (va u yiqitgan
+   boshqa har qanday kartada) devorlar shadersiz chiziladi: har qavat alohida to'rtburchak, derazalar bitta suratdan olinadi */
+const PHOTO_WALLS = /amd|radeon/i.test(gpu.name) && /direct3d|d3d/i.test(gpu.name) || guard.bad.some(k => k.startsWith('facade'));
+const WALL = {                                    // [oraliq, qavat, oyna eni, bo'yi, tokchasi] — fasad shaderidagi sonlar
+  kinds: [[4.2, 3.1, .34, .44, .32], [3.3, 2.9, .48, .50, .28], [3.6, 3.5, .54, .60, .20], [6.0, 4.4, .70, .36, .46], [2.6, 3.6, .90, .86, .07]],
+  rows: ['hovli', 'panel', 'jamoat', 'savdo', 'oynavand', 'balkon', 'balkonOq', 'dokon', 'tekis', 'koshin'], cols: 6,
+};
+/* Surat: ustunda oltita oraliq, har qatorda bitta qavat turi. Devor oq qoldiriladi, rangini uchlar beradi */
+function wallPicture() {
+  const S = quality.tex > .5 ? 192 : 128, cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), r = makeRng(77), c = new THREE.Color();
+  cv.width = S * WALL.cols; cv.height = S * WALL.rows.length; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  const tone = (a, k = 1) => c.setRGB(...a.map(v => Math.min(1, v * k))).getStyle(), mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+  const cell = (row, i, kind, { win = kind, shop = false, deck = null } = {}) => {
+    const [, , w, h, sill] = win, X = i * S, Y = (row + 1) * S, box = (x, y, bw, bh, fill) => { g.fillStyle = fill; g.fillRect(X + x * S, Y - (y + bh) * S, bw * S, bh * S); };      // x, y — katakning chap pastidan
+    const tint = v => v.map((k, j) => k / [.86, .80, .70][j]);                      // devor rangi ko'paytirilganda oyna sarg'aymasin
+    if (kind !== WALL.kinds[0]) box(0, 0, 1, .03, tone([.9, .9, .9]));              // qavatlar orasidagi chok
+    const k = r(); if (kind === WALL.kinds[0] && k < .22) return;                   // hovli uyida ayrim oynalar yo'q
+    box(.5 - w / 2 - .0175, sill - .015, w + .035, h + .03, tone(tint([.72, .72, .69])));
+    const glazed = kind === WALL.kinds[4], lo = glazed ? [.05, .19, .27] : [.075, .105, .125], hi = glazed ? [.24, .48, .57] : [.23, .33, .42], G = g.createLinearGradient(0, Y - sill * S, 0, Y - (sill + h) * S), shade = q => tint(k > .8 && !glazed ? mix(q, [.55, .50, .42], .5) : mix(q, [.26, .38, .46], k * .3));
+    G.addColorStop(0, tone(shade(lo))); G.addColorStop(1, tone(shade(hi))); box(.5 - w / 2, sill, w, h, G);
+    box(.488, sill, .024, h, tone(tint(mix(hi, [.7, .7, .7], .55))));
+    if (deck) { box(.03, .02, .94, .40, tone(deck)); for (let j = 0; j < 9; j += 2) box(.03 + j * .1044, .02, .1044, .40, tone(deck, .9)); }
+    if (shop) box(0, .77, 1, .20, tone(tint([[.55, .05, .05], [.02, .22, .45], [.03, .30, .16]][i >> 1])));
+  };
+  for (let i = 0; i < WALL.cols; i++) {
+    for (let k = 0; k < 5; k++) cell(k, i, WALL.kinds[k]);
+    const deckWin = [0, 0, .92, .50, .44];
+    for (const [row, deck] of [[5, [.19, .46, .62]], [6, [.78, .78, .78]]]) if (i % 3) cell(row, i, WALL.kinds[1]); else cell(row, i, WALL.kinds[1], { win: deckWin, deck });
+    cell(7, i, WALL.kinds[2], { win: [0, 0, .90, .66, .06], shop: true });
+  }
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 12; x++) { g.fillStyle = tone(x + y & 1 ? [.70, .78, .80] : [.03, .36, .54]); g.fillRect(x * S / 2, 9 * S + y * S / 2, S / 2, S / 2); }
+  const t = pixelTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+class WallSheet {
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.uv = []; this.index = []; }
+  corner(p, n, c, k, u, v) { this.pos.push(...p); this.nor.push(...n); this.col.push(c.r * k, c.g * k, c.b * k); this.uv.push(u, v); }
+  /* o — chap pastki burchak, a — eni, e — bo'yi (vektorlar), W, H — metrda; soat miliga teskari tomoni ko'rinadi */
+  wall(o, a, e, n, W, H, style, seed, c) {
+    const [bay, fl] = WALL.kinds[style], top = style ? .8 : .25, body = Math.max(0, H - top), wide = W >= 2.4, office = style === 2;
+    const nb = Math.max(1, Math.floor(W / bay + .3)), nf = Math.max(1, Math.floor(body / fl + .4)), rows = WALL.rows.length, soot = y => lerp(.78, 1, clamp(y / 2.2, 0, 1));
+    const band = (row, y0, y1, u0, u1, k0, k1) => {
+      const at = (x, y) => o.map((v, i) => v + a[i] * x + e[i] * y / H), i = this.pos.length / 3, v0 = 1 - (row + .996) / rows, v1 = 1 - (row + .004) / rows;
+      this.corner(at(0, y0), n, c, k0, u0, v0); this.corner(at(1, y0), n, c, k0, u1, v0); this.corner(at(1, y1), n, c, k1, u1, v1); this.corner(at(0, y1), n, c, k1, u0, v1); this.index.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    };
+    if (body > .01) {
+      if (!wide) band(8, 0, body, 0, .1, soot(0), soot(body));
+      else for (let f = 0, h = body / nf; f < nf; f++) {
+        const shop = (style === 1 || office) && seed > .62 && !f && H > 5, row = shop ? 7 : style === 1 && f ? (seed * 7.3 % 1 > .5 ? 5 : 6) : style, u = (Math.floor(seed * 97) * 2 + f * 3) % 6 / 6;
+        band(row, f * h, (f + 1) * h, u, u + nb / 6, soot(f * h), soot((f + 1) * h));
+      }
+    }
+    if (office && seed > .55) band(9, body, H, 0, W / 9.6, 1, 1); else band(8, body, H, 0, .1, style ? 1.08 : 1, style ? 1.08 : 1);
+  }
+  /* Yassi tom: uchburchaklar ro'yxati */
+  roof(pts, n, c) {
+    const k = this.pos.length / 3, q = new THREE.Color().setRGB(.36, .35, .33).lerp(c, .3); pts.forEach((p, i) => { this.corner(p, n, q, .97, .05, 1 - 8.5 / WALL.rows.length); this.index.push(k + i); });
+  }
+  box(m, c, style, seed) {
+    const e = m.elements, X = [e[0], e[1], e[2]], Y = [e[4], e[5], e[6]], Z = [e[8], e[9], e[10]], O = [e[12], e[13], e[14]], len = v => Math.hypot(...v), unit = (v, s) => v.map(k => k * s / len(v)), neg = v => v.map(k => -k), at = (x, y, z) => O.map((v, i) => v + X[i] * x + Y[i] * y + Z[i] * z), W = len(X) / M, D = len(Z) / M, H = len(Y) / M;
+    this.wall(at(-.5, 0, .5), X, Y, unit(Z, 1), W, H, style, seed, c); this.wall(at(.5, 0, -.5), neg(X), Y, unit(Z, -1), W, H, style, seed, c);
+    this.wall(at(.5, 0, .5), neg(Z), Y, unit(X, 1), D, H, style, seed, c); this.wall(at(-.5, 0, -.5), Z, Y, unit(X, -1), D, H, style, seed, c);
+    const lid = y => [at(-.5, y, .5), at(.5, y, .5), at(.5, y, -.5), at(-.5, y, -.5)]; { const [p, q, r, s] = lid(1); this.roof([p, q, r, p, r, s], unit(Y, 1), c); } { const [p, q, r, s] = lid(0); this.roof([p, r, q, p, s, r], unit(Y, -1), c); }
+  }
+  geometry() {
+    const g = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', this.pos, 3], ['normal', this.nor, 3], ['color', this.col, 3], ['uv', this.uv, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, s));
+    g.setIndex(this.index); return g;
+  }
+}
+/* Bo'lakdagi yaxlit devorlar (instanssiz) */
+function addWalls(geo, b, mat = MATS.facade) {
+  const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); cullables.push({ mesh: m, x: b.x, z: b.z, far: 1e9 });
+}
 /* Fasad shaderi: deraza, balkon, do'kon va karniz bitta materialda, teksturasiz.
    aStyle.x: 0 hovli uyi, 1 ko'p qavatli panel uy, 2 jamoat binosi, 3 savdo/sanoat, 4 oynavand */
 function facadeMaterial(params) {
@@ -153,6 +229,6 @@ const MATS = {
   metal: glossy({ metalness: 0.55, roughness: 0.42 }, .16),
   bronze: glossy({ metalness: 0.35, roughness: 0.55 }, .08),
   glow: new THREE.MeshBasicMaterial(),
-  facade: facadeMaterial(),
+  facade: PHOTO_WALLS ? new THREE.MeshLambertMaterial({ map: wallPicture(), vertexColors: true }) : facadeMaterial(),
 };
 

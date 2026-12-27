@@ -92,7 +92,7 @@ body.play #place.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#menu,#menu.off{transition:none}#menu *,#menu *::before{animation:none!important}#uch{left:30vw}}
 #lost{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:#07283cf2}
 #lost[hidden]{display:none}#lost p{margin:0;max-width:48ch}#lost p:first-child{font:400 28px/1.2 "Russo One",Rubik,sans-serif}#lost small{opacity:.75;max-width:80ch}
-#reload{border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 17px/1 Rubik,sans-serif;padding:15px 26px;cursor:pointer}#reload{font-variant-numeric:tabular-nums}#reload:disabled{background:#ffffff1f;color:#fff;cursor:default}#reload:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#reload{border:0;border-radius:10px;background:var(--sun);color:var(--ink);font:700 17px/1 Rubik,sans-serif;padding:15px 26px;cursor:pointer}#reload:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #touch{display:none;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center;margin:0 0 20px;font-size:15px}#touch b{font-weight:500;font-size:13px;line-height:1;background:var(--paper);color:var(--ink);border-radius:5px;padding:5px 8px;justify-self:start}
 #pad,#tools{display:none}
 @media(max-width:700px){#help{display:none}#place{font-size:26px}#mini{width:168px}#mini canvas{width:168px;height:122px}#speed b{font-size:44px}#bar{width:130px}}

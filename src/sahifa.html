@@ -7,7 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
-if (matchMedia('(hover:none) and (pointer:coarse)').matches) document.documentElement.classList.add('touch');
+// Kompyuterda telefon tugmalari hech qachon chiqmaydi, ekrani sensorli bo'lsa ham (iPad o'zini Macintosh deb tanitadi)
+const PC = /Windows|Macintosh|CrOS/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if (!PC && matchMedia('(hover:none) and (pointer:coarse)').matches) document.documentElement.classList.add('touch');
 // Telefon ekraniga ilova qilib qo'yish uchun. Fayl faqat saytda bor, index.html yolg'iz ochilganda so'ralmaydi
 if (location.protocol === 'https:' && window === top) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="ilova/urganch.webmanifest"><link rel="apple-touch-icon" href="ilova/belgi-192.png">');
 </script>
