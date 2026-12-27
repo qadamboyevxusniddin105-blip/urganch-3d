@@ -471,7 +471,7 @@ function buildTraffic() {
     const k = n.k, pool = garage.get(k) ?? garage.set(k, []).get(k), L = cars.filter(q => q.stolen && q !== car).sort((a, b) => dist(b.pos, me) - dist(a.pos, me)); if (L.length > 2) retire(L[0]);
     let q = pool.pop(); if (q) { cars.push(q); scene.add(q.root); } else { const kit = kitOf(k); q = new Car('npc', null, kit); q.dress = kit.dress; }
     q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign, n.taxi); q.taxi = n.taxi; q.rod = n.rod; q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
-    Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
+    Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, pedal: 0, acc: 0, ay: 0, leanV: 0, squatV: 0, hands: 0, drift: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
   }
   /* O'yinchining o'z mashinasi NPC modelidan: start joyidagi taksi */
   function mine(name, place, spec) {

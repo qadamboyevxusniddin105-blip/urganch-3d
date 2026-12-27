@@ -123,6 +123,15 @@ F bosilganda qahramon eshik oldiga boradi, uni ochib o'tiradi, eshik o'zi yopila
 
 O'yinchining ikkita mashinasi bor: qora BYD Song Plus (asosiysi) va oq Damas Deluxe. Ikkalasi suratlarga qarab yasalgan, haydovchisi rulda ko'rinadi. Tezligi, boshqaruvi va turadigan joyi `CITY_CONFIG.vehicles` va `CITY_CONFIG.spawn` da.
 
+**Haydash fizikasi.** Mashinani shinalar buradi: old va orqa o'q sirg'anish burchagiga qarab alohida yon kuch beradi. Shundan quyidagilar o'zi kelib chiqadi:
+
+- rul asta buriladi, qo'yib yuborilsa qaytadi, tezlik oshgani sari kamroq buriladi; ichki g'ildirak tashqisidan ko'proq qayriladi;
+- tez kirilgan burilishda oldi tashqariga suriladi, gaz qo'yilsa yo'l torayadi, tormoz bosilsa shina kuchining bir qismi tormozga ketadi;
+- qo'l tormozi orqa g'ildiraklarni qulflaydi va orqasi suriladi; qo'yib yuborilsa, haydovchi rulni teskariga berib tutib oladi;
+- kuzov prujinada: burilishda og'adi, tormozda oldi cho'kadi, to'xtaganda chayqaladi; yon tomondan urilsa, mashina buriladi.
+
+Hamma mashinaga umumiy raqamlar `CITY_CONFIG.tyre` da: `turn` va `back` — rul tezligi, `rear` — orqasining barqarorligi (kamaytirilsa, oson sirg'anadi), `lean` — og'ish. Har mashinaning o'z shinasi — `grip`, orqa yuritmasi — `rwd`. Hisob har kadrda 125 Hz li kichik qadamlarda yuradi, shuning uchun sekin telefonda ham bir xil ishlaydi.
+
 Ko'chalarda haydovchili mashinalar (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico va avtobus), yo'lak va maydonlarda piyodalar yuradi. Ular o'yinchi atrofida yashaydi: uzoqda qolgani ko'rinmaydigan joydan oldinga ko'chadi.
 
 | Rejim | Mashina | Piyoda |

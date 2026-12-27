@@ -8,7 +8,8 @@ function updateCamera(dt) {
   const v = driving ? Math.abs(car.vf) : 0, obj = driving ? car : player;
   if ((rig.align -= dt) > 0 && input.idle > .25) input.yaw += wrap((player.act?.q ?? car).heading - input.yaw) * (1 - Math.exp(-4 * dt));      // mashinaga o'tirganda kamera orqasiga o'tadi
   if (player.act?.take && /open|pull/.test(player.act.step) && input.idle > .25) { const o = wrap(player.act.q.heading - player.act.s * .85 - input.yaw), k = .55; if (Math.abs(o) > k) input.yaw += (o - Math.sign(o) * k) * (1 - Math.exp(-5 * dt)); }      // eshik ochilayotgan tomon ko'rinib turadi
-  if (driving && input.idle > 1.1 && v > 1.5) input.yaw += wrap(car.heading + (car.vf < -2 ? Math.PI : 0) - input.yaw) * (1 - Math.exp(-3.4 * dt));
+  const drift = driving && car.vf > 4 ? clamp(wrap(Math.atan2(car.vel.x, car.vel.z) - car.heading), -.6, .6) * .45 : 0;      // sirg'anganda kamera mashina ketayotgan tomonga ham qaraydi
+  if (driving && input.idle > 1.1 && v > 1.5) input.yaw += wrap(car.heading + drift + (car.vf < -2 ? Math.PI : car.yawRate * .09) - input.yaw) * (1 - Math.exp(-3.4 * dt));
   if (driving && input.idle > 1.6) input.pitch = damp(input.pitch, CITY_CONFIG.camera.pitch, 2, dt);
   if (!driving && touch.stick && !touch.look && input.idle > .8) input.yaw -= touch.x * 1.1 * dt;      // bir qo'lda: yonga yursa, kamera ham buriladi
   const tall = clamp((1 - camera.aspect) / .5, 0, 1);         // tik ushlangan telefonda ko'rish kengroq

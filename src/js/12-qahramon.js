@@ -128,7 +128,7 @@ class Player {
     const { stand, gap } = q.spec.door, S = q.spec.seat, r = this.root, h = this.hero, a = smooth(0, .46, k), b = smooth(.36, .96, k), inner = s > 0 ? 2 : 0, duck = Math.sin(clamp((k - .22) / .74, 0, 1) * Math.PI);
     r.position.set(s * lerp(lerp(stand[0], gap[0], a), S.x, b), (S.y - .88) * smooth(.44, .92, k), lerp(lerp(stand[1], gap[1], a), S.z, b)); r.rotation.set(0, -s * Math.PI / 2 * (1 - smooth(.04, .60, k)), 0);
     this.phase += dt * 6.5 * (1 - smooth(.3, .5, k)); animateHero(h, this.phase, 1.9 * smooth(0, .1, k) * (1 - smooth(.3, .5, k)), 0, this.time);
-    const near = smooth(.22, .62, k), far = smooth(.42, .95, k), top = smooth(.45, 1, k); mixPose(h, i => (i < 4 ? (i >> 1 << 1 === inner ? near : far) : top), () => seatHero(h, q.steer * 1.6, this.time, S.legs));
+    const near = smooth(.22, .62, k), far = smooth(.42, .95, k), top = smooth(.45, 1, k); mixPose(h, i => (i < 4 ? (i >> 1 << 1 === inner ? near : far) : top), () => seatHero(h, q.hands * 1.6, this.time, S.legs));
     h.chest.rotation.x += duck * .55; h.chest.rotation.z += s * duck * .22; h.head.rotation.x += duck * .18; h.blob.visible = k < .4;
   }
   scene(dt) {
@@ -154,10 +154,10 @@ class Player {
       const k = Math.min(1, a.t / .45), e = smooth(0, 1, k); r.position.set(S.x * (a.out ? lerp(1, -1, e) : lerp(-1, 1, e)), S.y - .88 + .06 * Math.sin(e * Math.PI), S.z); seatHero(this.hero, 0, this.time, S.legs);
       if (k === 1) { if (!a.out) return this.board(q); next('push'); }
     } else if (a.step === 'stop') {                 // mashina to'xtaguncha kutadi, keyin tomonni tanlaydi
-      seatHero(this.hero, q.steer * 1.6, this.time, S.legs); if (q.kmh > 2.5 && a.t < 2.5) return this.pos.copy(q.pos);
+      seatHero(this.hero, q.hands * 1.6, this.time, S.legs); if (q.kmh > 2.5 && a.t < 2.5) return this.pos.copy(q.pos);
       a.s = this.freeSide(q, 1); a.out = true; if (!a.s) return this.squeeze(q); next(a.s > 0 ? 'push' : 'slide');
     } else if (a.step === 'push') {                 // ichkaridan ochish
-      seatHero(this.hero, q.steer * 1.6, this.time, S.legs); this.hand(q, a.s, smooth(0, .14, a.t) * (1 - smooth(.35, .7, door.open))); if (a.t > .12) door.want = 1; if (door.open > .75) { next('out'); driving = false; }
+      seatHero(this.hero, q.hands * 1.6, this.time, S.legs); this.hand(q, a.s, smooth(0, .14, a.t) * (1 - smooth(.35, .7, door.open))); if (a.t > .12) door.want = 1; if (door.open > .75) { next('out'); driving = false; }
     } else if (a.step === 'out') {
       const k = Math.max(0, 1 - a.t / .70); this.slip(q, a.s, k, dt);
       if (k === 0) { this.detach(q); this.act = null; door.want = 0; this.shut = { q, s: a.s, t: 0 }; return this.animate(0, 0); }
@@ -180,7 +180,7 @@ class Player {
     if (this.act) q.doors[this.act.s].want = 0; this.act = null; car = q; driving = true; this.vel.x = this.vel.z = this.speed = 0;
     hud.title(q.spec.name); q.shell.add(r); r.scale.setScalar(1); r.position.set(seat.x, seat.y - .88, seat.z); r.rotation.set(0, 0, 0); this.ride(0, q); rig.align = 1.4;
   }
-  ride(dt, q) { this.time += dt; this.pos.copy(q.pos); seatHero(this.hero, q.steer * 1.6, this.time, q.spec.seat.legs); }
+  ride(dt, q) { this.time += dt; this.pos.copy(q.pos); seatHero(this.hero, q.hands * 1.6, this.time, q.spec.seat.legs); }
   animate(dt, pose) {
     const h = this.hero; this.time += dt; this.pose = damp(this.pose, pose, pose ? 5 : 11, dt);
     this.airK = damp(this.airK, this.air ? 1 : 0, this.air ? 16 : 13, dt); this.sitK = clamp(damp(this.sitK, this.sit ? 1.03 : -.03, 6.5, dt), 0, 1); this.land = damp(this.land, 0, 8, dt);

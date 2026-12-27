@@ -167,9 +167,14 @@ const CITY_CONFIG = {
   /* door — old eshik: hinge — ilgak [x, z], angle — ochilish burchagi, stand — eshik yonida turadigan joy, gap — ochiq eshik oldi,
      grip — tutqich [x, y, z]. Hammasi mashina markazidan, metrda; o'ng tomon oynadagi aksi */
   // Birliklar: m, m/s, m/s². off/r — to'qnashuv doiralari, base — g'ildiraklar orasi, lean — burilishda og'ish
+  /* Shina va kuzov, hamma mashinaga umumiy. curve, stiff — yon kuch egri chizig'i; rear — orqa shina oldingisidan necha marta kuchli (1 dan kichik bo'lsa, orqasi qochadi);
+     lock — rulning eng katta burchagi, extra — tezlikda chegaradan ortig'i, turn / back — rulni oxirigacha burish va qaytarish (s);
+     shift — og'irlikning oldinga-orqaga o'tishi, brake — tormoz (grip'ga nisbatan), locked — qulflangan g'ildirak ishqalanishi;
+     free — sirg'anishning erkin burchagi, catch — uni rul bilan tutib olish, esp / calm — barqarorlik tizimi; sway — kuzov tebranishi (rad/s), lean, dive — og'ishi */
+  tyre: { curve: 1.35, stiff: 28, rear: 1.18, lock: .60, extra: .05, turn: .16, back: .10, shift: .007, brake: 1.1, locked: .66, free: .14, catch: .75, esp: 6, calm: 1.6, sway: 9.5, lean: 1.15, dive: .0046 },
   vehicles: {
     byd:   { name: 'BYD', accel: 7.4, vmax: 49, grip: 9.4, base: 2.765, wheelR: .365, r: .92, off: 1.46, halfW: .95, halfL: 2.39, lean: .0070, gauge: 180, eye: 1.68, glow: .7, seat: { x: .39, y: .65, z: -.02, legs: [-1.80, .77] }, door: { hinge: [.90, .93], angle: 62, stand: [1.46, -.70], gap: [1.18, -.10], grip: [.95, .965, .02] }, icon: '#ff5a3c' },
-    damas: { name: 'Damas', accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, glow: .12, seat: { x: .33, y: .72, z: .36 }, door: { hinge: [.665, 1.215], angle: 64, stand: [1.22, -.16], gap: [.98, .36], grip: [.71, 1.05, .25] }, icon: '#dfe8ec' },
+    damas: { name: 'Damas', rwd: true, rear: 1.22, accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, glow: .12, seat: { x: .33, y: .72, z: .36 }, door: { hinge: [.665, 1.215], angle: 64, stand: [1.22, -.16], gap: [.98, .36], grip: [.71, 1.05, .25] }, icon: '#dfe8ec' },
   },
 
   /* Panjara bilan o'ralgan hududlar (dunyo birligida, bir yo'nalishda). runs — panjara bo'laklari, joins[i] — i-bo'lakdan keyingisigacha

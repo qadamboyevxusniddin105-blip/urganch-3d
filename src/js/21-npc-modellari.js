@@ -468,7 +468,7 @@ function crowdMaterial(walk, act = false) {
 /* NPC modelini o'yinchi haydaganda: BYD va Damasniki kabi ko'rsatkichlar */
 function driveSpec(k) {
   const [accel, vmax, grip] = k.drive, w = k.W / 2, l = k.L / 2, r = k.W * .46, base = { name: k.name, accel, vmax, grip, r, off: l - r, halfW: w, halfL: l, glow: .32, icon: '#c9d6dd' };
-  if (k.bus) { const D = k.door; return { ...base, bus: true, dots: [-2, -1, 0, 1, 2].map(i => i / 2 * (l - r)), base: k.ax0 - k.ax1, wheelR: .48, lean: .006, gauge: 100, eye: k.trolley ? 3.5 : 3.25, sound: k.trolley ? 'elektr' : 'dizel', horn: 'signalbus', seat: { x: .64, y: 1.0, z: k.seats[0][2] }, door: { hinge: [w, D + .53], angle: 0, stand: [w + .50, D], gap: [w + .20, D], grip: [w, 1.15, D - .27] } }; }
+  if (k.bus) { const D = k.door; return { ...base, bus: true, rwd: true, rear: 1.24, dots: [-2, -1, 0, 1, 2].map(i => i / 2 * (l - r)), base: k.ax0 - k.ax1, wheelR: .48, lean: .006, gauge: 100, eye: k.trolley ? 3.5 : 3.25, sound: k.trolley ? 'elektr' : 'dizel', horn: 'signalbus', seat: { x: .64, y: 1.0, z: k.seats[0][2] }, door: { hinge: [w, D + .53], angle: 0, stand: [w + .50, D], gap: [w + .20, D], grip: [w, 1.15, D - .27] } }; }
   const [sx, sy, sz] = k.seats[0], { zA, zC } = k.cab, B = lerp(zA, zC, k.win[0][1] + .02), tiny = k.L < 4;
   return { ...base, base: k.ax0 - k.ax1, wheelR: k.R, lean: .0085, gauge: tiny ? 150 : k.name === 'Malibu' ? 220 : 180, eye: k.H + .22, sound: tiny ? 'damas' : 'byd', horn: tiny ? 'signaldamas' : 'signalbyd', seat: { x: sx, y: sy + .02, z: sz, legs: [-1.80, .80] },
     door: { hinge: [w - .02, zA - .09], angle: 62, stand: [w + .50, B - .60], gap: [w + .20, B + .12], grip: [w - .01, carShape(k, 0).E(B) - .10, B + .17] } };

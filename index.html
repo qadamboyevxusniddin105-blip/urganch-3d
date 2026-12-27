@@ -498,9 +498,14 @@ const CITY_CONFIG = {
   /* door — old eshik: hinge — ilgak [x, z], angle — ochilish burchagi, stand — eshik yonida turadigan joy, gap — ochiq eshik oldi,
      grip — tutqich [x, y, z]. Hammasi mashina markazidan, metrda; o'ng tomon oynadagi aksi */
   // Birliklar: m, m/s, m/s². off/r — to'qnashuv doiralari, base — g'ildiraklar orasi, lean — burilishda og'ish
+  /* Shina va kuzov, hamma mashinaga umumiy. curve, stiff — yon kuch egri chizig'i; rear — orqa shina oldingisidan necha marta kuchli (1 dan kichik bo'lsa, orqasi qochadi);
+     lock — rulning eng katta burchagi, extra — tezlikda chegaradan ortig'i, turn / back — rulni oxirigacha burish va qaytarish (s);
+     shift — og'irlikning oldinga-orqaga o'tishi, brake — tormoz (grip'ga nisbatan), locked — qulflangan g'ildirak ishqalanishi;
+     free — sirg'anishning erkin burchagi, catch — uni rul bilan tutib olish, esp / calm — barqarorlik tizimi; sway — kuzov tebranishi (rad/s), lean, dive — og'ishi */
+  tyre: { curve: 1.35, stiff: 28, rear: 1.18, lock: .60, extra: .05, turn: .16, back: .10, shift: .007, brake: 1.1, locked: .66, free: .14, catch: .75, esp: 6, calm: 1.6, sway: 9.5, lean: 1.15, dive: .0046 },
   vehicles: {
     byd:   { name: 'BYD', accel: 7.4, vmax: 49, grip: 9.4, base: 2.765, wheelR: .365, r: .92, off: 1.46, halfW: .95, halfL: 2.39, lean: .0070, gauge: 180, eye: 1.68, glow: .7, seat: { x: .39, y: .65, z: -.02, legs: [-1.80, .77] }, door: { hinge: [.90, .93], angle: 62, stand: [1.46, -.70], gap: [1.18, -.10], grip: [.95, .965, .02] }, icon: '#ff5a3c' },
-    damas: { name: 'Damas', accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, glow: .12, seat: { x: .33, y: .72, z: .36 }, door: { hinge: [.665, 1.215], angle: 64, stand: [1.22, -.16], gap: [.98, .36], grip: [.71, 1.05, .25] }, icon: '#dfe8ec' },
+    damas: { name: 'Damas', rwd: true, rear: 1.22, accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, glow: .12, seat: { x: .33, y: .72, z: .36 }, door: { hinge: [.665, 1.215], angle: 64, stand: [1.22, -.16], gap: [.98, .36], grip: [.71, 1.05, .25] }, icon: '#dfe8ec' },
   },
 
   /* Panjara bilan o'ralgan hududlar (dunyo birligida, bir yo'nalishda). runs — panjara bo'laklari, joins[i] — i-bo'lakdan keyingisigacha
@@ -2918,7 +2923,7 @@ class Player {
     const { stand, gap } = q.spec.door, S = q.spec.seat, r = this.root, h = this.hero, a = smooth(0, .46, k), b = smooth(.36, .96, k), inner = s > 0 ? 2 : 0, duck = Math.sin(clamp((k - .22) / .74, 0, 1) * Math.PI);
     r.position.set(s * lerp(lerp(stand[0], gap[0], a), S.x, b), (S.y - .88) * smooth(.44, .92, k), lerp(lerp(stand[1], gap[1], a), S.z, b)); r.rotation.set(0, -s * Math.PI / 2 * (1 - smooth(.04, .60, k)), 0);
     this.phase += dt * 6.5 * (1 - smooth(.3, .5, k)); animateHero(h, this.phase, 1.9 * smooth(0, .1, k) * (1 - smooth(.3, .5, k)), 0, this.time);
-    const near = smooth(.22, .62, k), far = smooth(.42, .95, k), top = smooth(.45, 1, k); mixPose(h, i => (i < 4 ? (i >> 1 << 1 === inner ? near : far) : top), () => seatHero(h, q.steer * 1.6, this.time, S.legs));
+    const near = smooth(.22, .62, k), far = smooth(.42, .95, k), top = smooth(.45, 1, k); mixPose(h, i => (i < 4 ? (i >> 1 << 1 === inner ? near : far) : top), () => seatHero(h, q.hands * 1.6, this.time, S.legs));
     h.chest.rotation.x += duck * .55; h.chest.rotation.z += s * duck * .22; h.head.rotation.x += duck * .18; h.blob.visible = k < .4;
   }
   scene(dt) {
@@ -2944,10 +2949,10 @@ class Player {
       const k = Math.min(1, a.t / .45), e = smooth(0, 1, k); r.position.set(S.x * (a.out ? lerp(1, -1, e) : lerp(-1, 1, e)), S.y - .88 + .06 * Math.sin(e * Math.PI), S.z); seatHero(this.hero, 0, this.time, S.legs);
       if (k === 1) { if (!a.out) return this.board(q); next('push'); }
     } else if (a.step === 'stop') {                 // mashina to'xtaguncha kutadi, keyin tomonni tanlaydi
-      seatHero(this.hero, q.steer * 1.6, this.time, S.legs); if (q.kmh > 2.5 && a.t < 2.5) return this.pos.copy(q.pos);
+      seatHero(this.hero, q.hands * 1.6, this.time, S.legs); if (q.kmh > 2.5 && a.t < 2.5) return this.pos.copy(q.pos);
       a.s = this.freeSide(q, 1); a.out = true; if (!a.s) return this.squeeze(q); next(a.s > 0 ? 'push' : 'slide');
     } else if (a.step === 'push') {                 // ichkaridan ochish
-      seatHero(this.hero, q.steer * 1.6, this.time, S.legs); this.hand(q, a.s, smooth(0, .14, a.t) * (1 - smooth(.35, .7, door.open))); if (a.t > .12) door.want = 1; if (door.open > .75) { next('out'); driving = false; }
+      seatHero(this.hero, q.hands * 1.6, this.time, S.legs); this.hand(q, a.s, smooth(0, .14, a.t) * (1 - smooth(.35, .7, door.open))); if (a.t > .12) door.want = 1; if (door.open > .75) { next('out'); driving = false; }
     } else if (a.step === 'out') {
       const k = Math.max(0, 1 - a.t / .70); this.slip(q, a.s, k, dt);
       if (k === 0) { this.detach(q); this.act = null; door.want = 0; this.shut = { q, s: a.s, t: 0 }; return this.animate(0, 0); }
@@ -2970,7 +2975,7 @@ class Player {
     if (this.act) q.doors[this.act.s].want = 0; this.act = null; car = q; driving = true; this.vel.x = this.vel.z = this.speed = 0;
     hud.title(q.spec.name); q.shell.add(r); r.scale.setScalar(1); r.position.set(seat.x, seat.y - .88, seat.z); r.rotation.set(0, 0, 0); this.ride(0, q); rig.align = 1.4;
   }
-  ride(dt, q) { this.time += dt; this.pos.copy(q.pos); seatHero(this.hero, q.steer * 1.6, this.time, q.spec.seat.legs); }
+  ride(dt, q) { this.time += dt; this.pos.copy(q.pos); seatHero(this.hero, q.hands * 1.6, this.time, q.spec.seat.legs); }
   animate(dt, pose) {
     const h = this.hero; this.time += dt; this.pose = damp(this.pose, pose, pose ? 5 : 11, dt);
     this.airK = damp(this.airK, this.air ? 1 : 0, this.air ? 16 : 13, dt); this.sitK = clamp(damp(this.sitK, this.sit ? 1.03 : -.03, 6.5, dt), 0, 1); this.land = damp(this.land, 0, 8, dt);
@@ -3398,16 +3403,22 @@ function buildByd(shell) {
 
 /* ════════════════════════════════════════════════════════════════════
    13. vehicleSystem — haydaladigan mashinalar (BYD Song Plus va Damas)
-   Tezlik vektori dunyo koordinatasida saqlanadi: burilganda mashina
-   inertsiya bilan suriladi, yon sirg'anishni shina ushlashi so'ndiradi.
-   Har bir turning tezlanishi, o'lchami va og'ishi CITY_CONFIG.vehicles'da.
+   Burilishni shinalar qiladi: old va orqa o'qning har biri sirg'anish
+   burchagiga qarab yon kuch beradi, shu kuchlar mashinani buradi va suradi.
+   Gaz va tormoz shinaning kuchidan ulush oladi, og'irlik oldinga-orqaga
+   o'tadi, qo'l tormozi orqa g'ildiraklarni qulflaydi, kuzov prujinada og'adi.
+   Har bir turning tezlanishi, o'lchami va og'ishi CITY_CONFIG.vehicles'da,
+   hammasiga umumiy raqamlar CITY_CONFIG.tyre'da.
    ════════════════════════════════════════════════════════════════════ */
 const cars = []; let carId = 0;
+/* Shina: sirg'anish burchagi → yon kuch ulushi (−1…1). Avval tik o'sadi, 5° atrofida to'ladi, keyin sekin kamayadi: mashina birdan emas, asta sirg'ana boshlaydi */
+const TY = CITY_CONFIG.tyre, tyre = a => Math.sin(TY.curve * Math.atan(TY.stiff * a));
 class Car {
   constructor(kind, place, made) {                // made — tayyor kuzov: NPC'dan olingan mashina
     this.spec = made?.spec ?? CITY_CONFIG.vehicles[kind]; this.kind = kind; this.id = carId++;
     this.pos = new THREE.Vector3(); this.vel = { x: 0, z: 0 }; this.heading = 0;
     this.steer = 0; this.yawRate = 0; this.spin = 0; this.pitch = 0; this.lean = 0; this.squat = 0; this.shake = 0; this.vf = 0; this.slip = 0;
+    this.pedal = 0; this.acc = 0; this.ay = 0; this.leanV = 0; this.squatV = 0; this.spinR = 0; this.hands = 0; this.drift = 0;      // pedal bosilishi, tezlanishlar, prujina tezliklari, orqa g'ildirak, haydovchi qo'li, sirg'anish burchagi
     this.root = new THREE.Group(); this.root.scale.setScalar(M); this.root.rotation.order = 'YXZ'; scene.add(this.root);
     this.shell = new THREE.Group(); this.root.add(this.shell);
     const { tail, wheel, axles, rudder, kit } = (made?.build ?? (kind === 'damas' ? buildDamas : buildByd))(this.shell), wm = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -3425,33 +3436,55 @@ class Car {
       if (d >= R || d < 1e-5) continue;
       const nx = dx / d, nz = dz / d, h = (R - d) / 2, vn = (this.vel.x - q.vel.x) * nx + (this.vel.z - q.vel.z) * nz;
       this.pos.x += nx * h; this.pos.z += nz * h; q.pos.x -= nx * h; q.pos.z -= nz * h;
-      if (vn < 0) { const j = -vn * .6; this.vel.x += nx * j; this.vel.z += nz * j; q.vel.x -= nx * j; q.vel.z -= nz * j; this.shake = Math.max(this.shake, clamp(-vn / 16, 0, 1)); }
+      if (vn < 0) { const j = -vn * .6; this.vel.x += nx * j; this.vel.z += nz * j; q.vel.x -= nx * j; q.vel.z -= nz * j; this.yawRate += clamp((c * nx - s * nz) * o * j * .3, -1.4, 1.4); q.yawRate -= clamp((c2 * nx - s2 * nz) * o2 * j * .3, -1.4, 1.4); this.shake = Math.max(this.shake, clamp(-vn / 16, 0, 1)); }
     }
   }
   get kmh() { return Math.hypot(this.vel.x, this.vel.z) * 3.6; }
   world(x, z) { const s = Math.sin(this.heading), c = Math.cos(this.heading); return [this.pos.x + (c * x + s * z) * M, this.pos.z + (c * z - s * x) * M]; }      // mashinadagi nuqta (m) → dunyo
   local(x, z) { const s = Math.sin(this.heading), c = Math.cos(this.heading), a = (x - this.pos.x) / M, b = (z - this.pos.z) / M; return [a * c - b * s, a * s + b * c]; }
+  /* Rul: g'ildirak birdan burilmaydi, qo'yib yuborilsa o'zi to'g'rilanadi. Burchak shu tezlikda shina ko'taradigan chegaragacha */
+  helm(dt, side) {
+    const T = this.spec, v = Math.hypot(this.vel.x, this.vel.z), most = Math.min(TY.lock, T.base * T.grip / Math.max(v * v, 1) + TY.extra);
+    let goal = side * most;
+    if (v > 4 && this.vf > 1) goal += (this.drift - clamp(this.drift, -TY.free, TY.free)) * TY.catch;      // orqasi surilsa, haydovchi rulni surilgan tomonga beradi
+    goal = clamp(goal, -TY.lock, TY.lock);
+    const back = Math.abs(goal) < Math.abs(this.steer) || goal * this.steer < 0, step = Math.max(most, .16) / ((back ? TY.back : TY.turn) + v * .006) * dt;      // katta tezlikda rul og'irroq
+    this.steer += clamp(goal - this.steer, -step, step);
+    this.hands = Math.sign(this.steer) * TY.lock * (Math.abs(this.steer) / TY.lock) ** .6;
+  }
+  /* Bitta kichik qadam: ikki o'qdagi shina kuchlaridan tezlik va burilish. push — dvigatel yoki tormoz (m/s²), hand — qo'l tormozi */
+  roll(h, push, hand) {
+    const T = this.spec, G = T.grip, a = T.base / 2, s = Math.sin(this.heading), c = Math.cos(this.heading), sd = Math.sin(this.steer), cd = Math.cos(this.steer);
+    let vf = this.vel.x * s + this.vel.z * c, vl = this.vel.x * c - this.vel.z * s, r = this.yawRate; const v = Math.hypot(vf, vl), stop = push * vf < 0;
+    const front = clamp(.5 - this.acc * TY.shift, .4, .6), use = Math.min(1, Math.abs(push) / G), uf = use * (stop ? .66 : T.rwd ? 0 : .6), ur = use * (stop ? .3 : T.rwd ? .6 : 0);      // gaz va tormoz olgan ulush
+    const fl = vl + a * r, wl = fl * cd - vf * sd, wf = vf * cd + fl * sd, rl = vl - a * r, af = Math.atan2(wl, Math.abs(wf)), ar = Math.atan2(rl, Math.abs(vf));
+    const Ff = -G * front * Math.sqrt(1 - uf * uf) * tyre(af), N = G * (1 - front); let Fr = -N * (T.rear ?? TY.rear) * Math.sqrt(1 - ur * ur) * tyre(ar), drag = 0;
+    if (hand) { const q = Math.max(Math.hypot(vf, rl), .6); Fr = -N * TY.locked * rl / q; drag = -N * TY.locked * vf / q; }
+    // Juda sekin yurganda shina hisobi titraydi: g'ildirak izidan burilishga silliq o'tiladi
+    const k = smooth(1.4, 4.6, v), rk = vf * sd / cd / T.base, grab = G * 1.2 * h, spin = Math.max(a * a * 1.05, (T.halfL * .54) ** 2);
+    const dv = (drag - Ff * sd * k) * h; vf = vf > 0 ? Math.max(0, vf + dv) : Math.min(0, vf + dv);
+    if (stop) vf -= Math.sign(vf) * Math.min(Math.abs(vf), Math.abs(push) * h); else vf += push * h;
+    vl = lerp(vl + clamp(rk * a - vl, -grab, grab), vl + (Ff * cd + Fr) * h, k);
+    r = lerp(damp(r, rk, 14, h), r + a * (Ff * cd - Fr) / spin * h, k);
+    if (!hand) { const most = G * 1.12 / Math.max(v, 3); if (Math.abs(r) > most) r = damp(r, Math.sign(r) * most, TY.esp, h); if (Math.abs(ar) > TY.free) r = damp(r, 0, TY.calm, h); }      // barqarorlik tizimi: aylanib ketishdan saqlaydi
+    this.yawRate = r; this.ay = lerp(vf * r, Ff * cd + Fr, k); this.heading += r * h;
+    this.vel.x = s * vf + c * vl; this.vel.z = c * vf - s * vl;
+    const wail = (x, y) => Math.abs(x) * smooth(1.6, 3.4, Math.abs(y) * TY.stiff); this.slip = v > 3 ? Math.max(wail(wl, af), hand ? Math.hypot(vf, rl) * .6 : wail(rl, ar)) : 0; this.drift = v > 3 && vf > 0 ? ar : 0;
+  }
   update(dt, drive) {
     const T = this.spec;
-    const gas = drive ? input.fwd : 0, hand = drive ? input.brake : Math.hypot(this.vel.x, this.vel.z) < 6;
-    let s = Math.sin(this.heading), c = Math.cos(this.heading), vf = this.vel.x * s + this.vel.z * c;
-    // Rul: tezlik oshgani sari burilish burchagi kichrayadi
-    const maxSteer = lerp(.62, .10, clamp(Math.abs(vf) / 36, 0, 1) ** .7);
-    this.steer = damp(this.steer, (drive ? -input.side : 0) * maxSteer, 7, dt);
-    const limit = (hand ? 1.55 : 1) * T.grip / Math.max(Math.abs(vf), 2.2);
-    const want = clamp(vf / T.base * Math.tan(this.steer), -limit, limit);
-    this.yawRate = damp(this.yawRate, want + (hand && Math.abs(vf) > 6 ? this.steer * 1.9 : 0), hand ? 5 : 11, dt);
-    this.heading += this.yawRate * dt;
-    // Yangi yo'nalishga proyeksiya: bo'ylama (vf) va yon (vl) tezlik
-    s = Math.sin(this.heading); c = Math.cos(this.heading); vf = this.vel.x * s + this.vel.z * c; let vl = this.vel.x * c - this.vel.z * s; const v0 = vf;
-    if (gas > 0) vf += (vf < -.4 ? 12 : T.accel * Math.max(0, 1 - (vf / T.vmax) ** 2)) * dt;
-    else if (gas < 0) vf += (vf > .4 ? -12.5 : vf > -9 ? -4.2 : 0) * dt;
-    if (hand) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 6.2 * dt);
+    const gas = drive ? input.fwd : 0, hand = drive ? input.brake : 0, still = !drive && Math.hypot(this.vel.x, this.vel.z) < 6;
+    let s = Math.sin(this.heading), c = Math.cos(this.heading), vf = this.vel.x * s + this.vel.z * c; const v0 = vf;
+    this.pedal = gas ? this.pedal + clamp(gas - this.pedal, -dt / .12, dt / (gas * vf < 0 ? .12 : .22)) : 0; if (gas * this.pedal < 0) this.pedal = 0;      // oyoq pedalni bosib ulguradi
+    this.helm(dt, drive ? -input.side : 0);
+    const p = this.pedal, B = G => G * TY.brake;
+    let push = p > 0 ? (vf < -.4 ? B(T.grip) * p : T.accel * p * Math.max(0, 1 - (vf / T.vmax) ** 2)) : p < 0 ? (vf > .4 ? B(T.grip) * p : vf > -9 ? 4.2 * p : 0) : 0;
+    if (still) push = -Math.sign(vf) * 6.2;
+    if (Math.hypot(this.vel.x, this.vel.z) > .02 || Math.abs(this.yawRate) > .002 || push) { const n = Math.ceil(dt * 125); for (let i = 0; i < n; i++) this.roll(dt / n, push, hand); }
+    s = Math.sin(this.heading); c = Math.cos(this.heading); vf = this.vel.x * s + this.vel.z * c; const vl = this.vel.x * c - this.vel.z * s;
     vf -= Math.sign(vf) * Math.min(Math.abs(vf), (.35 + .0016 * vf * vf + (gas ? 0 : .9)) * dt);
     vf -= Math.sin(this.pitch) * 9.8 * dt * (Math.abs(vf) > .3 || gas ? 1 : 0);
-    vl *= Math.exp(-(hand ? 1.25 : 6.8) * dt);
-    this.slip = Math.abs(vl); this.vf = vf;
-    this.vel.x = s * vf + c * vl; this.vel.z = c * vf - s * vl;
+    this.vf = vf; this.vel.x = s * vf + c * vl; this.vel.z = c * vf - s * vl;
     // Kichik qadamlarda siljitish + uchta doira bilan to'qnashuv
     const dist = Math.hypot(this.vel.x, this.vel.z) * M * dt, n = Math.max(1, Math.ceil(dist / .2));
     for (let i = 0; i < n; i++) {
@@ -3465,23 +3498,26 @@ class Car {
         const vn = this.vel.x * p.nx + this.vel.z * p.nz;
         if (vn < 0) {
           this.vel.x -= p.nx * vn * 1.22; this.vel.z -= p.nz * vn * 1.22; this.vel.x *= .985; this.vel.z *= .985;
-          this.yawRate += clamp((oz * p.nx - ox * p.nz) * -vn * .9, -1.6, 1.6); this.shake = Math.max(this.shake, clamp(-vn / 14, 0, 1));
+          this.yawRate += clamp((oz * p.nx - ox * p.nz) * -vn * .55, -1.1, 1.1); this.shake = Math.max(this.shake, clamp(-vn / 14, 0, 1));
         }
       }
     }
     const ax = T.base / 2, gf = groundAt(this.pos.x + s * ax * M, this.pos.z + c * ax * M, this.pos.y), gb = groundAt(this.pos.x - s * ax * M, this.pos.z - c * ax * M, this.pos.y);
     this.pos.y = damp(this.pos.y, (gf + gb) / 2, 26, dt); this.pitch = damp(this.pitch, Math.atan2(gf - gb, T.base * M), 16, dt);
-    const acc = (vf - v0) / Math.max(dt, .001);
-    this.squat = damp(this.squat, clamp(-acc * .0042, -.05, .05), 6, dt); this.lean = damp(this.lean, clamp(vf * this.yawRate * T.lean, -T.lean * 14, T.lean * 14), 6, dt);
-    this.shake = damp(this.shake, 0, 6, dt); this.spin += vf / T.wheelR * dt;
+    // Kuzov prujinada: tezlansa orqasi, tormozda oldi cho'kadi, burilishda tashqariga og'ib, to'g'rilanganda sal chayqaladi
+    this.acc = damp(this.acc, clamp((vf - v0) / Math.max(dt, .001), -12, 12), 9, dt); const W = TY.sway, m = Math.min(dt, .04);
+    this.squatV += ((clamp(-this.acc * TY.dive, -.05, .05) - this.squat) * W * W - this.squatV * W * .9) * m; this.squat += this.squatV * m;
+    this.leanV += ((clamp(this.ay, -14, 14) * T.lean * TY.lean - this.lean) * W * W - this.leanV * W * .8) * m; this.lean += this.leanV * m;
+    this.shake = damp(this.shake, 0, 6, dt); this.spin += vf / T.wheelR * dt; if (!hand) this.spinR += vf / T.wheelR * dt;
     this.tail.material.emissiveIntensity = drive && ((gas < 0 && vf > .4) || hand) ? 2.4 : this.spec.glow;
     this.kit.swing(dt); this.sync();
   }
   sync() {
     this.root.position.copy(this.pos); this.root.rotation.set(-this.pitch, this.heading, 0);
     this.shell.rotation.set(this.squat, 0, this.lean);
-    this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? this.steer : 0; w.children[0].rotation.x = this.spin; });
-    if (this.rudder) this.rudder.rotation.z = -this.steer * 2.6;
+    const k = Math.tan(this.steer) / this.spec.base;      // burilishda ichki g'ildirak ko'proq buriladi
+    this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? Math.atan(k * this.spec.base / (1 - w.position.x * k)) : 0; w.children[0].rotation.x = i < 2 ? this.spin : this.spinR; });
+    if (this.rudder) this.rudder.rotation.z = -this.hands * 2.6;
   }
 }
 
@@ -6489,7 +6525,7 @@ function crowdMaterial(walk, act = false) {
 /* NPC modelini o'yinchi haydaganda: BYD va Damasniki kabi ko'rsatkichlar */
 function driveSpec(k) {
   const [accel, vmax, grip] = k.drive, w = k.W / 2, l = k.L / 2, r = k.W * .46, base = { name: k.name, accel, vmax, grip, r, off: l - r, halfW: w, halfL: l, glow: .32, icon: '#c9d6dd' };
-  if (k.bus) { const D = k.door; return { ...base, bus: true, dots: [-2, -1, 0, 1, 2].map(i => i / 2 * (l - r)), base: k.ax0 - k.ax1, wheelR: .48, lean: .006, gauge: 100, eye: k.trolley ? 3.5 : 3.25, sound: k.trolley ? 'elektr' : 'dizel', horn: 'signalbus', seat: { x: .64, y: 1.0, z: k.seats[0][2] }, door: { hinge: [w, D + .53], angle: 0, stand: [w + .50, D], gap: [w + .20, D], grip: [w, 1.15, D - .27] } }; }
+  if (k.bus) { const D = k.door; return { ...base, bus: true, rwd: true, rear: 1.24, dots: [-2, -1, 0, 1, 2].map(i => i / 2 * (l - r)), base: k.ax0 - k.ax1, wheelR: .48, lean: .006, gauge: 100, eye: k.trolley ? 3.5 : 3.25, sound: k.trolley ? 'elektr' : 'dizel', horn: 'signalbus', seat: { x: .64, y: 1.0, z: k.seats[0][2] }, door: { hinge: [w, D + .53], angle: 0, stand: [w + .50, D], gap: [w + .20, D], grip: [w, 1.15, D - .27] } }; }
   const [sx, sy, sz] = k.seats[0], { zA, zC } = k.cab, B = lerp(zA, zC, k.win[0][1] + .02), tiny = k.L < 4;
   return { ...base, base: k.ax0 - k.ax1, wheelR: k.R, lean: .0085, gauge: tiny ? 150 : k.name === 'Malibu' ? 220 : 180, eye: k.H + .22, sound: tiny ? 'damas' : 'byd', horn: tiny ? 'signaldamas' : 'signalbyd', seat: { x: sx, y: sy + .02, z: sz, legs: [-1.80, .80] },
     door: { hinge: [w - .02, zA - .09], angle: 62, stand: [w + .50, B - .60], gap: [w + .20, B + .12], grip: [w - .01, carShape(k, 0).E(B) - .10, B + .17] } };
@@ -7232,7 +7268,7 @@ function buildTraffic() {
     const k = n.k, pool = garage.get(k) ?? garage.set(k, []).get(k), L = cars.filter(q => q.stolen && q !== car).sort((a, b) => dist(b.pos, me) - dist(a.pos, me)); if (L.length > 2) retire(L[0]);
     let q = pool.pop(); if (q) { cars.push(q); scene.add(q.root); } else { const kit = kitOf(k); q = new Car('npc', null, kit); q.dress = kit.dress; }
     q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign, n.taxi); q.taxi = n.taxi; q.rod = n.rod; q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
-    Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
+    Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, pedal: 0, acc: 0, ay: 0, leanV: 0, squatV: 0, hands: 0, drift: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
   }
   /* O'yinchining o'z mashinasi NPC modelidan: start joyidagi taksi */
   function mine(name, place, spec) {
@@ -8094,7 +8130,8 @@ function updateCamera(dt) {
   const v = driving ? Math.abs(car.vf) : 0, obj = driving ? car : player;
   if ((rig.align -= dt) > 0 && input.idle > .25) input.yaw += wrap((player.act?.q ?? car).heading - input.yaw) * (1 - Math.exp(-4 * dt));      // mashinaga o'tirganda kamera orqasiga o'tadi
   if (player.act?.take && /open|pull/.test(player.act.step) && input.idle > .25) { const o = wrap(player.act.q.heading - player.act.s * .85 - input.yaw), k = .55; if (Math.abs(o) > k) input.yaw += (o - Math.sign(o) * k) * (1 - Math.exp(-5 * dt)); }      // eshik ochilayotgan tomon ko'rinib turadi
-  if (driving && input.idle > 1.1 && v > 1.5) input.yaw += wrap(car.heading + (car.vf < -2 ? Math.PI : 0) - input.yaw) * (1 - Math.exp(-3.4 * dt));
+  const drift = driving && car.vf > 4 ? clamp(wrap(Math.atan2(car.vel.x, car.vel.z) - car.heading), -.6, .6) * .45 : 0;      // sirg'anganda kamera mashina ketayotgan tomonga ham qaraydi
+  if (driving && input.idle > 1.1 && v > 1.5) input.yaw += wrap(car.heading + drift + (car.vf < -2 ? Math.PI : car.yawRate * .09) - input.yaw) * (1 - Math.exp(-3.4 * dt));
   if (driving && input.idle > 1.6) input.pitch = damp(input.pitch, CITY_CONFIG.camera.pitch, 2, dt);
   if (!driving && touch.stick && !touch.look && input.idle > .8) input.yaw -= touch.x * 1.1 * dt;      // bir qo'lda: yonga yursa, kamera ham buriladi
   const tall = clamp((1 - camera.aspect) / .5, 0, 1);         // tik ushlangan telefonda ko'rish kengroq
