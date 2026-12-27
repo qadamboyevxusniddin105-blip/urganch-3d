@@ -1148,6 +1148,51 @@ const CANAL = (() => {
   return list;
 })();
 
+/* Qirg'iz yop: ikki yo'l orasidagi ariq. Xaritadagi bo'laklari bitta o'qqa yig'iladi, ikki cheti esa suratdagidek yo'l bordyuriga
+   suriladi: panjara shu yerda turadi, ichki tomonda trotuar yo'q. Har bo'lak qatorlardan iborat: p — o'qdagi nuqta, n — janubga normal,
+   h — suv yarim eni, t — o'qdan shimoliy va janubiy panjaragacha (birlikda) */
+const YOP = (() => {
+  const [F0, F1] = CITY_CONFIG.square.fence, rects = [], GAP = .5 * M, CAP = 12.2 * M, SIDE = 1.9 * M, parts = [];
+  for (const w of MAP.water) {
+    if (w[0] !== 1) continue; const r = unpack(w[1]), xs = r.map(p => p[0]), zs = r.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    if (z0 < -180 || z1 > -60 || x1 - x0 < 2 || x1 - x0 < z1 - z0 || (x0 + x1) / 2 > F0 && (x0 + x1) / 2 < F1) continue; w.yop = true;      // Manguberdi maydoni oldi o'z holicha: buildSquare'da
+    rects.push({ r, x0, x1 });
+  }
+  rects.sort((a, b) => a.x0 - b.x0);
+  const cut = [];                                // o'q bo'ylab o'lchovlar: [x, z, yarim en]
+  for (const { r, x0, x1 } of rects) for (let k = 0, n = Math.max(1, Math.floor(x1 - x0 - 1)); k <= n; k++) {
+    const x = x1 - x0 < 1.6 ? (x0 + x1) / 2 : lerp(x0 + .5, x1 - .5, k / n), z = []; r.forEach((a, i) => { const b = r[(i + 1) % r.length]; if (a[0] > x !== b[0] > x) z.push(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])); });
+    if (z.length > 1) cut.push([x, (Math.min(...z) + Math.max(...z)) / 2, (Math.max(...z) - Math.min(...z)) / 2]);
+  }
+  cut.sort((a, b) => a[0] - b[0]);
+  const at = (x, k) => { let i = 1; while (i < cut.length - 1 && cut[i][0] < x) i++; const a = cut[i - 1], b = cut[i]; return lerp(a[k], b[k], clamp((x - a[0]) / (b[0] - a[0] || 1), -2, 3)); };
+  const reach = (x, z, nx, nz, d) => { for (; d < CAP; d += .12) if (onAsphalt(x + nx * d, z + nz * d, GAP)) { let a = d - .12, b = d; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (onAsphalt(x + nx * m, z + nz * m, GAP)) b = m; else a = m; } return a; } return CAP; };
+  const paths = ROADS.filter(r => r.cls > 5 && r.cls < 10 && !r.deep).flatMap(r => r.pts.slice(1).map((b, i) => [r.pts[i], b])).filter(([a, b]) => Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]) && Math.min(a[1], b[1]) < -55 && Math.max(a[1], b[1]) > -185);
+  const crossed = (x, z) => paths.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < 2.3 * M; });      // yopdan o'tuvchi piyoda yo'lagi
+  const row = x => {
+    const z = at(x, 1), k = (at(x + 1, 1) - at(x - 1, 1)) / 2, l = Math.hypot(k, 1), n = [-k / l, 1 / l]; if (onAsphalt(x, z, SIDE)) return null;
+    const t = [reach(x, z, -n[0], -n[1], .1), reach(x, z, ...n, .1)], h = Math.min(Math.max(at(x, 2), .22), t[0] - .7 * M, t[1] - .7 * M); if (h < .2) return null;
+    for (const [q, d1] of [[-1, t[0]], [1, t[1]]]) for (let d = .3; d < d1 - 1.7 * M; d += .3) if (onAsphalt(x + n[0] * q * d, z + n[1] * q * d, SIDE)) return null;      // kesib o'tuvchi ko'cha va uning trotuari
+    for (let d = -t[0]; d <= t[1]; d += .4) if (crossed(x + n[0] * d, z + n[1] * d)) return null;
+    return { p: [x, z], n, t, h };
+  };
+  const edge = (r, q) => [r.p[0] + r.n[0] * r.t[q > 0 ? 1 : 0] * q, r.p[1] + r.n[1] * r.t[q > 0 ? 1 : 0] * q];
+  const keep = (P, a, b, set) => { let far = .012, m = -1; const [p, q] = [P[a], P[b]], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz) || 1; for (let i = a + 1; i < b; i++) { const d = Math.abs((P[i][0] - p[0]) * dz - (P[i][1] - p[1]) * dx) / L; if (d > far) { far = d; m = i; } } if (m > 0) { set.add(m); keep(P, a, m, set); keep(P, m, b, set); } return set; };
+  const close = list => {                         // to'g'ri joylarda ortiqcha qatorlar tashlanadi
+    if (list.length < 7) return; const e = list.length - 1, S = [-1, 1].map(q => keep(list.map(r => edge(r, q)), 0, e, new Set([0, e]))), all = new Set([...S[0], ...S[1]]); for (let i = 6; i < e - 2; i += 6) all.add(i);
+    const pick = s => [...s].sort((a, b) => a - b).map(i => list[i]), rows = pick(all), side = [pick(S[0]).map(r => edge(r, -1)), pick(S[1]).map(r => edge(r, 1))];
+    parts.push({ rows, side, ring: [...rows.map(r => edge(r, -1)), ...rows.map(r => edge(r, 1)).reverse()], x0: Math.min(side[0][0][0], side[1][0][0]), x1: Math.max(side[0].at(-1)[0], side[1].at(-1)[0]) });
+  };
+  for (let i = 0; i < rects.length;) {
+    const x0 = rects[i].x0; let x1 = rects[i].x1; while (++i < rects.length && rects[i].x0 - x1 < .6) x1 = Math.max(x1, rects[i].x1);
+    let run = []; const n = Math.ceil((x1 - x0) / .5); for (let k = 0; k <= n; k++) { const r = row(lerp(x0, x1, k / n)); if (r) run.push(r); else { close(run); run = []; } } close(run);
+  }
+  const inRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+  const inside = (x, z) => z > -185 && z < -55 && parts.some(p => x > p.x0 && x < p.x1 && inRing(p.ring, x, z));
+  for (const w of MAP.water) if (w[0] === 1 && !w.yop) { const r = unpack(w[1]); w.yop = inside(r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length); }      // qirg'oqqa tushib qolgan kichik ariqcha
+  return { parts, inside, near: (x, z, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => inside(x + a, z + b)) };
+})();
+
 /* Shovot kanali, Yoshlar ko'li, ariqlar, favvora hovuzlari */
 /* Suvdagi aks: qaytgan nur ko'prikning yon tomoni bilan qayerda kesishishi shaderda hisoblanadi, sahna ikkinchi marta chizilmaydi */
 const MIRROR = `
@@ -1171,7 +1216,7 @@ const MIRROR = `
 const fountains = [[123, 413, 4.2], [130.3, 128.4, 3.6, undefined, 1.5], [-273, 72, 3], [101, -140, 0], [-233.6, -416.9, 3.1, makeRng(8)]];
 let waterTime = { value: 0 };
 function buildWater() {
-  const holes = [], surf = [new FlatLayer(7), new FlatLayer(7), new FlatLayer(7)], wallPos = [], bank = [], bankUv = [];
+  const holes = [], surf = [new FlatLayer(7), new FlatLayer(7), new FlatLayer(7), new FlatLayer(7)], wallPos = [], bank = [], bankUv = [];
   for (const w of MAP.water) {
     if (w.canal) {                               // qiya beton qirg'oq
       const { top, toe, central } = w.canal; holes.push([top]); surf[2].poly(top); occupancy.fill(top, central ? 3.4 : 1.2);
@@ -1183,6 +1228,7 @@ function buildWater() {
     }
     const kind = w[0], rings = w.slice(1).map(r => unpack(r)).map(r => r.filter((p, i) => { const q = r[(i + 1) % r.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.02; }));
     if (kind === 2) { const c = rings[0].reduce((s, p) => [s[0] + p[0] / rings[0].length, s[1] + p[1] / rings[0].length], [0, 0]); fountains.push([c[0], c[1], Math.max(...rings[0].map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))) * .9]); continue; }
+    if (w.yop) { occupancy.fill(rings[0], 1.2); continue; }      // qirg'og'i buildYop'da
     holes.push(rings);
     surf[kind].poly(rings[0], rings.slice(1));
     occupancy.fill(rings[0], 1.2);
@@ -1202,6 +1248,10 @@ function buildWater() {
         for (let k = 0; k < n; k++) { const t = k / n; putInstance('box', mat4(lerp(a[0], b[0], t), 0, lerp(a[1], b[1], t), .16 * M, 1.06 * M, .16 * M, 0, rot), '#0f8f98'); }
       }
     } });
+  }
+  for (const { rows, ring } of YOP.parts) {
+    holes.push([ring]); const at = (r, q) => { const d = Math.min(r.h + .22, r.t[q > 0 ? 1 : 0] - .05) * q; return [r.p[0] + r.n[0] * d, r.p[1] + r.n[1] * d]; };
+    for (let i = 1; i < rows.length; i++) surf[3].quad(at(rows[i - 1], -1), at(rows[i], -1), at(rows[i], 1), at(rows[i - 1], 1));
   }
   const wg = new THREE.BufferGeometry();
   wg.setAttribute('position', new THREE.Float32BufferAttribute(wallPos, 3)); wg.computeVertexNormals();
@@ -1235,8 +1285,8 @@ function buildWater() {
           outgoingLight=mix(outgoingLight,br.rgb,br.a*mix(.34,.86,pow(1.+vD.y,1.6))); }` : ''}
         #include <opaque_fragment>`);
   }; return mat; };
-  const mats = [water('#3a7772', [.42, .60, .70], 0)]; mats.push(mats[0], water('#24658f', [.36, .59, .80], 1));
-  surf.forEach((l, i) => { const m = new THREE.Mesh(l.geometry(), mats[i]); m.position.y = -(i === 1 ? .95 : 1.25) * M; m.receiveShadow = true; m.renderOrder = 2; scene.add(m); });      // jismlardan keyin: ko'prik va daraxt ortidagi suv hisoblanmaydi
+  const mats = [water('#3a7772', [.42, .60, .70], 0)]; mats.push(mats[0], water('#24658f', [.36, .59, .80], 1), water('#5a6b55', [.50, .58, .60], 0));
+  surf.forEach((l, i) => { const m = new THREE.Mesh(l.geometry(), mats[i]); m.position.y = -[1.25, .95, 1.25, 1.7][i] * M; m.receiveShadow = true; m.renderOrder = 2; scene.add(m); });      // jismlardan keyin: ko'prik va daraxt ortidagi suv hisoblanmaydi
   occupancy.line([TUN.toWorld(-2, 0), TUN.toWorld(TUN.L + 2, 0)], 2 * TUN.hw + 1.6);      // tunnel rampasida daraxt o'smaydi
   return holes;
 }
@@ -1417,7 +1467,7 @@ function buildTrees() {
   const tree = (x, z, solid = true) => {
     if (!occupancy.free(x, z) || onAsphalt(x, z, .7 * M)) return;
     const s = .75 + rng() * .6, yaw = rng() * 6.3, poplar = rng() < .2; count++;
-    if (clearings.some(q => insideRing(q, x, z))) { pick(G); return; }
+    if (clearings.some(q => insideRing(q, x, z)) || YOP.inside(x, z)) { pick(G); return; }
     if (poplar) {
       const h = 13 * s;
       putInstance('trunk', mat4(x, 0, z, .42 * M, h * .4 * M, .42 * M), '#a79a80');
@@ -3607,6 +3657,89 @@ function buildCanal() {
   for (const S of strips.values()) { const m = S.mesh(world, iron); m.castShadow = false; m.geometry.computeBoundingSphere(); cullables.push({ mesh: m, x: S.x, z: S.z / S.k0, far: 420 }); }
 }
 
+/* ═══ Qirg'iz yop qirg'oqlari: oq bordyur ustida sharli past panjara, tuproq nishab, sariq quvur, poyasi oqlangan daraxtlar ═══ */
+function buildYop() {
+  const low = quality.tex < 1, world = new Site(0, 0, 0), R = makeRng(41), WET = 1.7, BED = 2.35, KERB = .26, HI = 1.05, STEP = 2.5;
+  // Bitta surat: pastda oq bo'yoqli beton, o'rtada nishab, tepada barg to'kilgan tuproq
+  const paint = cellTexture(256, 512, 1, 1, (g, w, h) => {
+    const r = makeRng(19), Y = v => (1 - v) * h, dots = (n, v0, v1, cols, a, b) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[(r() * cols.length) | 0]; g.fillRect(r() * w, lerp(Y(v1), Y(v0) - b, r()), a + r() * b, a + r() * b * .7); } };
+    g.fillStyle = '#fbf8f1'; g.fillRect(0, Y(.14), w, h); dots(420, 0, .13, ['#d8cdba', '#c9bba6', '#ece5d8', '#b7a893'], 1, 4);
+    const s = g.createLinearGradient(0, Y(.58), 0, Y(.14)); for (const [k, c] of [[0, '#4f3d2c'], [.035, '#7d6248'], [.1, '#cfae8b'], [.35, '#dabb9a'], [.6, '#c9a783'], [.75, '#94795c'], [1, '#6d5b46']]) s.addColorStop(k, c); g.fillStyle = s; g.fillRect(0, Y(.58), w, h * .44);
+    dots(900, .3, .57, ['rgba(236,212,184,.55)', 'rgba(176,140,106,.5)', 'rgba(150,116,86,.4)'], 2, 7);
+    for (let i = 0; i < 44; i++) { const x = r() * w, y = lerp(Y(.52), Y(.3), r()), a = 8 + r() * 22; for (const o of [0, -w, w]) { g.fillStyle = `rgba(${i % 2 ? '150,118,88' : '232,208,180'},${.12 + r() * .14})`; g.beginPath(); g.ellipse(x + o, y, a, a * .5, r() - .5, 0, 7); g.fill(); } }      // o'nqir-cho'nqir dog'lar
+    g.fillStyle = '#cdae8b'; g.fillRect(0, 0, w, Y(.58)); dots(700, .59, 1, ['#bf9d78', '#d9bd9c', '#b08e6a'], 2, 7); dots(420, .59, 1, ['#a8792f', '#8a6a34', '#c39a3f', '#7d8240', '#94602c'], 2, 4);
+  });
+  const net = cellTexture(512, 256, 1, 1, (g, w, h) => {
+    const y = v => (1 - v) * h, top = u => .97 - .25 * (1 - (2 * u - 1) ** 2), iron = '#6e6257'; g.strokeStyle = g.fillStyle = iron;
+    for (let i = 1; i < 22; i++) { const u = i / 22, t = y(top(u)); g.fillRect(u * w - 2.5, t, 5, y(.05) - t); }
+    g.fillRect(0, y(.08), w, 7); for (const x of [0, w - 9]) g.fillRect(x, 0, 9, h);
+    g.lineWidth = 6; g.beginPath(); for (let i = 0; i <= 24; i++) g.lineTo(i / 24 * w, y(top(i / 24) - .09)); g.stroke();
+    g.lineWidth = 5; for (const [a, b] of [[84, .33], [58, .21]]) { g.beginPath(); g.ellipse(w / 2, y(.06), a, b * h, 0, Math.PI, 0); g.stroke(); }
+  });
+  const V = new THREE.MeshLambertMaterial({ vertexColors: true, map: paint, ...PAINTS }), iron = new THREE.MeshLambertMaterial({ map: net, transparent: true, alphaTest: .08, side: THREE.DoubleSide });
+  const rust = '#75685c', tube = (r0, r1, y0, y1, n, color, x = 0) => ({ geo: new THREE.CylinderGeometry(r1, r0, y1 - y0, n, 1, true), m: mat4(x, (y0 + y1) / 2, 0), color });
+  PRIMS.yoppost = mergeGeo([tube(.066, .06, 0, 1.12, low ? 4 : 7, rust), ...(low ? [] : [tube(.085, .085, 1.08, 1.14, 7, '#6a5e53')]), { geo: new THREE.IcosahedronGeometry(.115, low ? 0 : 1), m: mat4(0, 1.21, 0), color: '#84766a' }]); FAR.yoppost = low ? 95 : 170;
+  {
+    const oq = '#eeebe3', bark = '#6f604e', n = low ? 5 : 7, arm = (a, y0, y1, d, r) => bone([Math.sin(a) * .08, y0, Math.cos(a) * .08], [Math.sin(a) * d, y1, Math.cos(a) * d], r, r * .55, bark, {}, low ? 3 : 5);
+    PRIMS.yoptana = mergeGeo([tube(.2, .165, -.5, 1.35, n, oq), tube(.165, .14, 1.35, 2.5, n, bark), arm(.4, 2.3, 4.6, 1.3, .1), arm(2.6, 2.2, 4.3, 1.4, .1), arm(4.6, 2.4, 5, 1, .09)]); LOD.yoptana = mergeGeo([tube(.2, .165, -.5, 1.35, 4, oq), tube(.165, .1, 1.35, 4.4, 4, bark)]); FAR.yoptana = 260;
+    const blob = (k, grow, list) => mergeGeo(list.map(([x, y, z, d, e], i) => {
+      const s = new THREE.IcosahedronGeometry(.5, k), p = s.attributes.position; for (let j = 0; j < p.count; j++) { const a = p.getX(j), b = p.getY(j), c = p.getZ(j), f = grow * (1 + .13 * Math.sin(a * 23 + i * 2) * Math.cos(c * 19 + b * 17)); p.setXYZ(j, a * f, b * f, c * f); } s.computeVertexNormals();
+      return { geo: s, m: mat4(x, y, z, d, e, d, 0, i * 1.3), color: ['#ffffff', '#eceadb', '#dfe0d2', '#f3eedd', '#e6e9da'][i] }; }));
+    const full = [[0, 5.9, 0, 4.3, 3.5], [1.45, 4.9, .8, 3.2, 2.7], [-1.4, 4.6, -.7, 3.3, 2.8], [.5, 5.2, -1.6, 3, 2.7], [-.6, 5.4, 1.6, 3.1, 2.6]], lite = [[0, 5.7, 0, 4.7, 3.8], [1.35, 4.8, .7, 3.5, 2.9], [-1.3, 4.7, -.8, 3.6, 3]];
+    PRIMS.yopshox = low ? blob(0, 1.09, lite) : blob(1, 1, full); LOD.yopshox = low ? blob(0, 1.1, [[-.3, 5.6, -.2, 4.7, 3.8], [1.4, 4.7, .7, 3.6, 3]]) : blob(0, 1.09, full);
+  }
+  const LEAF = ['#68803f', '#737f42', '#5f763b', '#7e7d45', '#897c48', '#6c7a3e', '#576d38'];
+  const sheets = new Map(), of = (x, kind) => { const key = Math.floor(x / CHUNK) + kind; return sheets.get(key) ?? sheets.set(key, Object.assign(new Sheet(), { kind, z: 0, k: new THREE.Color('#ffffff'), n0: 0 })).get(key); };
+  const seen = (S, x, z) => { S.x = ((S.x ?? 0) * S.n0 + x) / (S.n0 + 1); S.z = (S.z * S.n0 + z) / ++S.n0; };
+  for (const { rows, side } of YOP.parts) {
+    /* Nishab: panjara tagidan tuproq tokcha, keyin tik qirg'oq, suv va tub */
+    const cut = rows.map((r, i) => [-1, 1].map(q => {
+      const t = r.t[q > 0 ? 1 : 0] / M, h = r.h / M, free = t - h, wave = i && i < rows.length - 1 ? Math.sin(r.p[0] * 1.7 + q) * .16 + Math.sin(r.p[0] * .61 - q * 2) * .14 : 0, e = h + clamp(Math.min(2.6, free * .62) + wave, .2, free - .1), b = Math.max(.08, h - (e - h) * .45);
+      const P = (d, y) => [r.p[0] / M + r.n[0] * q * d, y, r.p[1] / M + r.n[1] * q * d]; return { P, t, e, top: P(t, -.08), brow: P(e, -.38 + wave * .4), bed: P(b, -BED), w: t - e, l: Math.hypot(e - b, BED - .4) };
+    }));
+    for (let i = 1, run = 0; i < rows.length; i++) {
+      const a = cut[i - 1], b = cut[i], L = Math.hypot(b[0].top[0] - a[0].top[0], b[0].top[2] - a[0].top[2]), S = of(rows[i].p[0], 'V').color('#ffffff'), u0 = run / 5, u1 = (run += L) / 5; seen(S, ...rows[i].p);
+      a.forEach((A, k) => { const B = b[k]; S.to(0, 1, 0); S.quad(A.top, B.top, B.brow, A.brow, [u0, .98], [u1, .98], [u1, .98 - Math.min(.38, B.w * .1)], [u0, .98 - Math.min(.38, A.w * .1)]).quad(A.brow, B.brow, B.bed, A.bed, [u0, .575], [u1, .575], [u1, .15], [u0, .15]);
+        if (k) return; S.color('#dfc06c');       // sariq quvur shimoliy tokcha chetida
+        const ring = (c, f) => { const o = c.P(c.e + .1, 0), n = c.P(c.e + 1.1, 0), y = c.brow[1] + .2; return [o[0] + (n[0] - o[0]) * Math.cos(f) * .16, y + Math.sin(f) * .16, o[2] + (n[2] - o[2]) * Math.cos(f) * .16]; }, F = low ? [3.6, 2.2, 1, -.4] : [4, 3.2, 2.4, 1.6, .8, 0, -.8];
+        for (let j = 1; j < F.length; j++) S.to(0, Math.sin((F[j] + F[j - 1]) / 2), 0).quad(ring(A, F[j - 1]), ring(B, F[j - 1]), ring(B, F[j]), ring(A, F[j]), [u0, .06], [u1, .06], [u1, .03], [u0, .03]); S.color('#ffffff');
+      });
+    }
+    /* Ikki boshidagi tik beton devor va quvur og'zi */
+    for (const [c, q, r] of [[cut[0], 1, rows[0]], [cut.at(-1), -1, rows.at(-1)]]) {
+      const S = of(rows[q > 0 ? 1 : rows.length - 1].p[0], 'V'), N = c[0].P(c[0].t, 0), Z = c[1].P(c[1].t, 0), out = [r.n[1] * q, -r.n[0] * q], w = c[0].t + c[1].t, m = r.h / M * .75; S.to(out[0], 0, out[1]);
+      const at = (d, y, f = 0) => [r.p[0] / M + r.n[0] * d + out[0] * f, y, r.p[1] / M + r.n[1] * d + out[1] * f];
+      S.color('#c4b8a4').quad([N[0], -BED, N[2]], [Z[0], -BED, Z[2]], [Z[0], 0, Z[2]], [N[0], 0, N[2]], [0, .02], [w / 5, .02], [w / 5, .12], [0, .12]);
+      S.color('#2a2723').quad(at(-m, -BED, .04), at(m, -BED, .04), at(m, -.95, .04), at(-m, -.95, .04), [0, .05], [.1, .05], [.1, .06], [0, .06]); S.to(0, 0, 0).color('#ffffff');
+    }
+    /* Bordyur, panjara va to'siq: to'rt tomon */
+    const [A, B] = side, loop = [...A, ...[...B].reverse()], area = signedArea(loop) > 0 ? 1 : -1, n = loop.length, norm = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l * area, -(b[0] - a[0]) / l * area]; };      // tashqariga
+    const off = d => loop.map((p, i) => { const u = norm(loop[(i + n - 1) % n], p), v = norm(p, loop[(i + 1) % n]), k = d * M / Math.max(.4, 1 + u[0] * v[0] + u[1] * v[1]); return [(p[0] + (u[0] + v[0]) * k) / M, (p[1] + (u[1] + v[1]) * k) / M]; }), O = off(.17), I = off(-.17);
+    for (let i = 0, run = 0; i < n; i++) {
+      const j = (i + 1) % n, a = loop[i], b = loop[j], u = norm(a, b), L = Math.hypot(b[0] - a[0], b[1] - a[1]), K = Math.max(1, Math.ceil(L / 60)), u0 = run / 3, u1 = (run += L / M) / 3;
+      for (let k = 0; k < K; k++) {               // uzun bo'lak o'z chunkiga bo'linadi
+        const f = k / K, g = (k + 1) / K, P = (Q, t, y) => [lerp(Q[i][0], Q[j][0], t), y, lerp(Q[i][1], Q[j][1], t)], S = of(lerp(a[0], b[0], (f + g) / 2), 'V').color('#ffffff'), v = lerp(u0, u1, f), w = lerp(u0, u1, g);
+        S.to(u[0], 0, u[1]).quad(P(O, f, 0), P(O, g, 0), P(O, g, KERB), P(O, f, KERB), [v, .01], [w, .01], [w, .06], [v, .06]).to(0, 1, 0).quad(P(O, f, KERB), P(O, g, KERB), P(I, g, KERB), P(I, f, KERB), [v, .06], [w, .06], [w, .12], [v, .12]).to(-u[0], 0, -u[1]).quad(P(I, f, -.35), P(I, g, -.35), P(I, g, KERB), P(I, f, KERB), [v, .01], [w, .01], [w, .1], [v, .1]).to(0, 0, 0);
+      }
+      const T = 1.1, o = T / 2 - .17 * M; addCollider((a[0] + b[0]) / 2 - u[0] * o, (a[1] + b[1]) / 2 - u[1] * o, L + .1, T, -Math.atan2(b[1] - a[1], b[0] - a[0]), -.5, 2.8 * M, 'thin');
+    }
+    const walk = (pts, step, put, ends = 1) => {   // chiziq bo'ylab teng qadamda
+      const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const N = Math.max(1, Math.round(c.at(-1) / step)), P = s => { let i = 1; while (i < c.length - 1 && c[i] < s) i++; const t = (s - c[i - 1]) / (c[i] - c[i - 1] || 1); return [lerp(pts[i - 1][0], pts[i][0], t), lerp(pts[i - 1][1], pts[i][1], t)]; };
+      for (let k = 0; k < N + ends; k++) put(P(k / N * c.at(-1)), P(Math.min(k + 1, N) / N * c.at(-1)), k < N);
+    };
+    for (const line of [A, [A.at(-1), B.at(-1)], [...B].reverse(), [B[0], A[0]]]) walk(line, STEP * M, (p, q) => {
+      putInstance('yoppost', mat4(p[0], KERB * M, p[1], M, M, M, 0, Math.atan2(q[0] - p[0], q[1] - p[1])), '#ffffff', { mat: 'lamp', shadow: !low });
+      const S = of((p[0] + q[0]) / 2, 'net'); seen(S, ...p); S.quad([p[0] / M, KERB, p[1] / M], [q[0] / M, KERB, q[1] / M], [q[0] / M, KERB + HI, q[1] / M], [p[0] / M, KERB + HI, p[1] / M], [0, 0], [1, 0], [1, 1], [0, 1]);
+    }, 0);
+    /* Daraxtlar: Ma'mun ro'parasida zichroq */
+    side.forEach((line, k) => walk(line, 6.4 * M, ([x, z], b, inner) => {
+      const near = Math.abs(x + 115) < 90; if (!inner || Math.min(Math.abs(x - line[0][0]), Math.abs(x - line.at(-1)[0])) < 5 * M || R() > (near ? .82 : .5)) return; const r = rows.reduce((m, q) => (Math.abs(q.p[0] - x) < Math.abs(m.p[0] - x) ? q : m)), d = (.7 + R() * .5) * M * (k ? -1 : 1), s = .82 + R() * .42, yaw = R() * 6.3, X = x + (R() - .5) * 2.4 * M + r.n[0] * d, Z = z + r.n[1] * d;
+      if (Math.abs(X) > 700) return; const m = mat4(X, -.22 * M, Z, s * M, s * M * (.92 + R() * .2), s * M, (R() - .5) * .12, yaw, (R() - .5) * .12); putInstance('yoptana', m, '#ffffff', { mat: 'lamp' }); putInstance('yopshox', m, LEAF[(R() * LEAF.length) | 0], { mat: 'lamp' });
+    }));
+  }
+  for (const S of sheets.values()) { const m = S.mesh(world, S.kind === 'V' ? V : iron); m.renderOrder = S.kind === 'V' ? 1 : 0; m.castShadow = false; m.geometry.computeBoundingSphere(); cullables.push({ mesh: m, x: S.x, z: S.z, far: S.kind === 'V' ? 1e9 : low ? 150 : 420 }); }
+}
+
 /* ════════════════════════════════════════════════════════════════════
    8c. Jaloliddin Manguberdi maydoni va tunnel bezagi — suratlar bo'yicha
    Haykal qoyasi bilan 25 m. O'lchamlar metrda, tomonlar SQ koordinatasida
@@ -4296,8 +4429,9 @@ function buildTraffic() {
         if (arm) { a.signal.back = arm.s - a.to.rad; for (const f of arm.cross) for (const l of links) if (l.cls === 9 && Math.hypot(l.a.x - f.pts[0][0], l.a.z - f.pts[0][1]) < .6 && Math.hypot(l.b.x - f.pts.at(-1)[0], l.b.z - f.pts.at(-1)[1]) < .6) l.gate = a.signal; gantry(arm, a.signal); return; }
         if (a.link.cls > 2) return;
         const q = onTrack(laneTrack(a, 0), laneTrack(a, 0).len, {}), half = (a.link.oneway ? a.link.w / a.lanes : a.link.w / 2 / a.lanes) / 2;
-        for (const off of [half + .9, half + 2.2, -(half + .9 + (a.link.oneway ? a.link.w - a.link.w / a.lanes : a.link.w - half * 2))]) {      // o'ng chet, band bo'lsa chap chet
-          const x = q.x - q.dz * off * M, z = q.z + q.dx * off * M; if (onAsphalt(x, z, .25 * M)) continue;
+        const offs = [half + .9, half + 2.2, -(half + .9 + (a.link.oneway ? a.link.w - a.link.w / a.lanes : a.link.w - half * 2))];      // o'ng chet, band bo'lsa chap chet; yop qirg'og'iga tushsa chorraha tomonga suriladi
+        let bank = false; for (const [d, off] of [0, .8, 1.6, 2.4, 3.2, 4, -1, -2].flatMap(d => offs.map(o => [d, o]))) {
+          const x = q.x + q.dx * d - q.dz * off * M, z = q.z + q.dz * d + q.dx * off * M; if (d && !bank) break; if (onAsphalt(x, z, .25 * M)) continue; if (YOP.near(x, z, .5 * M)) { bank = true; continue; }
           poles.push({ x, z, h: Math.atan2(q.dx, q.dz) + Math.PI, s: a.signal }); addCollider(x, z, .3 * M, .3 * M, 0, -.1, 3.4 * M, 'thin'); break;
         } });
     }
@@ -4514,6 +4648,8 @@ function buildTraffic() {
   /* ── Piyodalar ── */
   const band = l => l.cls > 5 ? [0, Math.min(l.w / 2 - .35, 1.1)] : l.sw >= 2 ? [l.w / 2 + (1.2 + l.sw - .3) / 2, (l.sw - 1.5) / 2] : l.sw ? [l.w / 2 + l.sw * .55 + .1, l.sw * .4] : [l.w / 2 + .25, .15];
   const footTrack = (l, dir, ts) => l.tracks[dir * 2 + ts] ??= shifted(l, dir, ts * band(l)[0] * M, (dir > 0 ? l.a : l.b).prad, (dir > 0 ? l.b : l.a).prad);
+  /* Yo'lning qaysi yonida yop panjarasi bor (1 — o'ngda, -1 — chapda, 0 — yo'q): u yoqda trotuar yo'q, piyoda narigi yonidan yuradi */
+  const bank = l => l.bank ??= !l.car || l.deep ? 0 : [1, -1].find(s => { const t = shifted(l, 1, s * (l.w / 2 + .9) * M, 0, 0), o = {}; for (let k = 0, n = Math.ceil(t.len / .5); k <= n; k++) { onTrack(t, t.len * k / n, o); if (YOP.inside(o.x, o.z) || YOP.inside(o.x - o.dz * s * 2.2 * M, o.z + o.dx * s * 2.2 * M)) return true; } return false; }) ?? 0;
   function nextWalk(p, g) {
     const n = g.dir > 0 ? g.link.b : g.link.a, pts = g.link.pts, m = pts.length, th = g.dir > 0 ? Math.atan2(pts[m - 1][0] - pts[m - 2][0], pts[m - 1][1] - pts[m - 2][1]) : Math.atan2(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);
     const list = []; for (const [l, d] of n.ends) { if (l.deep || l === g.link && d === -g.dir) continue; const a = l.pts, k = a.length, o = d > 0 ? Math.atan2(a[1][0] - a[0][0], a[1][1] - a[0][1]) : Math.atan2(a[k - 2][0] - a[k - 1][0], a[k - 2][1] - a[k - 1][1]); list.push([l, d, wrap(o - th) * p.ts]); }
@@ -4522,17 +4658,18 @@ function buildTraffic() {
     return { link: list[i][0], dir: list[i][1], cross: list.slice(0, i).some(([l]) => l.car) || list[i][0].cls === 9 };
   }
   function walkOn(p) {
-    const g = p.segs.at(-1), nx = nextWalk(p, g), t = footTrack(nx.link, nx.dir, p.ts), a = onTrack(g.t, g.t.len, {}), b = onTrack(t, 0, {});
+    const g = p.segs.at(-1), nx = nextWalk(p, g); if (bank(nx.link) === nx.dir * p.ts) { p.ts = -p.ts; nx.cross = true; }
+    const t = footTrack(nx.link, nx.dir, p.ts), a = onTrack(g.t, g.t.len, {}), b = onTrack(t, 0, {});
     if (Math.hypot(a.x - b.x, a.z - b.z) > .05) p.segs.push({ t: track([[a.x, a.z], [b.x, b.z]]), link: g.link, dir: g.dir, cross: nx.cross });
     p.segs.push({ t, link: nx.link, dir: nx.dir, cross: nx.link.cls === 9 });
   }
-  const openAt = (x, z, up) => { const o = pushOut(x, z, .12, .3 * M, 1.7 * M); return !o.hit && (up || groundAt(x, z, 0) === 0) && !onAsphalt(x, z, .2) && !(playing ? false : dist({ x, z }, CITY_CONFIG.menuStage) < 3.2); };
+  const openAt = (x, z, up) => { const o = pushOut(x, z, .12, .3 * M, 1.7 * M); return !o.hit && !YOP.inside(x, z) && (up || groundAt(x, z, 0) === 0) && !onAsphalt(x, z, .2) && !(playing ? false : dist({ x, z }, CITY_CONFIG.menuStage) < 3.2); };
   function placePed(p, open) {
     if (!near.links.length) return false;
     for (let i = 0; i < 6; i++) {
       const l = choose(near.links, near.lw); let g = null;
       if (l.weight) { const a = R() * 6.3, d = Math.sqrt(R()) * l.r; q.x = l.x + Math.cos(a) * d; q.z = l.z + Math.sin(a) * d; if (!openAt(q.x, q.z, l.up)) continue; }
-      else { p.ts = R() < .5 ? 1 : -1; p.off = undefined; g = { link: l, dir: R() < .5 ? 1 : -1, cross: false }; g.t = footTrack(l, g.dir, p.ts); p.s = R() * g.t.len; onTrack(g.t, p.s, q); }
+      else { p.ts = R() < .5 ? 1 : -1; p.off = undefined; g = { link: l, dir: R() < .5 ? 1 : -1, cross: false }; if (bank(l) === g.dir * p.ts) p.ts = -p.ts; g.t = footTrack(l, g.dir, p.ts); p.s = R() * g.t.len; onTrack(g.t, p.s, q); }
       const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[3] || !open && d < quality.npc[3] * .7 && seen(q.x, q.z, 1) || Math.hypot(q.x - me.x, q.z - me.z) < 1.2 || Math.max(Math.abs(q.x), Math.abs(q.z)) > 496) continue;
       if (!playing && dist(q, CITY_CONFIG.menuStage) < 3.2) continue;
       const kid = R() < .13, kind = R() < .47 ? 1 : R() < .16 ? 2 : 0;
@@ -4639,7 +4776,7 @@ function buildTraffic() {
   }
   const each = (x, z, r, fn) => { if (enabled) for (const n of npc) if (n.live && Math.abs(n.pos.x - x) < r && Math.abs(n.pos.z - z) < r) fn(n); };
   function clear() { enabled = false; for (const n of npc) n.live = false; for (const p of peds) p.live = false; draw(); }
-  return { track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
+  return { bank, track, onTrack, shifted, laneTrack, joint, update, touch, each, clear, npc, peds, arcs, links, nodes, clusters, poles, light: g => light(g, now), tick: g => tick(g, now), thin() { if (scale < .45) return false; scale *= .8; return true; }, reset() { scale = 1; }, enable() { enabled = true; }, get C() { return C; } };
 }
 
 
@@ -4668,10 +4805,10 @@ const nav = (() => {
     nodes.forEach((n, i) => { n.id = i; }); const g = { drive: open, start: [...new Set(open.filter(a => a.first).map(a => a.link))], stop: [...new Set(open.filter(a => a.last).map(a => a.link))] };
     const pass = links.filter(l => {                // o'ng trotuar band bo'lsa chapi, u ham band bo'lsa yo'l cheti
       if (l.cls > 7 || l.deep || !inside(l)) return false; l.foot = {};
-      for (const d of [1, -1]) l.foot[d] = (side(l) ? [1, -1, .6, -.6] : [0]).find(k => !along(footLine(l, d, k), .1, [0, .3, -.3])); return l.foot[1] !== undefined && l.foot[-1] !== undefined;
+      for (const d of [1, -1]) l.foot[d] = (side(l) ? [1, -1, .6, -.6] : [0]).find(k => !(k && traffic.bank(l) === d * Math.sign(k)) && !along(footLine(l, d, k), .1, [0, .3, -.3])); return l.foot[1] !== undefined && l.foot[-1] !== undefined;
     }), ends = new Map(nodes.map(n => [n, []])); for (const l of pass) { ends.get(l.a).push(l.b); ends.get(l.b).push(l.a); }
     const feet = flood(seed, n => ends.get(n)), water = MAP.water.map(w => { const r = w.slice(1).map(r => unpack(r)), xs = r[0].map(p => p[0]), zs = r[0].map(p => p[1]); return { r, b: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] }; }); g.walk = pass.filter(l => feet.has(l.a)); g.size = nodes.length;
-    g.wet = (x, z) => water.some(({ r: rings, b }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && rings.reduce((odd, r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; }, false));
+    g.wet = (x, z) => YOP.inside(x, z) || water.some(({ r: rings, b }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && rings.reduce((odd, r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; }, false));
     return g;
   }
   /* Piyoda chizig'i: katta ko'chada o'ng trotuar, qolganida yo'l o'rtasi */
@@ -5186,7 +5323,7 @@ async function boot() {
   const tex = await step("Ko'chalar yotqizilmoqda…", buildRoadNetwork);
   await step('Shovot kanali toʻldirilmoqda…'.replace('ʻ', "'"), () => buildGroundMask([...buildWater(), ...buildTunnel(tex)]));
   await step('Binolar qurilmoqda…', buildBlocks);
-  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); });
+  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); });
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic);
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); hud.drawBase(); nav.ready(); });
@@ -5200,7 +5337,7 @@ async function boot() {
     player.pos.set(spawn.player.x, 0, spawn.player.z); player.heading = input.yaw = spawn.player.yaw * DEG; player.pose = 0; cars[0].place(spawn.byd); playing = true;
     document.body.classList.add('play'); document.getElementById('menu').classList.add('off'); go.blur(); canvas.focus(); if (touch.on) fullScreen(); else lockMouse();
     setTimeout(() => { if (!nav.goal && !hud.mapOpen && !driving) hud.say(touch.on ? "Kichik xaritani bosing: joyni belgilasangiz, yo'l chizib beraman" : "M — xarita: joyni belgilasangiz, yo'l chizib beraman", 6); }, 2500); });
-  window.URGANCH = { CITY_CONFIG, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, nav, hud, rig, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
+  window.URGANCH = { CITY_CONFIG, YOP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, nav, hud, rig, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 boot().catch(err => {
