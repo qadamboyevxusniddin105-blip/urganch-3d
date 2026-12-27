@@ -80,6 +80,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
 | `src/malumot/`, `src/rasm/` | xarita va ovoz ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
+| `ilova/` | telefon ekraniga o'rnatish uchun belgilar; `muqova.jpg` — havola Telegramda yuborilganda chiqadigan rasm (teglari `src/sahifa.html` boshidagi `og:` qatorlarida) |
 
 `src/js/` dagi fayllar raqami bo'yicha ketma-ket ulanib, bitta umumiy modul bo'ladi. Shuning uchun ular orasida `import` va `export` yo'q, tartib esa muhim: yangi fayl qo'shsangiz, raqamini to'g'ri tanlang.
 
