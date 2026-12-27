@@ -2,16 +2,20 @@ import * as THREE from 'three';
 
 /* ════════════════════════════════════════════════════════════════════
    1. CITY_CONFIG — shahar konfiguratsiyasi
-   Maydon 1000×1000 birlik, markaz (0,0), Y yuqoriga, −Z shimol, +X sharq.
-   1 metr = 0.36 birlik, ya'ni maydon haqiqiy 2778 × 2778 m ga teng.
+   Markaz (0,0), Y yuqoriga, −Z shimol, +X sharq. 1 metr = 0.36 birlik.
+   Asosiy maydon 1000×1000 birlik (2778 × 2778 m), g'arbida Marifatchilar mahallasi qo'shilgan (areas).
    ════════════════════════════════════════════════════════════════════ */
 const MAP = JSON.parse(document.getElementById('map-data').textContent);
+/* MAP.yangi — keyin qo'shilgan mahallalar. Ular umumiy ro'yxatlar oxiriga ulanadi, OLD esa avvalgi shaharning uzunligini saqlaydi:
+   eski qism oldingi tasodifiy sonlar bilan quriladi va o'zgarmaydi, yangisi keyin alohida sonlar bilan */
+const OLD = {};
+for (const k of ['roads', 'greens', 'rects', 'polys', 'jm', 'jn']) { OLD[k] = MAP[k].length; MAP[k] = MAP[k].concat(MAP.yangi[k]); }
 const M = 0.36;
 const DEG = Math.PI / 180;
 
 const CITY_CONFIG = {
-  size: 1000,
-  half: 500,
+  // O'yin maydoni — shu to'rtburchaklar birlashmasi: [x0, x1, z0, z1]. Birinchisi markaz, ikkinchisi g'arbiy mahallalar
+  areas: [[-500, 500, -500, 500], [-780, -325, -735, -40]],
   metre: M,
   origin: { lon: 60.62815, lat: 41.5477 },
 
@@ -57,6 +61,11 @@ const CITY_CONFIG = {
     { x: 459.2,  z: -170.5, r: 8.5, green: [20, 18] },              // Al-Beruniy × Abulg'ozi Bahodirxon
     { x: 455.2,  z: -309.5, r: 5,   green: [20, 16] },              // Mustaqillik × Abulg'ozi Bahodirxon
     { x: 369.5,  z: -429.9, r: 5,   green: [20, 16] },              // Pahlavon Mahmud × Abulg'ozi Bahodirxon
+    { x: -649.7, z: -523.8, r: 5,   green: [22, 16] },              // Fayozov × Marifatchilar
+    { x: -463.6, z: -444,   r: 4,   green: [20, 16] },              // Fayozov × Amir Temur
+    { x: -410.4, z: -537.8, r: 4,   green: [20, 18] },              // Pahlavon Mahmud × Amir Temur
+    { x: -620.9, z: -718.8, r: 4,   green: [18, 18] },              // Pahlavon Mahmud × Baynalminalchilar
+    { x: -508.6, z: -84.3,  r: 5.5, green: [22, 14] },              // Islom Karimov × Amir Temur
   ],
 
   // Kamera (metr, daraja): [turganda, tez harakatda]. Mashinada masofa orqa bamperdan o'lchanadi
@@ -94,16 +103,23 @@ const CITY_CONFIG = {
     { id: 'ranch',      name: 'RANCH texnologiya universiteti', x: -226.1, z: 224.7, rot: 0, r: 26 },
     { id: 'itpark',     name: 'IT Park Xorazm',                x: -183.6, z: -429.4, rot: 280, r: 17 },
     { id: 'mamun',      name: "Ma'mun universiteti",          x: -123.3, z: -138.3, rot: 196, r: 14 },
+    { id: 'tibbiyot',   name: 'Urganch davlat tibbiyot instituti', x: 156.07, z: -9.33, rot: 2.29, r: 28 },
+    { id: 'urdu',       name: 'Urganch davlat universiteti',  x: -676,   z: -385,   rot: 0, r: 34 },
+    { id: 'darital',    name: 'Darital savdo markazi',        x: -614,   z: -474,   rot: 0, r: 26 },
+    { id: 'bydsalon',   name: 'BYD avtosaloni',               x: -541,   z: -494.5, rot: 0, r: 13 },
+    { id: 'dehqon',     name: 'Dehqon bozori',                x: -462,   z: -578,   rot: 0, r: 20 },
+    { id: 'kozliota',   name: "Ko'zli ota masjidi",           x: -576,   z: -264,   rot: 0, r: 20 },
+    { id: 'stadion',    name: 'Xorazm stadioni',              x: -701.6, z: -722,   rot: 0, r: 34 },
     { id: 'mbog',       name: "Manguberdi nomidagi bog'",     x: 130.3,  z: 128.4,  rot: 270, r: 17 },
     { id: 'haykal',     name: 'Manguberdi haykali',            x: 200.1,  z: 127.1,  rot: 270, r: 14 },
   ],
 
   // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)
-  custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7], [-123.3, -138.3], [42.7, -109.6]],
+  custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7], [-123.3, -138.3], [42.7, -109.6], [134.2, -14.5]],
 
-  // Navigator: yo'l sinflari narxi (kichigi afzal), burilishlar jarimasi (birlikda), yo'ldan chiqish chegarasi
+  // Navigator: yo'l sinflari narxi (kichigi afzal), burilishlar jarimasi (birlikda), edge — maydon chetidan masofa, yo'ldan chiqish chegarasi
   // [mashina, piyoda], o'rtacha tezlik m/s [mashina, piyoda]
-  nav: { color: '#a63dff', cost: [1, 1.04, 1.12, 1.45, 1.9, 2.7], left: 16, right: 7, light: 7, turnBack: 46, off: [6.5, 7.5], pace: [13, 7], edge: 494 },
+  nav: { color: '#a63dff', cost: [1, 1.04, 1.12, 1.45, 1.9, 2.7], left: 16, right: 7, light: 7, turnBack: 46, off: [6.5, 7.5], pace: [13, 7], edge: 6 },
 
   // Al-Xorazmiy ko'chasi tunneli: o'q chizig'i, yarim eni va yopiq qismi
   tunnel: { ax: 96.52, az: -221, bx: 102.09, bz: -36, hw: 4.1, depth: 6 * M, roof0: -173.5, roof1: -81 },
@@ -179,6 +195,7 @@ const CITY_CONFIG = {
     crowds: [
       { x: 99, z: -138, r: 12.5, weight: 190 }, { x: 100.4, z: -111, r: 13, weight: 90 }, { x: 80.4, z: -109.9, r: 4.8, weight: 70 }, { x: 74.3, z: -110.1, r: .9, weight: 14, up: true }, { x: 57, z: 24, r: 11, weight: 110 }, { x: -204, z: -242, r: 42, weight: 700 }, { x: 123, z: 415, r: 15, weight: 260 },
       { x: 134, z: -126, r: 10, weight: 80 }, { x: -82, z: -174, r: 13, weight: 160 }, { x: 66, z: -65, r: 9, weight: 60 }, { x: 406, z: -302, r: 16, weight: 120 }, { x: -412, z: -160, r: 18, weight: 120 }, { x: -238, z: -416, r: 15, weight: 420 }, { x: 57, z: 12.5, r: 6, weight: 130 }, { x: -82, z: -171, r: 7, weight: 200 }, { x: -276, z: -409, r: 14, weight: 160 }, { x: -311, z: -402, r: 16, weight: 90 }, { x: -231, z: -368, r: 5, weight: 60 }, { x: -211, z: -408, r: 4, weight: 50 }, { x: -226.1, z: 238.96, r: 2.35, weight: 95, up: true }, { x: -236.5, z: 239.2, r: 2.4, weight: 80 }, { x: -219.4, z: 239.6, r: 1.7, weight: 60 },
+      { x: -676, z: -392, r: 24, weight: 240 }, { x: -612, z: -497, r: 9, weight: 130 }, { x: -464, z: -576, r: 13, weight: 240 }, { x: -580, z: -251, r: 9, weight: 80 }, { x: -588, z: -383, r: 13, weight: 50 },
       { x: -188.8, z: -428.5, r: 1, weight: 28, up: true }, { x: -195, z: -427.4, r: 1.7, weight: 24 }, { x: 119.6, z: 125, r: 1.1, weight: 40 }, { x: 119.6, z: 131.8, r: 1.1, weight: 40 }, { x: 193.3, z: 127.1, r: 1.3, weight: 40, up: true },
     ],
   },

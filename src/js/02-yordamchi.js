@@ -7,6 +7,14 @@ const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
+/* Nuqta o'yin maydonidami; m — chetidan masofa (manfiy bo'lsa, tashqariga ham). hold — chetdan chiqqan nuqtani eng yaqin joyga qaytaradi */
+const within = (x, z, m = 0) => CITY_CONFIG.areas.some(([a, b, c, d]) => x > a + m && x < b - m && z > c + m && z < d - m);
+function hold(x, z, m) {
+  if (within(x, z, m)) return [x, z]; let best = 1e9, r = null;
+  for (const [a, b, c, d] of CITY_CONFIG.areas) { const X = clamp(x, a + m, b - m), Z = clamp(z, c + m, d - m), l = Math.hypot(X - x, Z - z); if (l < best) { best = l; r = [X, Z]; } }
+  return r;
+}
+
 function makeRng(seed) {
   let s = seed >>> 0;
   return () => {
@@ -16,7 +24,10 @@ function makeRng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const rng = makeRng(90);
+let dice = makeRng(90);
+const rng = () => dice();
+/* fn ichidagi rng va pick boshqa urug'dan son oladi: umumiy tartib siljimaydi */
+const withDice = (seed, fn) => { const d = dice; dice = makeRng(seed); try { fn(); } finally { dice = d; } };
 const pick = a => a[(rng() * a.length) | 0];
 const unpack = (arr, from = 0) => {          // [x*10,z*10,…] → [[x,z],…]
   const out = [];

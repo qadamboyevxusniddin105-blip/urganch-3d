@@ -4,7 +4,8 @@
 const hud = (() => {
   const $ = id => document.getElementById(id);
   const mini = $('mini').querySelector('canvas'), g = mini.getContext('2d', { willReadFrequently: true }), big = $('big').querySelector('canvas'), bg = big.getContext('2d', { willReadFrequently: true });
-  const GROUND = '#23404f', R = 545, S = quality.tex < 1 ? 1.4 : 2, base = canvasOf(R * 2 * S);
+  const GROUND = '#23404f', S = quality.tex < 1 ? 1.4 : 2, [HUB, WEST] = CITY_CONFIG.areas, [X0, X1, Z0, Z1] = [WEST[0], HUB[1], WEST[2], HUB[3]], PAD = 45, BW = X1 - X0 + PAD * 2, BH = Z1 - Z0 + PAD * 2, CX = (X0 + X1) / 2, CZ = (Z0 + Z1) / 2, base = canvasOf(BW * S, BH * S);
+  const edge = [[X0, WEST[3]], [HUB[0], WEST[3]], [HUB[0], Z1], [X1, Z1], [X1, HUB[2]], [WEST[1], HUB[2]], [WEST[1], Z0], [X0, Z0]];      // o'yin maydonining cheti
   const speed = $('speed'), num = speed.querySelector('b'), bar = speed.querySelector('i'), street = $('street'), hint = $('hint'), place = $('place');
   const named = ROADS.filter(r => r.name && r.cls < 8);
   let clock = 0, miniClock = 0, lastPlace = '', placeUntil = 0, sayUntil = 0, now = 0;
@@ -31,8 +32,8 @@ const hud = (() => {
     c.setLineDash([3, 3]); line([[TUN.ax, TUN.az], [TUN.bx, TUN.bz]], 5, '#f6b73c'); c.setLineDash([]);
   }
   function drawBase() {
-    base.width = base.height = R * 2 * S;
-    const c = base.getContext('2d'); c.fillStyle = GROUND; c.fillRect(0, 0, base.width, base.height); c.setTransform(S, 0, 0, S, R * S, R * S); paint(c);
+    base.width = BW * S; base.height = BH * S;
+    const c = base.getContext('2d'); c.fillStyle = GROUND; c.fillRect(0, 0, base.width, base.height); c.setTransform(S, 0, 0, S, (PAD - X0) * S, (PAD - Z0) * S); paint(c);
   }
   /* Marshrutning qolgan qismi: to = dunyo → ekran */
   function drawRoute(c, to, w, end = 1e9) {
@@ -52,7 +53,7 @@ const hud = (() => {
     const o = driving ? car : player, phi = input.yaw - Math.PI, z = (driving ? 1.9 : 2.9) * (touch.on ? .72 : 1), W = mini.width, H = mini.height, cy = H * .62;
     const co = Math.cos(phi), si = Math.sin(phi);
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1b3341'; g.fillRect(0, 0, W, H);
-    g.translate(W / 2, cy); g.rotate(phi); g.scale(z, z); g.translate(-o.pos.x, -o.pos.z); g.drawImage(base, -R, -R, R * 2, R * 2);
+    g.translate(W / 2, cy); g.rotate(phi); g.scale(z, z); g.translate(-o.pos.x, -o.pos.z); g.drawImage(base, X0 - PAD, Z0 - PAD, BW, BH);
     g.setTransform(1, 0, 0, 1, 0, 0);
     const to = (x, y) => { const dx = (x - o.pos.x) * z, dy = (y - o.pos.z) * z; return [W / 2 + dx * co - dy * si, cy + dx * si + dy * co]; };
     drawRoute(g, to, touch.on ? 5 : 7, 220);
@@ -67,9 +68,9 @@ const hud = (() => {
 
   /* ── Katta xarita: surish, kattalashtirish (ikki barmoq, g'ildirak, tugma), bosilgan joyga belgi ── */
   const view = { x: 0, z: 0, k: 1, fly: null, still: 0, crisp: false, dirty: true }, sheet = canvasOf(1), fingers = new Map(), spots = []; let VW = 1, VH = 1, pr = 1, moved = 0, since = 0, fresh = false;
-  const least = () => Math.min(VW, VH) / 1030, screen = (x, z) => [(x - view.x) * view.k + VW / 2, (z - view.z) * view.k + VH / 2];
+  const least = () => Math.min(VW / (X1 - X0 + 30), VH / (Z1 - Z0 + 30)), screen = (x, z) => [(x - view.x) * view.k + VW / 2, (z - view.z) * view.k + VH / 2];
   function settle() {
-    view.k = clamp(view.k, least(), 7); const ex = Math.max(0, 515 - VW / 2 / view.k), ez = Math.max(0, 515 + 100 / view.k - VH / 2 / view.k); view.x = clamp(view.x, -ex, ex); view.z = clamp(view.z, -ez, ez);
+    view.k = clamp(view.k, least(), 7); const ex = Math.max(0, (X1 - X0) / 2 + 15 - VW / 2 / view.k), ez = Math.max(0, (Z1 - Z0) / 2 + 15 + 100 / view.k - VH / 2 / view.k); view.x = clamp(view.x, CX - ex, CX + ex); view.z = clamp(view.z, CZ - ez, CZ + ez);
     view.dirty = true; view.crisp = false; view.still = 0;
   }
   function sizeBig() { VW = innerWidth; VH = innerHeight; pr = Math.min(devicePixelRatio || 1, quality.tex < 1 ? 1.5 : 2); big.width = VW * pr | 0; big.height = VH * pr | 0; settle(); }
@@ -114,9 +115,9 @@ const hud = (() => {
       const hw = VW / 2 / view.k + 4, hh = VH / 2 / view.k + 4; paint(c, [view.x - hw, view.z - hh, view.x + hw, view.z + hh]); view.crisp = view.dirty = true;
     }
     if (!view.dirty) return; view.dirty = false;
-    const c = bg, o = driving ? car : player, k = view.k, [ox, oy] = screen(-R, -R); c.setTransform(pr, 0, 0, pr, 0, 0); c.fillStyle = GROUND; c.fillRect(0, 0, VW, VH); c.imageSmoothingQuality = 'high';
-    if (view.crisp) c.drawImage(sheet, 0, 0, VW, VH); else c.drawImage(base, ox, oy, R * 2 * k, R * 2 * k);
-    { const [x0, y0] = screen(-512, -512), [x1, y1] = screen(512, 512); c.beginPath(); c.rect(0, 0, VW, VH); c.rect(x0, y0, x1 - x0, y1 - y0); c.fillStyle = '#152a36'; c.fill('evenodd'); c.strokeStyle = '#4b6a7a'; c.lineWidth = 1.5; c.strokeRect(x0, y0, x1 - x0, y1 - y0); }      // o'yin shahri chegarasi
+    const c = bg, o = driving ? car : player, k = view.k, [ox, oy] = screen(X0 - PAD, Z0 - PAD); c.setTransform(pr, 0, 0, pr, 0, 0); c.fillStyle = GROUND; c.fillRect(0, 0, VW, VH); c.imageSmoothingQuality = 'high';
+    if (view.crisp) c.drawImage(sheet, 0, 0, VW, VH); else c.drawImage(base, ox, oy, BW * k, BH * k);
+    { const ring = () => { edge.forEach(([x, z], i) => c[i ? 'lineTo' : 'moveTo'](...screen(x + 12 * (x === X0 || x === HUB[0] ? -1 : 1), z + 12 * (z === Z1 || z === WEST[3] ? 1 : -1)))); c.closePath(); }; c.beginPath(); c.rect(0, 0, VW, VH); ring(); c.fillStyle = '#152a36'; c.fill('evenodd'); c.strokeStyle = '#4b6a7a'; c.lineWidth = 1.5; c.lineJoin = 'miter'; c.beginPath(); ring(); c.stroke(); }      // o'yin shahri chegarasi
     c.textBaseline = 'middle'; c.lineJoin = 'round'; const names = [], boxes = ['closeMap', 'zoom', 'trip'].map(id => { const b = $(id).getBoundingClientRect(); return [b.left - 4, b.top - 4, b.right + 4, b.bottom + 4]; }), free = b => boxes.every(q => b[0] > q[2] || b[2] < q[0] || b[1] > q[3] || b[3] < q[1]); spots.length = 0;
     drawRoute(c, screen, 5);
     const px = 13, seen = CITY_CONFIG.landmarks.map(l => [l, ...screen(l.x, l.z)]).filter(([, x, y]) => x > -20 && x < VW + 20 && y > -20 && y < VH + 20); c.font = `700 ${px}px Rubik, sans-serif`;
@@ -129,7 +130,7 @@ const hud = (() => {
     }
     if (view.crisp || k > .75) for (const r of ROADS) if (r.name && r.cls < 4 && k > (r.cls < 2 ? .75 : 1.3)) {      // ko'cha nomlari yo'l bo'ylab
       const t = r.track ??= traffic.track(r.pts); c.font = '500 11px Rubik, sans-serif'; const w = c.measureText(r.name).width / k; if (t.len < w * 1.15) continue;
-      const mid = traffic.onTrack(t, t.len / 2, {}); if (Math.max(Math.abs(mid.x), Math.abs(mid.z)) > 500 || names.some(n => n[0] === r.name && Math.hypot(n[1] - mid.x, n[2] - mid.z) * k < 300)) continue;
+      const mid = traffic.onTrack(t, t.len / 2, {}); if (!within(mid.x, mid.z) || names.some(n => n[0] === r.name && Math.hypot(n[1] - mid.x, n[2] - mid.z) * k < 300)) continue;
       const a = traffic.onTrack(t, (t.len - w) / 2, {}), b = traffic.onTrack(t, (t.len + w) / 2, {}); if (Math.hypot(b.x - a.x, b.z - a.z) < w * .97) continue;
       const [ax, ay] = screen(a.x, a.z), [bx, by] = screen(b.x, b.z), q = [Math.min(ax, bx) - 6, Math.min(ay, by) - 6, Math.max(ax, bx) + 6, Math.max(ay, by) + 6]; if (q[2] < 0 || q[0] > VW || q[3] < 0 || q[1] > VH || !free(q)) continue; boxes.push(q); names.push([r.name, mid.x, mid.z]);
       let an = Math.atan2(by - ay, bx - ax); if (Math.abs(an) > Math.PI / 2) an += Math.PI; c.save(); c.translate((ax + bx) / 2, (ay + by) / 2); c.rotate(an); c.textAlign = 'center'; tag(c, r.name, 0, 0, 11, 500, '#eaf3f6'); c.restore();

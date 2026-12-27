@@ -10,9 +10,9 @@ const nav = (() => {
 
   /* ── Graf: yopiq (ichida to'siq bor) va shahar bilan bog'lanmagan yo'llar chiqarib tashlanadi ── */
   function prepare() {
-    const { arcs, links, nodes } = traffic, E = N.edge, inside = l => l.pts.every(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) < E);
+    const { arcs, links, nodes } = traffic, E = N.edge, inside = l => l.pts.every(([x, z]) => within(x, z, E));
     /* Chiziq bo'ylab o'tib bo'lmaydigan joy bormi: hamma yon siljishda ham to'siqqa uriladi */
-    const shut = (n, at, r, sides) => { for (let k = 0; k <= n; k++) { const [x, z, dx, dz] = at(k); if (Math.max(Math.abs(x), Math.abs(z)) < E + 6 && sides.every(o => pushOut(x + dz * o, z - dx * o, r, .1, .5).hit)) return true; } return false; };
+    const shut = (n, at, r, sides) => { for (let k = 0; k <= n; k++) { const [x, z, dx, dz] = at(k); if (within(x, z) && sides.every(o => pushOut(x + dz * o, z - dx * o, r, .1, .5).hit)) return true; } return false; };
     const along = (t, r, sides) => { const n = Math.ceil(t.len / .6), q = {}; return shut(n, k => { traffic.onTrack(t, t.len * k / n, q); return [q.x, q.z, q.dx, q.dz]; }, r, sides); };
     const open = arcs.filter(a => a.link.deep || a.link.high || !along(traffic.laneTrack(a, 0), .3, [0, .35]) || !along(traffic.track(a.link.pts), .33, [0])), free = open.filter(a => inside(a.link)), into = new Map(nodes.map(n => [n, []])), from = new Map(nodes.map(n => [n, []]));
     for (const a of free) { into.get(a.to).push(a.from); from.get(a.from).push(a.to); }
@@ -154,7 +154,7 @@ const nav = (() => {
     color: COLOR, get goal() { return goal; }, get path() { return path; }, get at() { return at; }, get version() { return version; }, get step() { return step; }, get graph() { return graph ??= prepare(); }, ready() { graph ??= prepare(); }, plan, clear,
     /* Belgi: bino ichi bo'lsa, yetib borish radiusi bino chetigacha kattalashadi; suv ustida bo'lsa, eng yaqin yo'lga suriladi */
     set(x, z, name = '', reach = 0) {
-      graph ??= prepare(); x = clamp(x, -N.edge, N.edge); z = clamp(z, -N.edge, N.edge);
+      graph ??= prepare(); [x, z] = hold(x, z, N.edge);
       if (!name && graph.wet(x, z)) { const q = nearest(graph.walk, x, z); x = q.x; z = q.z; }
       const deck = OTP.at(x, z)?.walk ?? 0, y0 = deck + .1, y1 = deck + .6; let free = 0; if (pushOut(x, z, .15, y0, y1).hit) for (free = .5; free < 30; free += .5) { let ok = false; for (let i = 0; i < 16 && !ok; i++) ok = !pushOut(x + Math.cos(i / 8 * Math.PI) * free, z + Math.sin(i / 8 * Math.PI) * free, .15, y0, y1).hit; if (ok) break; }
       const road = nearest(graph.stop, x, z, undefined, deck); goal = { x, z, y: groundAt(x, z, 99), name: name || (road.l.name && Math.hypot(road.x - x, road.z - z) < 14 ? road.l.name : ''), title: name || road.l.name || 'Belgilangan joy', free, r: Math.max(deck > .35 ? 3.4 : 2.2, free + 1.4, Math.min(reach, 18) * .75) };

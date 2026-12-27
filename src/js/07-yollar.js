@@ -81,27 +81,30 @@ class FlatLayer {
   }
 }
 
-/* Band joylar niqobi: daraxt va hovlilar yo'l/bino/suv ustiga tushmasin */
+/* Band joylar niqobi: daraxt va hovlilar yo'l/bino/suv ustiga tushmasin. Avvalgi shaharning alohida niqobi bor: unda yangi
+   mahallalar ko'rinmaydi, shuning uchun eski daraxt va uylar o'z joyida qoladi. young — yangi mahalla qurilayotgan payt */
 const occupancy = (() => {
-  const S = 1.5, R = 700, n = R * 2 * S, c = canvasOf(n), g = c.getContext('2d', { willReadFrequently: true });
-  g.fillStyle = '#000'; g.fillRect(0, 0, n, n);
-  g.setTransform(S, 0, 0, S, n / 2, n / 2); g.lineJoin = 'round';
-  let data = null;
-  const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
+  const S = 1.5, layer = (x0, z0, W, H) => {
+    const w = W * S, h = H * S, c = canvasOf(w, h), g = c.getContext('2d', { willReadFrequently: true }); let data = null;
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.setTransform(S, 0, 0, S, -x0 * S, -z0 * S); g.lineJoin = 'round'; g.fillStyle = g.strokeStyle = '#f00';
+    const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
+    /* 1 — bo'sh, 0 — band, -1 — niqobdan tashqarida */
+    const at = (x, z) => { data ??= g.getImageData(0, 0, w, h).data; const i = Math.round((x - x0) * S), j = Math.round((z - z0) * S); return i >= 0 && j >= 0 && i < w && j < h ? +(data[(j * w + i) * 4] < 40) : -1; };
+    return { at, line(pts, t) { path(pts); g.lineWidth = t; g.stroke(); }, fill(pts, grow) { path(pts); g.closePath(); g.fill(); if (grow) { g.lineWidth = grow * 2; g.stroke(); } }, close() { data = null; c.width = c.height = 1; } };
+  };
+  const old = layer(-700, -700, 1400, 1400), all = layer(-1010, -970, 1030, 1130);
   return {
-    line(pts, w) { path(pts); g.lineWidth = w; g.strokeStyle = '#f00'; g.stroke(); },
-    fill(pts, grow = 0) { path(pts); g.closePath(); g.fillStyle = g.strokeStyle = '#f00'; g.fill(); if (grow) { g.lineWidth = grow * 2; g.stroke(); } },
-    free(x, z) {
-      data ??= g.getImageData(0, 0, n, n).data;
-      const i = Math.round((x + R) * S), j = Math.round((z + R) * S);
-      return i >= 0 && j >= 0 && i < n && j < n && data[(j * n + i) * 4] < 40;
-    },
-    close() { data = null; c.width = c.height = 1; },
+    young: false,
+    line(pts, w) { if (!this.young) old.line(pts, w); all.line(pts, w); },
+    fill(pts, grow = 0) { if (!this.young) old.fill(pts, grow); all.fill(pts, grow); },
+    free(x, z) { return (this.young ? all : old).at(x, z) === 1; },
+    taken: (x, z) => all.at(x, z) === 0,           // eski niqobda bo'sh ko'rinsa ham, yangi mahalla egallagan
+    close() { old.close(); all.close(); },
   };
 })();
 
-const ROADS = MAP.roads.map(r => ({
-  cls: r[0], type: CITY_CONFIG.roadClasses[r[0]], oneway: r[1] === 1, w: r[2] / 10, name: MAP.names[r[3]] ?? '', pts: unpack(r, 4),
+const ROADS = MAP.roads.map((r, i) => ({
+  young: i >= OLD.roads, cls: r[0], type: CITY_CONFIG.roadClasses[r[0]], oneway: r[1] === 1, w: r[2] / 10, name: MAP.names[r[3]] ?? '', pts: unpack(r, 4),
 }));
 
 /* Yo'l sifatida chiziladigan va yuriladigan bo'laklar. Yangiariq ko'chasi 4 polosali: ikki uchi yerda, o'rtasi (high) ko'prikda;
@@ -125,11 +128,12 @@ const LANES = (() => {
 const onAsphalt = (() => {
   const C = 20, m = new Map();
   for (const r of ROADS) if (r.cls < 6) for (let i = 0; i < r.pts.length - 1; i++) {
-    const [a, b] = [r.pts[i], r.pts[i + 1]], h = r.w / 2 * M, seg = [a[0], a[1], b[0] - a[0], b[1] - a[1], h];
+    const [a, b] = [r.pts[i], r.pts[i + 1]], h = r.w / 2 * M, seg = [a[0], a[1], b[0] - a[0], b[1] - a[1], h, r.young];
     for (let x = Math.floor((Math.min(a[0], b[0]) - 3) / C); x <= Math.floor((Math.max(a[0], b[0]) + 3) / C); x++)
       for (let z = Math.floor((Math.min(a[1], b[1]) - 3) / C); z <= Math.floor((Math.max(a[1], b[1]) + 3) / C); z++) { const k = x + ',' + z; (m.get(k) ?? m.set(k, []).get(k)).push(seg); }
   }
-  return (x, z, gap) => (m.get(Math.floor(x / C) + ',' + Math.floor(z / C)) ?? []).some(([ax, az, dx, dz, h]) => {
+  return (x, z, gap, old = false) => (m.get(Math.floor(x / C) + ',' + Math.floor(z / C)) ?? []).some(([ax, az, dx, dz, h, young]) => {      // old — faqat avvalgi yo'llar
+    if (old && young) return false;
     const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1);
     return Math.hypot(x - ax - dx * t, z - az - dz * t) < h + gap;
   });
@@ -192,7 +196,7 @@ function buildRoadNetwork() {
   const soil = new FlatLayer(3.1), park = new FlatLayer(2.6), lawn = new FlatLayer(2.6), pitch = new FlatLayer(2.6);
   const prom = new FlatLayer(4), walk = new FlatLayer(2.3), path = new FlatLayer(2.3), curb = new FlatLayer(1), road = new FlatLayer(2.2), paint = new FlatLayer(1), rail = new FlatLayer(1);
 
-  soil.quad([-1100, -1100], [-1100, 1100], [1100, 1100], [1100, -1100]);
+  soil.quad([-1300, -1250], [-1300, 1100], [1100, 1100], [1100, -1250]);
   for (const g of MAP.greens) [park, lawn, pitch][g[0]].poly(unpack(g, 1));
 
   // Chorrahalar: chiziqlar shu nuqtalar yaqinida uziladi
@@ -210,6 +214,7 @@ function buildRoadNetwork() {
   for (const r of ROADS) if (r.parts) occupancy.line(r.pts, r.w * M + 2 * (r.type.sw + .6) * M);
   for (const r of LANES) {
     if (r.high) continue;                        // buildOverpass chizadi
+    occupancy.young = r.young;
     const { type: t, pts } = r, w = r.w * M;
     if (t.rail) { rail.ribbon(pts, 4.4 * M, 2.4 * M); occupancy.line(pts, 6 * M); continue; }
     if (t.zebra) {
@@ -249,6 +254,7 @@ function buildRoadNetwork() {
       }
     }
   }
+  occupancy.young = false;
   for (const J of SIGNALS) for (const { r, at, mid } of J.zebras) {      // zebra: 3 m kenglikda, ko'cha bo'ylab
     const { x, z, dx, dz } = at(mid), P = (o, f) => [x - dz * o * M + dx * f, z + dx * o * M + dz * f], n = Math.floor((r.w - .7) / 1.05), o0 = -(n * 1.05 - .55) / 2;
     for (let i = 0; i < n; i++) { const a = o0 + i * 1.05, b = a + .5; paint.quad(P(a, .55), P(b, .55), P(b, -.55), P(a, -.55)); }
@@ -304,6 +310,20 @@ function buildRoadNetwork() {
     for (const q of [[-54, -38, 32.6, 44], [36, 57.5, 32.4, 40], [54, 57.5, -30, 31], [-34.5, -28.4, 26.6, 31.4], [28.4, 31.8, 26.6, 31.8], [-26, -10, 43.8, 46.6], [10, 26, 43.8, 46.6]]) lawn.poly(R(...q)); }
   // Ma'mun universiteti oldi: eshik oldidagi yo'lak va maysalar
   { const R = (x0, x1, z0, z1) => front('mamun', [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); plaza.poly(R(-3, 7.6, 7, 13.4)); plaza.poly(R(16, 18, -8, 13.4)); lawn.poly(R(-16.4, -3, 7, 12.8)); lawn.poly(R(7.6, 16, 7, 13)); lawn.poly(R(18, 41.6, -8, 14)); lawn.poly(R(-16.4, 41, 15.4, 24)); }
+  // Yangi mahalladagi ko'p qavatli uylar oldida gulzor: yo'l kesib o'tgan joyi ochiq qoladi
+  for (let i = OLD.rects, r = MAP.rects; i < r.length; i += 7) {
+    if (r[i + 6] !== 1) continue; const x = r[i] / 10, z = r[i + 1] / 10, w = r[i + 2] / 20 - 1.5 * M, d = r[i + 3] / 20, c = Math.cos(r[i + 4] * DEG), s = Math.sin(r[i + 4] * DEG), P = (a, b) => [x + a * c + b * s, z + b * c - a * s]; if (!within(x, z, -30)) continue;
+    for (const q of [-1, 1]) { const b0 = q * (d + 1.4 * M), b1 = q * (d + 6 * M); let from = null; for (let a = -w; ; a += 3 * M) { const e = Math.min(a, w), ok = a < w + 3 * M && [b0, (b0 + b1) / 2, b1].every(b => !onAsphalt(...P(e, b), 1.6 * M)); if (ok) from ??= e; else { if (from !== null && e - from > 6 * M) lawn.poly([P(from, b0), P(e - 3 * M, b0), P(e - 3 * M, b1), P(from, b1)]); from = null; } if (a >= w + 3 * M) break; } }
+  }
+  // Stadionlar: yugurish yo'lagi va futbol maydoni chiziqlari (metrda, 92×60)
+  for (const [out, inn, X, Z, rot] of MAP.yangi.tracks) {
+    terra.poly(unpack(out, 0), [unpack(inn, 0)]); const c = Math.cos(rot * DEG), s = Math.sin(rot * DEG), P = (a, d) => [X / 10 + (a * c + d * s) * M, Z / 10 + (d * c - a * s) * M], bar = (x0, x1, z0, z1) => paint.quad(P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)), w = .16;
+    for (const q of [-1, 1]) { bar(-46, 46, q * 30 - w / 2, q * 30 + w / 2); bar(q * 46 - w / 2, q * 46 + w / 2, -30, 30); for (const [d, h] of [[16.5, 20.2], [5.5, 9.2]]) { bar(q * (46 - d) - w / 2, q * (46 - d) + w / 2, -h, h); for (const e of [-1, 1]) bar(Math.min(q * 46, q * (46 - d)), Math.max(q * 46, q * (46 - d)), e * h - w / 2, e * h + w / 2); } }
+    bar(-w / 2, w / 2, -30, 30); for (let i = 0; i < 32; i++) { const a = i / 32 * 6.28319, b = (i + 1) / 32 * 6.28319, r = 9.15; paint.quad(P(r * Math.cos(a), r * Math.sin(a)), P(r * Math.cos(b), r * Math.sin(b)), P((r - w) * Math.cos(b), (r - w) * Math.sin(b)), P((r - w) * Math.cos(a), (r - w) * Math.sin(a))); }
+  }
+  // Tibbiyot instituti hovlisi: sahn, old maysalar (suratdagi qiya burchaklari bilan), yon va orqa ko'kalamzor
+  { const T = r => front('tibbiyot', r), beds = [[[-23.7, 1.7], [-7, 2.1], [-6.8, 6.3], [-8.5, 10.2], [-23.7, 10.2]], [[11.8, 2.3], [32.2, 2.6], [32.2, 10.2], [11.3, 10.2], [9.6, 5.1]], [[37.8, 2.6], [47.2, 1.2], [47.2, -12.8], [83, -12.8], [83, 10.2], [37.8, 10.2]], [[-84, 10.2], [-84, -76], [-68, -76], [-68, 2], [-61.6, 2], [-61.6, 10.2]], [[24, -53.4], [55.4, -53.4], [55.4, -42], [82.6, -42], [82.6, -65], [24, -65]], [[-68, -78], [-51, -78], [-51, -56], [-63, -56], [-63, -37], [-68, -37]]].map(T);
+    plaza.poly(T([[-84.6, 11], [-84.6, -78.4], [83.2, -78.4], [83.2, 11]]), beds); for (const b of beds) lawn.poly(b); lawn.poly(T([[-84, 13.6], [84, 13.6], [84, 16.6], [-84, 16.6]])); }
   // IT Park oldi; Manguberdi bog'i: favvora maydoni, xiyobon, haykal atrofi
   plaza.poly(front('itpark', [[-28.7, -1], [28.5, -1], [47, -25], [59, -20], [4.3, 45.9], [-61, -19.5], [-49.3, -22]]));
   for (const q of [[[-31.5, 1.2], [-51, -18.6], [-59.5, -20], [-22, 17.6], [-16.8, 22.6], [-15.2, 20.4], [-22, 12]], [[31, 2], [48.6, -21.2], [57.6, -18], [27, 18.6], [20.6, 25], [19.6, 22.6], [20.4, 14.4], [24, 9]]]) lawn.poly(front('itpark', q));

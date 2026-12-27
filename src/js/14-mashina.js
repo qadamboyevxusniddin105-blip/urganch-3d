@@ -57,7 +57,7 @@ class Car {
     // Kichik qadamlarda siljitish + uchta doira bilan to'qnashuv
     const dist = Math.hypot(this.vel.x, this.vel.z) * M * dt, n = Math.max(1, Math.ceil(dist / .2));
     for (let i = 0; i < n; i++) {
-      this.pos.x = clamp(this.pos.x + this.vel.x * M * dt / n, -497, 497); this.pos.z = clamp(this.pos.z + this.vel.z * M * dt / n, -497, 497);
+      [this.pos.x, this.pos.z] = hold(this.pos.x + this.vel.x * M * dt / n, this.pos.z + this.vel.z * M * dt / n, 3);
       for (const q of cars) if (q !== this && Math.abs(q.pos.y - this.pos.y) < 1) this.bump(q);
       if (drive || Math.abs(vf) > .3) traffic?.touch(this);
       for (const o of T.dots ?? [T.off, 0, -T.off]) {

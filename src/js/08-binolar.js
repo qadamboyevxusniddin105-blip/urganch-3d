@@ -42,7 +42,8 @@ function flushFootprints() {
   }
 }
 /* To'rtburchak bino: devor — instans quti, hovli uylarida valma tunuka tom. w,d,h metrda */
-function addBlock(x, z, w, d, rot, h, style, solid = true) {
+function addBlock(x, z, w, d, rot, h, style, solid = true, hidden = false) {
+  if (hidden) { rng(); rng(); rng(); return; }     // yangi mahalla o'rnidagi soxta hovli: sonlar tartibi saqlanadi, uy qurilmaydi
   const W = w * M, D = d * M, H = h * M, seed = rng();
   putInstance('box', mat4(x, 0, z, W, H, D, 0, rot), pick(PAINT[style]), { mat: 'facade', style, seed });
   if (style === 0) putInstance('hip', mat4(x, H, z, W + .8 * M, Math.min(w, d) * .24 * M, D + .8 * M, 0, rot), pick(PAINT.roof));
@@ -54,15 +55,19 @@ function addBlock(x, z, w, d, rot, h, style, solid = true) {
 }
 
 function buildBlocks() {
+  raiseBlocks(0, OLD.rects, 0, OLD.polys);
+  occupancy.young = true; withDice(31, () => raiseBlocks(OLD.rects, MAP.rects.length, OLD.polys, MAP.polys.length)); occupancy.young = false;
+}
+function raiseBlocks(r0, r1, p0, p1) {
   const r = MAP.rects;
-  for (let i = 0; i < r.length; i += 7) {
+  for (let i = r0; i < r1; i += 7) {
     const x = r[i] / 10, z = r[i + 1] / 10, w = r[i + 2] / 10, d = r[i + 3] / 10, rot = r[i + 4] * DEG;
     if (CITY_CONFIG.custom.some(q => Math.hypot(q[0] - x, q[1] - z) < .5)) { rng(); rng(); rng(); }     // tasodifiy sonlar tartibi buzilmasin, shahar o'zgarmaydi
-    else addBlock(x, z, w / M, d / M, rot, r[i + 5] / 10, r[i + 6]);
+    else addBlock(x, z, w / M, d / M, rot, r[i + 5] / 10, r[i + 6], within(x, z, -25));
     const c = Math.cos(rot), s = Math.sin(rot), k = (a, b) => [x + c * a * w / 2 + s * b * d / 2, z - s * a * w / 2 + c * b * d / 2];
     occupancy.fill([k(-1, -1), k(1, -1), k(1, 1), k(-1, 1)], .5);
   }
-  for (const p of MAP.polys) {
+  for (const p of MAP.polys.slice(p0, p1)) {
     const ring = unpack(p, 2), color = pick(PAINT[p[0]]);
     if (CITY_CONFIG.custom.some(q => Math.hypot(q[0] - ring[0][0], q[1] - ring[0][1]) < .2)) { rng(); occupancy.fill(ring, .8); } else addFootprint(ring, p[1] / 10, p[0], color);
   }
@@ -70,12 +75,17 @@ function buildBlocks() {
 
 /* O'yin maydonidan tashqaridagi dekorativ mahallalar — ufq bo'sh ko'rinmasin */
 function buildOutskirts() {
-  for (let gx = -650; gx < 650; gx += 15) for (let gz = -650; gz < 650; gz += 11.5) {
-    if (Math.max(Math.abs(gx), Math.abs(gz)) < 512 || rng() < .34) continue;
-    const x = gx + rng() * 4, z = gz + rng() * 3;
-    if (![[0, 0], [-3.4, 2], [3.4, 2], [-3.4, -2], [3.4, -2]].every(o => occupancy.free(x + o[0], z + o[1]))) continue;
-    addBlock(x, z, 11 + rng() * 7, 8 + rng() * 4, (rng() - .5) * .2, rng() < .8 ? 3.5 : 6.6, 0, false);
-  }
+  const [c0, c1, c2, c3] = MAP.yangi.cov, real = (x, z) => x > c0 && x < c1 && z > c2 && z < c3, spots = [[0, 0], [-3.4, 2], [3.4, 2], [-3.4, -2], [3.4, -2]];      // cov — haqiqiy binolari bor yangi hudud
+  const row = (x0, x1, z0, z1, skip) => {
+    for (let gx = x0; gx < x1; gx += 15) for (let gz = z0; gz < z1; gz += 11.5) {
+      if (skip(gx, gz) || rng() < .34) continue;
+      const x = gx + rng() * 4, z = gz + rng() * 3;
+      if (!spots.every(o => occupancy.free(x + o[0], z + o[1]))) continue;
+      addBlock(x, z, 11 + rng() * 7, 8 + rng() * 4, (rng() - .5) * .2, rng() < .8 ? 3.5 : 6.6, 0, false, !occupancy.young && (real(x, z) || spots.some(o => occupancy.taken(x + o[0], z + o[1]))));
+    }
+  };
+  row(-650, 650, -650, 650, (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 512);
+  occupancy.young = true; withDice(32, () => row(-1000, 0, -960, 150, (x, z) => real(x, z) || Math.max(Math.abs(x), Math.abs(z)) < 655)); occupancy.young = false;
 }
 
 /* Gujum (sharsimon qayrag'och) — Xorazm belgisi, va terak */
@@ -144,7 +154,7 @@ const clearings = [OTP.ring(OTP.z0 - 3, OTP.z1 + 5, 4.9), stripOf(LANES.find(r =
   round(57.2, 23.9, 7, 16), front('avesto', [[-19, 0], [19, 0], [19, 50], [-19, 50]]), front('avesto', [[-13, -62], [13, -62], [13, 0], [-13, 0]]), front('tomaris', [[-37, -37], [37, -37], [37, 63], [-37, 63]]),
   front('ranch', [[-62, -64], [61, -64], [61, 54], [-62, 54]]), front('ranch', [[-46, -92], [13, -92], [13, -64], [-46, -64]]),
   front('itpark', [[-50, -25], [-28.7, -2], [28.5, -2], [48, -28], [61, -20], [4.3, 47], [-63, -20]]), round(130.3, 128.4, 14, 20), round(200.1, 127.1, 10.2, 20), front('mbog', [[-15, -30], [13.6, -30], [10.4, -172], [-18, -172]]), front('mbog', [[-25, 5], [25, 5], [25, 48], [-25, 48]]),
-  [[-60, 12], [67, 12], [67, 77], [-60, 77]].map(q => VOKZAL.world(...q)), front('mamun', [[-17, 6], [16, 6], [16, -9], [42, -9], [42, 20], [-17, 20]]), front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]])];
+  [[-60, 12], [67, 12], [67, 77], [-60, 77]].map(q => VOKZAL.world(...q)), front('mamun', [[-17, 6], [16, 6], [16, -9], [42, -9], [42, 20], [-17, 20]]), front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]]), front('tibbiyot', [[-68, -78], [83, -78], [83, 17], [-28, 17], [-68, 11]]), ...MAP.yangi.tracks.map(t => unpack(t[0], 0)), round(-464, -577, 12, 20), round(-585.6, -269.6, 3, 10)];
 const insideRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 function buildTrees() {
   const jag = (g, k) => { const p = g.attributes.position, r = makeRng(3); const m = new Map();
@@ -159,9 +169,9 @@ function buildTrees() {
   const G = ['#5d8038', '#6b8c3e', '#4f7434', '#7a9645', '#567c3c'];
   let count = 0;
   const tree = (x, z, solid = true) => {
-    if (!occupancy.free(x, z) || onAsphalt(x, z, .7 * M)) return;
+    if (!occupancy.free(x, z) || onAsphalt(x, z, .7 * M, !occupancy.young)) return;
     const s = .75 + rng() * .6, yaw = rng() * 6.3, poplar = rng() < .2; count++;
-    if (clearings.some(q => insideRing(q, x, z)) || YOP.inside(x, z)) { pick(G); return; }
+    if (clearings.some(q => insideRing(q, x, z)) || YOP.inside(x, z) || !occupancy.young && occupancy.taken(x, z)) { pick(G); return; }
     if (poplar) {
       const h = 13 * s;
       putInstance('trunk', mat4(x, 0, z, .42 * M, h * .4 * M, .42 * M), '#a79a80');
@@ -173,7 +183,7 @@ function buildTrees() {
     }
     if (solid) addCollider(x, z, .5 * M, .5 * M, 0, -.1, 2.4 * M, 'thin');
   };
-  for (const g of MAP.greens) {                  // bog'lar
+  const parks = list => { for (const g of list) {  // bog'lar
     if (g[0] === 2) continue;
     const ring = unpack(g, 1), xs = ring.map(p => p[0]), zs = ring.map(p => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
@@ -182,10 +192,10 @@ function buildTrees() {
       const x = lerp(x0, x1, rng()), z = lerp(z0, z1, rng()); let inside = false;
       for (let a = 0, b = ring.length - 1; a < ring.length; b = a++)
         if ((zs[a] > z) !== (zs[b] > z) && x < (xs[b] - xs[a]) * (z - zs[a]) / (zs[b] - zs[a]) + xs[a]) inside = !inside;
-      if (inside) tree(x, z, Math.max(Math.abs(x), Math.abs(z)) < 505);
+      if (inside) tree(x, z, within(x, z, -5));
     }
-  }
-  for (const r of ROADS) {                       // ko'cha bo'yi qatorlari
+  } };
+  const rows = list => { for (const r of list) {   // ko'cha bo'yi qatorlari
     if (r.cls > 3) continue;
     const off = (r.w / 2 + r.type.sw + 1.1) * M; let next = 2;
     for (let i = 0, run = 0; i < r.pts.length - 1; i++) {
@@ -195,9 +205,12 @@ function buildTrees() {
       }
       run += L;
     }
-  }
+  } };
+  parks(MAP.greens.slice(0, OLD.greens)); rows(ROADS.filter(r => !r.young));
   for (let i = 0; i < 5200; i++) tree((rng() - .5) * 1240, (rng() - .5) * 1240);   // hovlilar
-  return count;
+  occupancy.young = true;
+  withDice(33, () => { parks(MAP.greens.slice(OLD.greens)); rows(ROADS.filter(r => r.young)); for (let i = 0; i < 1100; i++) { const [a, b, c, d] = CITY_CONFIG.areas[1]; tree(lerp(a, b, rng()), lerp(c, d, rng())); } for (let i = 0; i < 3700; i++) { const x = lerp(-1000, -100, rng()), z = lerp(-960, 150, rng()); if (Math.max(Math.abs(x), Math.abs(z)) > 620) tree(x, z, within(x, z, -5)); } });
+  occupancy.young = false; return count;
 }
 
 function buildLamps() {
@@ -219,7 +232,7 @@ function buildLamps() {
       for (; next < run + L; next += 32 * M) {
         if (!r.oneway) side = -side;                     // bir tomonlamada o'ng chetda
         let k = next - run, x, z; for (const e of [0, -2, 2, -4, 4, -6, 6, -8, 8]) { const t = clamp(k + e, 0, L); x = a[0] + dx * t - dz * off * side; z = a[1] + dz * t + dx * off * side; if (!blocks(x, z)) break; }
-        if (blocks(x, z) || Math.max(Math.abs(x), Math.abs(z)) > 560 || groundAt(x, z, 0) < 0 || onAsphalt(x, z, .5 * M)) continue;
+        if (blocks(x, z) || !within(x, z, -60) || groundAt(x, z, 0) < 0 || onAsphalt(x, z, .5 * M)) continue;
         putInstance('lamp', mat4(x, 0, z, 1, 1, 1, 0, Math.atan2(-dx * side, -dz * side)), '#eef0ea', { mat: 'lamp' });
         addCollider(x, z, .4 * M, .4 * M, 0, -.1, 8 * M, 'thin');
       }

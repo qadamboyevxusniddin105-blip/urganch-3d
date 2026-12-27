@@ -1,6 +1,6 @@
 # Urganch: ochiq dunyo
 
-Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js, o'yin bitta `index.html` faylda. Kodi `src/` papkasida mavzular bo'yicha ajratilgan.
+Urganch markazining (2,8 × 2,8 km) va unga g'arbdan tutash mahallaning (UrDU, Darital, Dehqon bozori) brauzerda ishlaydigan 3D prototipi. Three.js, o'yin bitta `index.html` faylda. Kodi `src/` papkasida mavzular bo'yicha ajratilgan.
 
 ## Ishga tushirish
 
@@ -62,6 +62,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `11-qahramon-modeli`, `12-qahramon` | qahramonning ko'rinishi; yurish, urish, mashinaga chiqish |
 | `13-mashina-modellari`, `14-mashina` | BYD va Damas; haydash fizikasi |
 | `15-markaz` … `20-koprik` | suratga qarab qurilgan joylar: markaz, kanal, maydon, vokzal, Al-Xorazmiy, ko'prik |
+| `20b-tibbiyot`, `20c-mahalla` | tibbiyot instituti; g'arbiy mahalladagi peshlavhalar, masjid, bozor rastalari |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
@@ -115,7 +116,7 @@ Ko'chalarda haydovchili mashinalar (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico v
 
 Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalar ham suratlarga qarab yasalgan: shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
 
-16 ta katta chorrahada suratdagidek Г shaklli svetofor turadi: ikki chiroq, orasida sekund sanagichi, kameralar va ustunda kesuvchi ko'chaga qaragan yon chiroq. Ro'yxati `CITY_CONFIG.signals` da: `x`, `z` — markaz, `r` — shu doiradagi tugunlar bitta chorraha, `green` — yashil soniyalari (ikkita son — ikki ko'cha navbat bilan, to'rtta son — har tomon alohida). Ustun, zebra va to'xtash chizig'i o'zi joylashadi; ko'rinishi `gantryModel()` da.
+21 ta katta chorrahada suratdagidek Г shaklli svetofor turadi: ikki chiroq, orasida sekund sanagichi, kameralar va ustunda kesuvchi ko'chaga qaragan yon chiroq. Ro'yxati `CITY_CONFIG.signals` da: `x`, `z` — markaz, `r` — shu doiradagi tugunlar bitta chorraha, `green` — yashil soniyalari (ikkita son — ikki ko'cha navbat bilan, to'rtta son — har tomon alohida). Ustun, zebra va to'xtash chizig'i o'zi joylashadi; ko'rinishi `gantryModel()` da.
 
 ## Mashina olish va mushtlashish
 
@@ -165,6 +166,14 @@ trotuar yo'q va piyodalar ko'chaning narigi yonidan yuradi.
 ### Manguberdi maydoni va tunnel
 
 Haykal (qoya bilan 25 m), gilam naqshli sahn, yoy xiyobonlar, kesilgan butalar, pavilyonlar, ko'cha o'rtasidagi sharli panjara va oq gumbaz `CITY_CONFIG.square` ichidagi o'lchamlardan quriladi. Oq gumbazning joyi suratga qarab taxminan olingan. Tunnel devorida plitka, sariq-qora bamper, qaytargichlar, tepasida bayroqlar bor.
+
+### Tibbiyot instituti
+
+O'rni va izi xaritadan, ko'rinishi va balandliklari bitta suratdan hisoblangan: olti qator oynali asosiy bino, tomdagi panjarali minora, ikki yon pavilyon va o'rtadagi yoy shaklli shisha soyabon. O'lchamlar metrda, `buildTibbiyot()` ichida. Suratda ko'rinmaydigan orqa tomoni taxminiy.
+
+### G'arbiy mahalla
+
+O'yin maydoni ikki to'rtburchakdan iborat, ular `CITY_CONFIG.areas` da. Yangi mahallaning ko'chalari, uylari, maysalari va ikki stadioni `src/malumot/xarita.json` ichidagi `yangi` bo'limida, eski shahar ma'lumotidan alohida turadi. Ko'cha va binolarning o'rni xaritadan. Peshlavhalar, Ko'zli ota masjidining gumbazi va minorasi, BYD saloni va bozor rastalarining ko'rinishi taxminiy, ular `buildMahalla()` da.
 
 ## Xarita ma'lumoti
 

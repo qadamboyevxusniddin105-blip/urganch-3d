@@ -72,7 +72,7 @@ class Player {
     const v = Math.hypot(this.vel.x, this.vel.z), n = Math.max(1, Math.ceil(v * M * dt / .08)); this.speed = v;                                      // tez yugurganda yupqa devordan o'tib ketmaydi
     if (v > .25) this.heading += wrap(Math.atan2(this.vel.x, this.vel.z) - this.heading) * (1 - Math.exp(-(this.air ? 5 : 13) * dt));
     for (let i = 0; i < n; i++) {
-      const nx = clamp(P.x + this.vel.x * M * dt / n, -498, 498), nz = clamp(P.z + this.vel.z * M * dt / n, -498, 498);
+      const [nx, nz] = hold(P.x + this.vel.x * M * dt / n, P.z + this.vel.z * M * dt / n, 2);
       const w = pushFromCars(nx, nz, this.radius, P.y), p = pushOut(w.x, w.z, this.radius, P.y + .3 * M, P.y + 1.7 * M);
       if (p.hit) { const d = this.vel.x * p.nx + this.vel.z * p.nz; if (d < 0) { this.vel.x -= p.nx * d; this.vel.z -= p.nz * d; } }
       P.x = p.x; P.z = p.z;

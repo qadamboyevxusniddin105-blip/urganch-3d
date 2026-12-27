@@ -97,15 +97,15 @@ const foliage = (() => {
 /* Maysa: panjara tugunlari kamera oldida suriladi, o'rni va bo'yi shaderda tanlanadi. Qayerda o'sishi niqobda:
    0 — tuproq (siyrak quruq o't), 1 — o'rilgan maysa, 2 — bog' o'ti, 3 — hech narsa */
 const meadow = (() => {
-  const S = 2, HALF = 620, N = HALF * 2 * S, [RAD, STEP] = quality.grass, map = RAD ? new Uint8Array(N * N) : null, uniforms = { uC: { value: new THREE.Vector2() }, uT: null, uMap: { value: null } }, dir = new THREE.Vector3(); let mesh = null;
+  const S = 2, X0 = -860, Z0 = -800, N = (620 - X0) * S, H = (620 - Z0) * S, [RAD, STEP] = quality.grass, map = RAD ? new Uint8Array(N * H) : null, uniforms = { uC: { value: new THREE.Vector2() }, uT: null, uMap: { value: null } }, dir = new THREE.Vector3(); let mesh = null;
   return {
     live: true,
     /* Uchburchaklarni niqobga bo'yash */
     paint(layer, code) {
-      if (!map) return; const P = layer.pos, q = v => (v + HALF) * S - .5;
+      if (!map) return; const P = layer.pos, q = v => (v - X0) * S - .5, p = v => (v - Z0) * S - .5;
       for (let i = 0; i < P.length; i += 9) {
-        const ax = q(P[i]), ay = q(P[i + 2]), bx = q(P[i + 3]), by = q(P[i + 5]), cx = q(P[i + 6]), cy = q(P[i + 8]), D = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (Math.abs(D) < 1e-9) continue;
-        const y1 = Math.min(N - 1, Math.floor(Math.max(ay, by, cy)));
+        const ax = q(P[i]), ay = p(P[i + 2]), bx = q(P[i + 3]), by = p(P[i + 5]), cx = q(P[i + 6]), cy = p(P[i + 8]), D = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (Math.abs(D) < 1e-9) continue;
+        const y1 = Math.min(H - 1, Math.floor(Math.max(ay, by, cy)));
         for (let y = Math.max(0, Math.ceil(Math.min(ay, by, cy))); y <= y1; y++) {
           let l = 1e9, r = -1e9; const E = (x0, y0, x1, y1) => { if (y0 > y === y1 > y) return; const x = x0 + (x1 - x0) * (y - y0) / (y1 - y0); if (x < l) l = x; if (x > r) r = x; }; E(ax, ay, bx, by); E(bx, by, cx, cy); E(cx, cy, ax, ay);
           if (l <= r && r >= 0 && l < N) map.fill(code, y * N + Math.max(0, Math.ceil(l)), y * N + Math.min(N - 1, Math.floor(r)) + 1);
@@ -114,7 +114,7 @@ const meadow = (() => {
     },
     ready() {
       if (!map) return;
-      const tex = new THREE.DataTexture(map, N, N, THREE.RedFormat); tex.unpackAlignment = 1; tex.needsUpdate = true; uniforms.uMap.value = tex; uniforms.uT = waterTime;
+      const tex = new THREE.DataTexture(map, N, H, THREE.RedFormat); tex.unpackAlignment = 1; tex.needsUpdate = true; uniforms.uMap.value = tex; uniforms.uT = waterTime;
       const g = new THREE.InstancedBufferGeometry(), P = [], I = [], r = makeRng(9);      // bir tup: to'rtta tig', tubi keng
       for (let i = 0; i < 5; i++) { const a = i * 1.33 + r(), c = Math.cos(a), s = Math.sin(a), o = .06 + r() * .20, w = .045, h = .70 + r() * .5, l = .14 + r() * .34; P.push(c * o - s * w, 0, s * o + c * w, c * o + s * w, 0, s * o - c * w, c * (o + l), h, s * (o + l)); }
       const K = Math.ceil(RAD / STEP), dots = []; for (let i = -K; i <= K; i++) for (let j = -K; j <= K; j++) if (i * i + j * j <= K * K) dots.push([i, j]); dots.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
@@ -128,8 +128,8 @@ const meadow = (() => {
           float land(ivec2 p){ return texelFetch(uMap, p, 0).r * 255.; }`)
           .replace('#include <begin_vertex>', `
           vec2 cell = floor(uC / ${STEP.toFixed(3)}) + aCell; vec4 h = h4(cell + 4096.); vec2 at = (cell + .5 + (h.xy - .5) * .95) * ${STEP.toFixed(3)};
-          vec2 q = (at + ${HALF}.) * ${S}.; ivec2 t = ivec2(q); float k = 3.;
-          if (all(greaterThan(t, ivec2(1))) && all(lessThan(t, ivec2(${N - 2})))) { ivec2 e = ivec2(sign(fract(q) - .5)); k = land(t); if (land(t + ivec2(e.x, 0)) != k || land(t + ivec2(0, e.y)) != k || land(t + e) != k) k = 3.; }
+          vec2 q = (at + vec2(${-X0}., ${-Z0}.)) * ${S}.; ivec2 t = ivec2(q); float k = 3.;
+          if (all(greaterThan(t, ivec2(1))) && all(lessThan(t, ivec2(${N - 2}, ${H - 2})))) { ivec2 e = ivec2(sign(fract(q) - .5)); k = land(t); if (land(t + ivec2(e.x, 0)) != k || land(t + ivec2(0, e.y)) != k || land(t + e) != k) k = 3.; }
           float far = distance(at, uC) / ${RAD.toFixed(1)}, size = k > 2.5 ? 0. : k < .5 ? step(.92, h.z) * (.42 + h.w * .5) : k < 1.5 ? .34 + h.w * .22 : .40 + h.w * h.w * .55;
           size *= 1. - smoothstep(.70, 1., far + h.x * .12); float a = h.z * 6.283, sw = sin(uT * 1.6 + at.x * 1.7 + at.y * 1.1) * .09 + sin(uT * 3.1 + at.x * 4.) * .03;
           mat2 rot = mat2(cos(a), sin(a), -sin(a), cos(a)); vec3 b = position; b.xz = rot * b.xz; b.xz += sw * b.y * b.y;

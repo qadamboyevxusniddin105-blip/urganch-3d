@@ -84,7 +84,7 @@ function buildTraffic() {
     return false;
   }
   {
-    const own = n => SIGNALS.find(J => n.cars > 2 && Math.hypot(n.x - J.x, n.z - J.z) < J.r), big = n => own(n) || !SIGNALS.some(J => Math.hypot(n.x - J.x, n.z - J.z) < J.r + 9) && n.ends.filter(([l]) => l.cls <= 2).length >= 3 && Math.max(Math.abs(n.x), Math.abs(n.z)) < 495 && !CITY_CONFIG.roundabouts.some(q => Math.hypot(n.x - q.x, n.z - q.z) < q.r + 9);
+    const own = n => SIGNALS.find(J => n.cars > 2 && Math.hypot(n.x - J.x, n.z - J.z) < J.r), big = n => own(n) || !SIGNALS.some(J => Math.hypot(n.x - J.x, n.z - J.z) < J.r + 9) && n.ends.filter(([l]) => l.cls <= 2).length >= 3 && within(n.x, n.z, 5) && !CITY_CONFIG.roundabouts.some(q => Math.hypot(n.x - q.x, n.z - q.z) < q.r + 9);
     for (const n of nodes) {
       if (n.cluster >= 0 || !big(n)) continue;
       const c = { id: clusters.length, nodes: [], phase: 0, state: -1, J: own(n), green: own(n)?.green ?? [9, 9] }, stack = c.J ? nodes.filter(m => own(m) === c.J) : [n]; for (const m of stack) m.cluster = c.id; clusters.push(c);
@@ -200,7 +200,7 @@ function buildTraffic() {
       if (h !== undefined && Math.abs(wrap(b.h0 - h)) > 2.2) k *= .02;
       if (n > 1 && (t > .6 && lane === 0 || t < -.6 && lane === n - 1)) k *= .08;
       if (b.to.out.length < 2 && b.to.cars < 2) k *= .03;
-      if (Math.max(Math.abs(b.to.x), Math.abs(b.to.z)) > 494) k *= .02;
+      if (!within(b.to.x, b.to.z, 6)) k *= .02;
       s += k; w.push(s);
     }
     const b = s > 0 ? choose(list, w) : list.find(b => b.link === a.link); if (!b) return null;
@@ -224,7 +224,7 @@ function buildTraffic() {
     if (!near.arcs.length) return false;
     for (let i = 0; i < 12; i++) {
       const a = choose(near.arcs, near.aw), lane = (R() * a.lanes) | 0, t = laneTrack(a, lane), s = R() * t.len; onTrack(t, s, q);
-      const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[2] || Math.max(Math.abs(q.x), Math.abs(q.z)) > 494 || !open && d < quality.npc[2] * .72 && seen(q.x, q.z, 3)) continue;
+      const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[2] || !within(q.x, q.z, 6) || !open && d < quality.npc[2] * .72 && seen(q.x, q.z, 3)) continue;
       dressCar(n); if (n.k.bus && a.link.cls > 2) continue;
       let ok = Math.hypot(q.x - me.x, q.z - me.z) > (open ? 4.5 : 9); for (const o of npc) if (o !== n && o.live && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < o.hl + n.hl + (open ? .7 : 2.4)) { ok = false; break; }
       for (const o of own) if (Math.hypot(o.x - q.x, o.z - q.z) < 4.2) ok = false;
@@ -363,7 +363,7 @@ function buildTraffic() {
       const l = choose(near.links, near.lw); let g = null;
       if (l.weight) { const a = R() * 6.3, d = Math.sqrt(R()) * l.r; q.x = l.x + Math.cos(a) * d; q.z = l.z + Math.sin(a) * d; if (!openAt(q.x, q.z, l.up)) continue; }
       else { p.ts = R() < .5 ? 1 : -1; p.off = undefined; g = { link: l, dir: R() < .5 ? 1 : -1, cross: false }; if (bank(l) === g.dir * p.ts) p.ts = -p.ts; g.t = footTrack(l, g.dir, p.ts); p.s = R() * g.t.len; onTrack(g.t, p.s, q); }
-      const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[3] || !open && d < quality.npc[3] * .7 && seen(q.x, q.z, 1) || Math.hypot(q.x - me.x, q.z - me.z) < 1.2 || Math.max(Math.abs(q.x), Math.abs(q.z)) > 496) continue;
+      const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[3] || !open && d < quality.npc[3] * .7 && seen(q.x, q.z, 1) || Math.hypot(q.x - me.x, q.z - me.z) < 1.2 || !within(q.x, q.z, 4)) continue;
       if (!playing && dist(q, CITY_CONFIG.spawn.player) < 3.2) continue;
       const kid = R() < .13, kind = R() < .47 ? 1 : R() < .16 ? 2 : 0;
       Object.assign(p, { live: true, zone: g ? null : l, segs: g ? [g] : null, x: q.x, z: q.z, y: 0, s: g ? p.s : 0, jit: (R() * 2 - 1), v: 0, v0: (kid ? 1.5 : kind === 2 ? .85 : 1.15) + R() * .5, ph: R() * 6.3, h: R() * 6.3, sc: M * (kid ? .66 + R() * .1 : kind === 1 ? .92 + R() * .07 : .97 + R() * .08), kind: kid && kind === 2 ? 0 : kind, kid, act: null, hp: undefined, brave: undefined,
@@ -462,7 +462,7 @@ function buildTraffic() {
   function begin(p, s, more) { if (!p.act) fresh(p); p.act = { s, t: 0, ...more }; p.road = true; p.flee = 0; p.kx = p.kz = 0; p.hw = p.hl = .22 * M; }
   function settle(p) { p.act = null; p.road = false; p.segs = null; p.zone = { x: p.x, z: p.z, r: 7 }; p.tx = p.x; p.tz = p.z; p.kx = p.kz = 0; p.face = null; p.rest = 1 + R() * 2; }
   function shove(p, vx, vz, dt) {                  // erkin yurish: devor, mashina va suvga kirmaydi
-    const w = pushFromCars(p.x + vx * M * dt, p.z + vz * M * dt, .1, p.y), o = pushOut(w.x, w.z, .1, p.y + .3 * M, p.y + 1.7 * M), bad = YOP.inside(o.x, o.z) || VOKZAL.pool(o.x, o.z) || Math.max(Math.abs(o.x), Math.abs(o.z)) > 497;
+    const w = pushFromCars(p.x + vx * M * dt, p.z + vz * M * dt, .1, p.y), o = pushOut(w.x, w.z, .1, p.y + .3 * M, p.y + 1.7 * M), bad = YOP.inside(o.x, o.z) || VOKZAL.pool(o.x, o.z) || !within(o.x, o.z, 3);
     const hit = o.hit || bad; if (!bad) { p.x = o.x; p.z = o.z; } p.y = raisedAt(p.x, p.z) || groundAt(p.x, p.z, p.y); return hit;
   }
   const crew = () => peds.reduce((n, p) => n + (p.live && p.act?.s === 'foe'), 0);
