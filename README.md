@@ -82,6 +82,10 @@ O'rni xaritadan, o'lchamlari ikki suratdan hisoblangan: to'qqiz zinali doira sup
 
 Bino izi xaritadan, ko'rinishi ikki suratdan: ko'k oynali qanotlar, naqshli peshtoq, tomida "VOKZAL" va "URGANCH" harflari. Oldida zinapoya, rampa, oq to'siq, sakkiz qirrali granit favvora, burama archalar, skameykalar va uch sharli chiroqlar bor. O'lchamlar va buyumlar joyi `VOKZAL` ichida, binoning o'zi `buildVokzal()` da. Suratda ko'rinmagan orqa va yon tomonlar taxminan qilingan.
 
+### Yangiariq ko'prigi
+
+Yangiariq ko'chasining temir yo'l ustidan o'tadigan ko'prigi. O'rni va yo'nalishi xaritadan, ko'rinishi to'rtta ko'cha suratidan: 4 polosa, oq beton to'siqlar, tor yo'laklar, naqshli temir panjara va bir yelkali baland chiroqlar. Eng baland joyi yerdan 7,6 m, uzunligi 360 m, bu ikki o'lcham taxminiy. Ustidan mashina va piyodalar, tagidan temir yo'l bilan ikkita ko'cha o'tadi. Shakli `CITY_CONFIG.overpass` va `OTP` ichida, modeli `buildOverpass()` da, relslar atrofidagi ustun, sim, devor va furalar `buildRailYard()` da. Ko'prik tagi va ustunlari suratda ko'rinmaydi, taxminan qilingan.
+
 ### Qirg'iz yop
 
 Islom Karimov ko'chasining ikki yo'li orasidagi ariq suratdagidek: oq bordyur ustida sharli past panjara, tuproq nishab,
