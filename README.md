@@ -14,9 +14,11 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Probel | sakrash; mashinada qo'l tormozi (drift) |
 | C | yerga o'tirish / turish |
 | F | mashina eshigini ochib o'tirish / tushish |
+| E | mashina signali |
 | M | katta xarita, yo'l ko'rsatkich |
 | G | grafika rejimi: Yengil / Tez / O'rtacha / Chiroyli |
 | Esc | menyu, o'yin to'xtab turadi |
+| O | ovozni o'chirish / yoqish |
 | H | yordamni yashirish |
 
 ### Telefonda
@@ -27,6 +29,7 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Yugurish, Sakrash, O'tirish | piyoda yurganda chiqadi, Yugurish bosilsa yoqilib turadi |
 | Ekranning o'ngi | kamerani burish |
 | Gaz, Tormoz, Drift | mashinada chiqadi, Tormoz to'xtagach orqaga yuradi |
+| Signal | mashinada chiqadi, bosib turilsa chalinadi |
 | BYDga (Damasga) o'tirish / Tushish | mashina yonida chiqadi |
 | Kichik xarita | bosilsa, katta xarita va yo'l ko'rsatkich |
 | ☰ (o'ng yuqorida) | menyu, o'yin to'xtab turadi |
@@ -71,6 +74,23 @@ Ko'chalarda haydovchili mashinalar (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico v
 Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada yuradi, svetoforda to'xtaydi, burilishda yo'l beradi va joyida turgan to'siqni aylanib o'tadi. Piyodalar mashina kelayotganda chetga qochadi. Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalar ham suratlarga qarab yasalgan: shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
 
 16 ta katta chorrahada suratdagidek Г shaklli svetofor turadi: ikki chiroq, orasida sekund sanagichi, kameralar va ustunda kesuvchi ko'chaga qaragan yon chiroq. Ro'yxati `CITY_CONFIG.signals` da: `x`, `z` — markaz, `r` — shu doiradagi tugunlar bitta chorraha, `green` — yashil soniyalari (ikkita son — ikki ko'cha navbat bilan, to'rtta son — har tomon alohida). Ustun, zebra va to'xtash chizig'i o'zi joylashadi; ko'rinishi `gantryModel()` da.
+
+## Ovoz
+
+Brauzer ovozga birinchi bosishdan keyin ruxsat beradi, shuning uchun menyuni bir marta bosguncha o'yin jim turadi. Menyudagi "Ovoz" bandida o'yin ovozi va menyu musiqasi alohida sozlanadi, tanlov saqlanadi. O'yin to'xtab turganda, oyna yashirilganda va O bosilganda ovoz ham to'xtaydi.
+
+Kod `index.html` ichida, "14. ovoz" bo'limida, ikki qismdan iborat:
+
+- `tovush` motor, signal, starter, shamol va menyu kuyini hisoblab yasaydi. Kuy shu o'yin uchun yozilgan. Damasda uch silindrli motor va besh pog'onali uzatma, BYDda yumshoqroq motor va elektr yurgizgich ohangi eshitiladi.
+- `ovoz` ularni o'yinga bog'laydi: motor aylanishi tezlik va gazga, shina chiyillashi yon sirpanishga, zarba kuchi to'qnashuvga qarab o'zgaradi. Atrofdagi eng yaqin 3–8 ta mashina (rejimga qarab) alohida eshitiladi, yo'lini to'sib tursangiz, signal chaladi. Tunnelda aks-sado bor.
+
+Qadam, eshik, zarba, shina, qush, suv, olomon va shahar shovqini yozib olingan tovushlar, hammasi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/):
+
+- [Kenney](https://kenney.nl): Impact Sounds, RPG Audio, Interface Sounds
+- [OpenGameArt](https://opengameart.org): 68 Workshop Sounds, Crowd shouting/speaking ambience, Forest Bird Sounds, Bird Chirping Sounds, 40 CC0 Water/Splash/Slime SFX va boshqa CC0 to'plamlar
+- [Freesound](https://freesound.org), [FSD50K](https://zenodo.org/records/4060432) orqali: 378258, 233558, 406110
+
+Ular [game-sound-effects](https://www.npmjs.com/package/game-sound-effects) paketidan olindi, kesildi va mp3 holida sahifaga joylandi (`#ovoz-data`).
 
 ## Suratga qarab qurilgan joylar
 
