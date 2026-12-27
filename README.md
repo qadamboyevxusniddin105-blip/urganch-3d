@@ -77,7 +77,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 
 ## Menyu
 
-Bosh menyu rasmli: fonda Urganch siluetlari, o'ngda o'yin qahramoni Sardor, chapda ro'yxat. Hammasi sahifa ichidagi SVG, alohida rasm yuklanmaydi. Bandlar sichqoncha, barmoq yoki strelkalar va Enter bilan tanlanadi, Esc orqaga qaytaradi. Menyu ochiq turganda shahar chizilmaydi, batareya va protsessor bo'sh turadi.
+Bosh menyu rasmli: fonda Urganch siluetlari, chapda ro'yxat. Hammasi sahifa ichidagi SVG, alohida rasm yuklanmaydi. Bandlar sichqoncha, barmoq yoki strelkalar va Enter bilan tanlanadi, Esc orqaga qaytaradi. Menyu ochiq turganda shahar chizilmaydi, batareya va protsessor bo'sh turadi.
 
 ## Grafika rejimlari
 
