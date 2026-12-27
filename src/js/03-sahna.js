@@ -6,13 +6,40 @@ const canvas = document.getElementById('game');
 /* Videokarta va xotiraga qarab rejim tanlanadi; foydalanuvchi tanlovi (yoki ?sifat=tez) ustun turadi */
 const gpuInfo = g => {
   const x = g?.getExtension('WEBGL_debug_renderer_info'), name = g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '';
-  return { name, software: /swiftshader|llvmpipe|basic render|software/i.test(name), weak: /intel.*\bu?hd graphics|mali|adreno|powervr/i.test(name), strong: /geforce|nvidia|rtx|gtx|quadro|radeon (rx|pro)|arc\W+a\d|apple m\d/i.test(name) };
+  return { name, software: /swiftshader|llvmpipe|basic render|software/i.test(name), weak: /intel.*\bu?hd graphics|radeon(\(tm\))? (vega \d+ |r\d )?graphics|mali|adreno|powervr/i.test(name), strong: /geforce|nvidia|rtx|gtx|quadro|radeon (rx|pro)|arc\W+a\d|apple m\d/i.test(name) };
 };
 const PHONE = matchMedia('(hover:none) and (pointer:coarse)').matches;
 if (PHONE) for (const k in CITY_CONFIG.phone) Object.assign(CITY_CONFIG.quality[k], CITY_CONFIG.phone[k]);
 const TIERS = Object.keys(CITY_CONFIG.quality);
 const saved = { get() { try { return localStorage.getItem('urganch-grafika'); } catch { return null; } }, set(v) { try { localStorage.setItem('urganch-grafika', v); } catch { /* ramkada xotira yopiq bo'lishi mumkin */ } } };
-const chosen = [new URLSearchParams(location.search).get('sifat'), saved.get()].find(t => TIERS.includes(t));
+/* Himoya: videokarta to'xtagan bo'lsa (odatda drayver xatosi), keyingi safar o'yin eng yengil holatda va shoshmasdan ochiladi.
+   Chrome bitta to'xtashni kechiradi, 2 daqiqada ikkinchisi bo'lsa saytga WebGL'ni yopadi. Blok muddati tugaganda yoki
+   sahifani foydalanuvchining o'zi yangilaganda (F5) ochiladi; location.reload() uni ochmaydi.
+   at — to'xtagan vaqtlar, log — qaysi bosqichda, n — nechta (menyuda rejim tanlansa, hammasi o'chadi) */
+const guard = {
+  at: [], log: [], n: 0, step: 'ochilish',
+  read() { try { const s = JSON.parse(localStorage.getItem('urganch-himoya')); if (Array.isArray(s?.at) && Array.isArray(s.log)) Object.assign(this, { at: s.at, log: s.log, n: +s.n || 0 }); } catch { /* xotira yopiq */ } this.level = Math.min(2, this.n); return this; },
+  write() { try { if (this.at.length) localStorage.setItem('urganch-himoya', JSON.stringify({ at: this.at, log: this.log, n: this.n })); else localStorage.removeItem('urganch-himoya'); } catch { /* xotira yopiq */ } },
+  add() { this.at = [...this.at, Date.now()].slice(-3); this.log = [...this.log, `${this.step}, ${Math.round(performance.now() / 1000)} s`].slice(-3); if (!document.hidden) this.n++; this.write(); },
+  clear() { this.at = this.log = []; this.n = 0; this.write(); },
+  wait() { return Math.max(0, (this.at.at(-2) ?? 0) + 122000 - Date.now()); },      // blok ochilishigacha, ms
+}.read();
+if (guard.level) Object.assign(CITY_CONFIG.quality.yengil, CITY_CONFIG.guarded[guard.level - 1]);
+/* Xabar oynasi. wait bo'lsa, tugma vaqtni sanaydi va muddat tugagach sahifa o'zi ochiladi */
+const lostBox = {
+  show(text, button = false, name = '', label = '') {
+    const $ = id => document.getElementById(id), b = $('reload'); clearInterval(this.timer); $('lostText').textContent = text; $('lost').hidden = false; b.hidden = !button; b.disabled = false; b.textContent = 'Qayta ochish';
+    $('lostInfo').textContent = [name, label, ...guard.log.map((s, i) => `${i + 1}) ${s}`), `${navigator.deviceMemory ?? '?'} GB`].filter(Boolean).join(' · ');
+    if (button && guard.wait()) { b.disabled = true; const tick = () => { const s = Math.ceil(guard.wait() / 1000); if (!s) return location.reload(); b.textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')} dan keyin o'zi ochiladi`; }; tick(); this.timer = setInterval(tick, 500); }
+  },
+  blocked(name, label) {
+    const maker = /direct3d|d3d/i.test(name) && name.match(/amd|nvidia|intel/i)?.[0].toUpperCase();
+    this.show(`Brauzer himoya uchun o'yinni 2 daqiqaga to'xtatib qo'ydi. Kutmaslik uchun ${PHONE ? 'brauzer menyusidan sahifani yangilang' : 'klaviaturada F5 ni bosing'}.${maker ? ` Takrorlanaversa, ${maker} videokarta drayverini yangilang.` : ''}`, true, name, label);
+  },
+  hide() { clearInterval(this.timer); document.getElementById('lost').hidden = true; },
+};
+document.getElementById('reload').addEventListener('click', () => location.reload());
+const chosen = guard.level ? 'yengil' : [new URLSearchParams(location.search).get('sifat'), saved.get()].find(t => TIERS.includes(t));
 let tier = chosen ?? ((navigator.deviceMemory ?? 8) <= (PHONE ? 2 : 4) ? 'yengil' : (g => g.software ? 'yengil' : g.weak || PHONE ? 'tez' : g.strong ? 'chiroyli' : 'orta')(gpuInfo(document.createElement('canvas').getContext('webgl'))));
 let quality = CITY_CONFIG.quality[tier];
 const ANISO = quality.env ? 8 : 4;
@@ -27,8 +54,10 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
 new ResizeObserver(([e]) => { if (e.target.offsetHeight) document.getElementById('menu').style.setProperty('--ogoh', `${e.target.offsetHeight}px`); }).observe(document.getElementById('slow'));
 
 const renderer = (() => {
-  try { return new THREE.WebGLRenderer({ canvas, antialias: quality.aa, stencil: true, powerPreference: 'high-performance' }); }
+  let why = ''; canvas.addEventListener('webglcontextcreationerror', e => { why = e.statusMessage ?? ''; });
+  try { return new THREE.WebGLRenderer({ canvas, antialias: quality.aa, stencil: true, powerPreference: guard.level ? 'default' : 'high-performance' }); }
   catch (err) {
+    if (guard.wait() || /blocked/i.test(why)) { lostBox.blocked(''); window.menuFail('Videokarta ishlamayapti'); throw err; }
     const slow = document.getElementById('slow'); slow.hidden = false;
     slow.textContent = "Brauzer videokartani ishga tushira olmadi. Brauzerni to'liq yoping va qayta oching. Yordam bermasa, uning sozlamalarida, «Tizim» bo'limida grafik tezlashtirishni yoqing.";
     window.menuFail('Videokarta ishlamayapti'); throw err;

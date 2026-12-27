@@ -41,7 +41,7 @@ function applyQuality() {
   for (const b of document.querySelectorAll('#quality button')) b.setAttribute('aria-checked', b.dataset.q === tier);
 }
 function setTier(t) { tier = t; quality = CITY_CONFIG.quality[t]; saved.set(t); applyQuality(); }
-function nextTier() { setTier(TIERS[(TIERS.indexOf(tier) + 1) % TIERS.length]); hud.say(`Grafika: ${quality.label}`, 1.6); }
+function nextTier() { setTier(TIERS[(TIERS.indexOf(tier) + 1) % TIERS.length]); guard.clear(); hud.say(`Grafika: ${quality.label}`, 1.6); }
 
 /* "Tez" rejimda soya xaritasi har kadrda emas, nishon 3 birlik siljiganda yangilanadi (shahar qimirlamaydi) */
 const shadowAt = new THREE.Vector3(1e9, 0, 0);
@@ -63,31 +63,46 @@ const rich = quality.env;                         // materiallar turi sahifa och
 
 /* Shaderlar bittalab yig'iladi: hammasi birdan yig'ilsa, kuchsiz kompyuterda brauzer grafikani to'xtatib qo'yishi mumkin */
 async function warmUp(report = () => {}) {
+  const gl = renderer.getContext();
   const first = new Map(); let i = 0;
   scene.traverse(o => { if (o.material && !first.has(o.material)) first.set(o.material, o); });
   for (const o of first.values()) {
     if (gone.now) return;
-    report(++i / first.size); await Promise.race([renderer.compileAsync(o, camera, scene), new Promise(r => setTimeout(r, 8000))]);
+    guard.step = `shader ${++i}/${first.size} ${o.material.type?.replace(/^Mesh|Material$/g, '') ?? ''}`; report(i / first.size); await Promise.race([renderer.compileAsync(o, camera, scene), new Promise(r => setTimeout(r, 8000))]);
+    if (guard.level) { gl.finish(); await new Promise(r => setTimeout(r, 8)); }      // himoyada videokarta har qadamni tugatib oladi
   }
 }
 
-/* Videokarta to'xtab qolsa (xotira tugashi, drayver qayta yonishi): o'yin to'xtab turadi, "Yengil" rejimga
-   o'tadi va brauzer grafikani qaytarishi bilan shu joydan davom etadi */
-const gone = { now: false, count: 0, timer: 0 };
+/* Videokarta to'xtab qolsa (xotira tugashi, drayver qayta yonishi). Og'ir materiallar bilan ochilgan bo'lsa, sahifa himoyalangan
+   yengil holatda qayta ochiladi va o'yinchi turgan joyida qoladi; yengil bo'lsa, shu yerning o'zida davom etadi.
+   Ikkinchi to'xtashdan keyin brauzer grafikani qaytarmaydi: lostBox.blocked() */
+const gone = { now: false, count: 0, timer: 0, redo: false, loaded: false, heavy: quality.env || quality.aa, get reload() { return this.heavy && !this.aside; } };
+const RESUME = 'urganch-davom';
 canvas.addEventListener('webglcontextlost', e => {
-  e.preventDefault(); gone.now = true; gone.count++; ovoz.settle(); keys.clear();
-  const $ = id => document.getElementById(id), stage = playing ? "o'yinda" : $('go').disabled ? 'yuklashda' : 'menyuda';
-  $('lostInfo').textContent = [gpu.name, quality.label, stage, `${Math.round(performance.now() / 1000)} s`, `${navigator.deviceMemory ?? '?'} GB`, `${gone.count}-marta`].join(' · ');
-  $('lostText').textContent = "Qayta yoqilyapti, o'yin shu joydan davom etadi."; $('reload').hidden = true; $('lost').hidden = false;
-  saved.set('yengil'); clearTimeout(gone.timer);
-  gone.timer = setTimeout(() => { document.exitPointerLock?.(); $('reload').hidden = false; $('lostText').textContent = "Brauzer grafikani qaytarmadi. Boshqa tablarni yoping va sahifani yangilang. Yordam bermasa, brauzerni to'liq yopib qayta oching."; }, 6000);
+  e.preventDefault(); gone.now = true; gone.count++; gone.aside = document.hidden; ovoz.settle(); keys.clear();
+  guard.add(); saved.set('yengil'); clearTimeout(gone.timer); const about = [gpu.name, quality.label + (guard.level ? ' (himoya)' : '')];
+  if (guard.wait()) { document.exitPointerLock?.(); return lostBox.blocked(...about); }
+  lostBox.show(gone.reload ? "O'yin yengil holatda qayta ochilyapti, joyingiz saqlanadi." : "Qayta yoqilyapti, o'yin shu joydan davom etadi.", false, ...about);
+  gone.timer = setTimeout(() => { document.exitPointerLock?.(); lostBox.show(`Brauzer grafikani qaytarmadi. ${PHONE ? 'Sahifani' : 'F5 ni bosib, sahifani'} yangilang. Yordam bermasa, brauzerni to'liq yopib qayta oching.`, true, ...about); }, 8000);
 });
 canvas.addEventListener('webglcontextrestored', async () => {
-  clearTimeout(gone.timer); gone.now = false; ovoz.settle();
-  setTier('yengil'); buildEnv(); gone.paused = true; await warmUp(); gone.paused = false; for (const c of cullables) c.ready = false;
-  if (!gone.now) document.getElementById('lost').hidden = true;
+  clearTimeout(gone.timer); gone.now = false;
+  if (gone.reload) {
+    const at = driving ? car : player;
+    if (gameMenu.begun && Math.abs(at.pos.y) < .3) try { sessionStorage.setItem(RESUME, JSON.stringify({ x: at.pos.x, z: at.pos.z, yaw: (driving ? car.heading : input.yaw) / DEG, car: driving })); } catch { /* xotira yopiq */ }
+    return location.reload();
+  }
+  ovoz.settle(); setTier('yengil'); if (SKY.value) buildEnv();
+  if (!gone.loaded) { gone.redo = true; return lostBox.hide(); }      // yuklash davom etadi, shaderlar boshidan yig'iladi
+  gone.paused = true; await warmUp(); gone.paused = false; for (const c of cullables) c.ready = false;
+  if (!gone.now) lostBox.hide();
 });
+/* Qayta ochilganda o'yinchi turgan joy (bir martalik) */
+function resumeSpot() {
+  try { const s = JSON.parse(sessionStorage.getItem(RESUME)); sessionStorage.removeItem(RESUME); return s && [s.x, s.z, s.yaw].every(Number.isFinite) ? s : null; } catch { return null; }
+}
 
+const frames = { menu: 0, play: 0 };
 function frame(ms) {
   requestAnimationFrame(frame);
   if (touch.on && ms - last < 10) return;         // 120 Hz ekranli telefonda batareya va qizishni tejash
@@ -95,14 +110,14 @@ function frame(ms) {
   if (gone.now || gone.paused || !playing && rig.still > 40) return;      // menyu ekranni to'liq yopadi: orqada shahar chizilmaydi
   const dt = Math.min(Math.max(raw, 0), 0.05);
   if (playing && hud.mapOpen) return hud.update(dt);      // xarita ochiq: o'yin kutib turadi
-  waterTime.value += dt;
+  waterTime.value += dt; guard.step = playing ? `o'yinda ${++frames.play}-kadr` : `menyuda ${++frames.menu}-kadr`;
   for (const f of animated) f(waterTime.value, dt);
   if (playing) { if (!driving || player.act) player.update(dt); for (const q of cars) q.update(dt, driving && q === car && !player.act); if (driving && !player.act) player.ride(dt, car); }
   else player.animate(dt, 0);
   updateCamera(dt); traffic.update(dt);
   updateShadow(); foliage.update(rig.target); meadow.update(playing);
   sky.position.copy(camera.position);
-  let fresh = 12;                                 // yangi bo'laklar videokartaga birdan emas, kadrma-kadr yuklanadi
+  const FRESH = guard.level ? 3 : 12; let fresh = FRESH;                                 // yangi bo'laklar videokartaga birdan emas, kadrma-kadr yuklanadi
   for (const c of cullables) {
     const d = Math.hypot(c.x - camera.position.x, c.z - camera.position.z);
     const near = d < Math.min(c.far, quality.view + 60);
@@ -110,7 +125,7 @@ function frame(ms) {
     c.mesh.visible = near && !!c.ready;
     if (c.lod) c.mesh.geometry = c.lod[d < quality.lod ? 0 : 1];
   }
-  if (playing) { nav.update(dt); hud.update(dt); if (raw < .5) watchFps(raw); ovoz.update(dt); } else rig.still = fresh < 12 ? 0 : rig.still + 1;      // start atrofi videokartaga yuklanib bo'lguncha
+  if (playing) { nav.update(dt); hud.update(dt); if (raw < .5) watchFps(raw); ovoz.update(dt); } else rig.still = fresh < FRESH ? 0 : rig.still + 1;      // start atrofi videokartaga yuklanib bo'lguncha
   renderer.render(scene, camera);
 }
 
@@ -125,7 +140,7 @@ const gameMenu = (() => {
   }
   function play() {
     if (go.disabled || playing || load.className) return;
-    if (!begun) setTimeout(() => { if (!nav.goal && !hud.mapOpen && !driving) hud.say(touch.on ? "Kichik xaritani bosing: joyni belgilasangiz, yo'l chizib beraman" : "M — xarita: joyni belgilasangiz, yo'l chizib beraman", 6); }, 2500);
+    if (!begun) setTimeout(() => { if (guard.level) hud.say("Videokarta to'xtagani uchun Yengil rejim yoqildi. Uni menyudagi Grafika bo'limida almashtirasiz", 7); else if (!nav.goal && !hud.mapOpen && !driving) hud.say(touch.on ? "Kichik xaritani bosing: joyni belgilasangiz, yo'l chizib beraman" : "M — xarita: joyni belgilasangiz, yo'l chizib beraman", 6); }, 2500);
     playing = begun = true; rig.still = 0; ovoz.ui('ha', .5); ovoz.scene('oyin'); document.body.classList.add('play'); root.classList.add('off'); go.blur(); canvas.focus(); if (touch.on) screenMode.enter(); else lockMouse();
   }
   function pause() {
@@ -134,7 +149,7 @@ const gameMenu = (() => {
   }
   list.forEach((b, i) => { b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(i); }); b.addEventListener('focus', () => pick(i)); b.addEventListener('click', () => { pick(i); if (b === go) play(); else show(b.dataset.oyna); }); });
   for (const b of root.querySelectorAll('.ort')) b.addEventListener('click', () => show(null));
-  $('quality').addEventListener('click', e => { const t = e.target.closest('[data-q]')?.dataset.q; if (!t) return; ovoz.ui('tanla', .4); setTier(t); if (!begun) rig.still = 0; });      // yangi sozlama uchun orqada bir necha kadr chiziladi
+  $('quality').addEventListener('click', e => { const t = e.target.closest('[data-q]')?.dataset.q; if (!t) return; ovoz.ui('tanla', .4); setTier(t); guard.clear(); if (!begun) rig.still = 0; });      // yangi sozlama uchun orqada bir necha kadr chiziladi
   addEventListener('keydown', e => {
     if (playing || e.ctrlKey || e.metaKey || e.altKey || !$('lost').hidden) return;
     const step = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code];
@@ -148,18 +163,17 @@ const gameMenu = (() => {
   // Esc sichqonchani qo'yib yuborsa yoki boshqa oynaga o'tilsa, o'yin to'xtab turadi
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) pause(); });
   return {
-    pause, play,
+    pause, play, get begun() { return begun; },
     status(text, share) { load.firstElementChild.textContent = text; load.style.setProperty('--foiz', `${Math.round(share * 100)}%`); },
-    ready() { load.hidden = true; go.disabled = false; go.textContent = 'Boshlash'; if (!open && at === 0) pick(0, !touch.on); },
+    ready(label = 'Boshlash') { load.hidden = true; go.disabled = false; go.textContent = label; if (!open && at === 0) pick(0, !touch.on); },
   };
 })();
 
 async function boot() {
-  let done = 0; const step = async (label, fn) => { gameMenu.status(label, ++done * .06); await new Promise(r => setTimeout(r, 20)); return fn(); };
+  let done = 0; const step = async (label, fn) => { guard.step = label.replace('…', ''); gameMenu.status(label, ++done * .06); await new Promise(r => setTimeout(r, 20)); return fn(); };
   await Promise.race([Promise.all([document.fonts.load('40px "Russo One"'), document.fonts.load('700 20px Rubik'), document.fonts.load('800 40px "Roboto Slab"')]).catch(() => {}), new Promise(r => setTimeout(r, 1800))]);
   applyQuality();
   if (gpu.software) document.getElementById('slow').hidden = false;
-  document.getElementById('reload').addEventListener('click', () => location.reload());
   await loadSky(); buildEnv();
 
   const tex = await step("Ko'chalar yotqizilmoqda…", buildRoadNetwork);
@@ -169,12 +183,13 @@ async function boot() {
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic);
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); hud.drawBase(); nav.ready(); });
-  const { spawn } = CITY_CONFIG;
-  car = new Car('byd', spawn.byd); new Car('damas', spawn.damas); player = new Player(spawn.player); player.animate(1, 0); input.yaw = spawn.player.yaw * DEG;
+  const { spawn } = CITY_CONFIG, back = resumeSpot();
+  car = new Car('byd', back?.car ? back : spawn.byd); new Car('damas', spawn.damas); player = new Player(spawn.player); player.animate(1, 0); input.yaw = spawn.player.yaw * DEG;
+  if (back) { const [x, z] = back.car ? car.world(car.spec.halfW + .8, 0) : [back.x, back.z]; player.pos.set(x, 0, z); input.yaw = back.yaw * DEG; }
   for (const r of [player.root, ...cars.map(q => q.root)]) r.traverse(o => { if (o.castShadow) { o.userData.live = true; o.castShadow = quality.live; } });
   markOpaque(scene); updateCamera(0); updateShadow(); traffic.update(0);
-  await warmUp(k => gameMenu.status(`Grafika tayyorlanmoqda… ${Math.round(k * 100)}%`, .5 + k * .5));
-  gameMenu.ready();
+  do { gone.redo = false; await warmUp(k => gameMenu.status(`Grafika tayyorlanmoqda… ${Math.round(k * 100)}%`, .5 + k * .5)); while (gone.now) await new Promise(r => setTimeout(r, 200)); } while (gone.redo);
+  gone.loaded = true; gameMenu.ready(back ? 'Davom etish' : undefined);
   window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, nav, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); }); ovoz.prepare();
 }

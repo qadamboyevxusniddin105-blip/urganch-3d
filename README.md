@@ -83,7 +83,7 @@ Bosh menyu rasmli: fonda Urganch siluetlari, chapda ro'yxat. Hammasi sahifa ichi
 
 ## Grafika rejimlari
 
-To'rtta rejim bor: Yengil, Tez, O'rtacha, Chiroyli. Rejim xotira va videokartaga qarab o'zi tanlanadi: kompyuterda 4 GB RAM bo'lsa "Yengil", Intel UHD bo'lsa "Tez", telefonda "Tez" (xotirasi 2 GB gacha bo'lsa "Yengil"). Uni menyuda yoki G tugmasi bilan almashtirish mumkin, tanlov saqlanadi. Havolaga `?sifat=yengil`, `tez`, `orta` yoki `chiroyli` qo'shsa ham bo'ladi. FPS pasaysa, o'yin tasvir aniqligini o'zi kamaytiradi va keyin qaytaradi. Bu yetmasa, maysa tig'larini, keyin mashina va odamlarni ham kamaytiradi.
+To'rtta rejim bor: Yengil, Tez, O'rtacha, Chiroyli. Rejim xotira va videokartaga qarab o'zi tanlanadi: kompyuterda 4 GB RAM bo'lsa "Yengil", Intel UHD yoki AMD Radeon(TM) Graphics bo'lsa "Tez", telefonda "Tez" (xotirasi 2 GB gacha bo'lsa "Yengil"). Uni menyuda yoki G tugmasi bilan almashtirish mumkin, tanlov saqlanadi. Havolaga `?sifat=yengil`, `tez`, `orta` yoki `chiroyli` qo'shsa ham bo'ladi. FPS pasaysa, o'yin tasvir aniqligini o'zi kamaytiradi va keyin qaytaradi. Bu yetmasa, maysa tig'larini, keyin mashina va odamlarni ham kamaytiradi.
 
 Telefonda o'sha rejimlar boshqacha sozlangan (`CITY_CONFIG.phone`): qirralar silliqlanadi (MSAA), aniqlik va ko'rinish masofasi kattaroq. Qirralarni silliqlash, tekstura o'lchami va barglar sahifa ochilganda tanlanadi, shuning uchun rejim almashgach sahifani yangilash kerak bo'lishi mumkin.
 
@@ -94,7 +94,7 @@ Ko'rinishni nima yasaydi:
 - Maysa: o't tig'lari shaderda, faqat kamera oldida chiziladi (`grass: [radius, oraliq]`). Bog'da baland, tuproqda siyrak.
 - Yer va devor: tekstura takrori ikki xil o'lchamdagi shovqin bilan yashiriladi (`fine`).
 
-Brauzerda videokarta to'xtab qolsa (WebGL context lost), o'yin xabar chiqaradi, "Yengil" rejimga o'tadi va grafika qaytgach shu joydan davom etadi.
+Brauzerda videokarta to'xtab qolsa (WebGL context lost), o'yin himoyalangan "Yengil" holatda qayta ochiladi va o'yinchi turgan joyida qoladi. 2 daqiqa ichida ikkinchi marta to'xtasa, Chrome saytga WebGL'ni vaqtincha yopadi: ekranda F5 bosish kerakligi yoziladi va vaqt sanaladi, muddat tugagach o'yin o'zi ochiladi. Xabar ostidagi mayda yozuvda videokarta nomi va u qaysi bosqichda to'xtagani turadi. Himoya menyuda boshqa grafika rejimi tanlanguncha saqlanadi. Shu tez-tez takrorlansa, videokarta drayverini yangilash kerak.
 
 Rejimlar sozlamasi `src/js/01-sozlamalar.js` da, `CITY_CONFIG.quality` bo'limida.
 
