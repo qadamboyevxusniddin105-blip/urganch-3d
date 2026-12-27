@@ -38,7 +38,9 @@ Urganch markazining (2,8 × 2,8 km) va unga g'arbdan tutash mahallaning (UrDU, D
 | Kichik xarita | bosilsa, katta xarita va yo'l ko'rsatkich |
 | ☰ (o'ng yuqorida) | menyu, o'yin to'xtab turadi |
 
-Android'da o'yin to'liq ekranga o'tib, yonboshlatiladi. iPhone'da brauzer bunga ruxsat bermaydi, telefonni o'zingiz yonboshlating.
+Android'da menyuga birinchi teginishdayoq to'liq ekran ochiladi va o'yin yonboshlatiladi: brauzer buni teginishsiz qilishga ruxsat bermaydi. O'yin ichidagi to'liq ekran tugmasi bilan chiqilsa, menyu uni qaytarmaydi. iPhone'da brauzer to'liq ekranni ochmaydi, telefonni o'zingiz yonboshlating.
+
+Brauzer paneli umuman ko'rinmasligi uchun: Chrome menyusi (⋮) → «Bosh ekranga qo'shish». Shunda o'yin ilova bo'lib, darrov to'liq ekranda ochiladi (`ilova/` papkasi: nomi, belgisi, sozlamasi).
 
 ## Kodni o'zgartirish
 

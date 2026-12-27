@@ -99,12 +99,9 @@ tap('ride', () => { toggleCar(); releasePad(); });
 document.getElementById('jump').addEventListener('pointerdown', () => player.jump()); tap('sit', () => player.squat()); document.getElementById('urish').addEventListener('pointerdown', () => player.punch());
 tap('dash', () => { touch.fast = !touch.fast; document.getElementById('dash').classList.toggle('lit', touch.fast); });
 tap('mini', () => { if (touch.on) hud.toggleMap(); }); tap('closeMap', () => hud.toggleMap());
-tap('pauza', () => gameMenu.pause()); tap('gfx', () => nextTier()); tap('full', () => document.fullscreenElement ? document.exitFullscreen() : fullScreen());
+tap('pauza', () => gameMenu.pause()); tap('gfx', () => nextTier()); tap('full', screenMode.toggle);
 pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 addEventListener('contextmenu', e => { if (touch.on) e.preventDefault(); });
 addEventListener('blur', releasePad); document.addEventListener('visibilitychange', releasePad);
-document.getElementById('full').hidden = !document.fullscreenEnabled;
-async function fullScreen() {                     // iPhone'da bu imkoniyat yo'q: o'yin oddiy oynada qoladi
-  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { /* ruxsat berilmadi */ }
-}
+document.getElementById('full').hidden = !screenMode.available;      // screenMode — sahifa.html da
 

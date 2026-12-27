@@ -126,7 +126,7 @@ const gameMenu = (() => {
   function play() {
     if (go.disabled || playing || load.className) return;
     if (!begun) setTimeout(() => { if (!nav.goal && !hud.mapOpen && !driving) hud.say(touch.on ? "Kichik xaritani bosing: joyni belgilasangiz, yo'l chizib beraman" : "M — xarita: joyni belgilasangiz, yo'l chizib beraman", 6); }, 2500);
-    playing = begun = true; rig.still = 0; ovoz.ui('ha', .5); ovoz.scene('oyin'); document.body.classList.add('play'); root.classList.add('off'); go.blur(); canvas.focus(); if (touch.on) fullScreen(); else lockMouse();
+    playing = begun = true; rig.still = 0; ovoz.ui('ha', .5); ovoz.scene('oyin'); document.body.classList.add('play'); root.classList.add('off'); go.blur(); canvas.focus(); if (touch.on) screenMode.enter(); else lockMouse();
   }
   function pause() {
     if (!playing || hud.mapOpen || gone.now) return;

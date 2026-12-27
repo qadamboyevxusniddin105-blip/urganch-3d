@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#0b2f45">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>if(matchMedia("(hover:none) and (pointer:coarse)").matches)document.documentElement.classList.add("touch")</script>
+<script>
+if (matchMedia('(hover:none) and (pointer:coarse)').matches) document.documentElement.classList.add('touch');
+// Telefon ekraniga ilova qilib qo'yish uchun. Fayl faqat saytda bor, index.html yolg'iz ochilganda so'ralmaydi
+if (location.protocol === 'https:' && window === top) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="ilova/urganch.webmanifest"><link rel="apple-touch-icon" href="ilova/belgi-192.png">');
+</script>
 <title>Urganch — ochiq dunyo</title>
 <meta name="claude:search" content="Urganch shahri markazining 3D ochiq dunyo o'yini (GTA uslubida, 1-bosqich). Feruza kurtkali qahramon Sardor haqiqiy xarita asosidagi ko'chalarda piyoda yuradi, BYD Song Plus va Damas haydaydi, Shovot kanali, Avesto bog'i, Manguberdi maydoni va vokzalni ko'radi. Three.js open-world driving prototype with minimap, tunnel and low-poly city.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,6 +70,7 @@
 <div id="menu">
   @@rasm/fon.svg@@
   @@rasm/samolyot.svg@@
+  <button id="keng" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>To'liq ekran</span></button>
   <p id="slow" hidden>Brauzeringizda videokartadan foydalanish o'chiq, shuning uchun o'yin juda sekin ishlaydi. Chrome'da Sozlamalar → Tizim bo'limida «Grafik tezlashtirish»ni (graphics acceleration) yoqing va brauzerni qayta oching.</p>
   <div id="kol">
     <h1 aria-label="Urganch — ochiq dunyo">@@rasm/logotip.svg@@</h1>
@@ -101,6 +106,26 @@
   <p id="load" role="status"><span>Shahar qurilmoqda…</span><i></i></p>
   <p id="osm">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, Overture Maps</p>
 </div>
+
+<script>
+// To'liq ekran. Brauzer uni faqat barmoq tekkanda ochadi, shuning uchun menyuga birinchi teginishdayoq so'raladi, shahar yuklanib bo'lishi kutilmaydi.
+// iPhone'da bu imkoniyat yo'q: o'yin oddiy oynada qoladi
+var screenMode = (function () {
+  var root = document.documentElement, menu = document.getElementById('menu'), button = document.getElementById('keng'), wide = matchMedia('(display-mode: fullscreen)');
+  var busy = false, refused = false;                 // refused: o'yinchi tugma bilan o'zi chiqdi, menyu uni qaytarmaydi
+  function isFull() { return !!document.fullscreenElement || wide.matches; }
+  function enter() {
+    if (busy || refused || !document.fullscreenEnabled || isFull()) return;
+    busy = true;
+    root.requestFullscreen({ navigationUI: 'hide' }).then(function () { return screen.orientation.lock('landscape'); }).catch(function () { /* ruxsat berilmadi */ }).then(function () { busy = false; });
+  }
+  function toggle() { refused = !!document.fullscreenElement; if (refused) document.exitFullscreen(); else enter(); }
+  function show() { button.hidden = !document.fullscreenEnabled || isFull(); }
+  menu.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse' || e.target.closest('a')) return; if (e.target.closest('#keng')) refused = false; enter(); }, true);
+  document.addEventListener('fullscreenchange', show); wide.addEventListener('change', show); show();
+  return { enter: enter, toggle: toggle, available: document.fullscreenEnabled && !wide.matches };
+})();
+</script>
 
 <!-- Haqiqiy xaritadan olingan ma'lumot. Koordinatalar: butun son = birlik × 10. -->
 <script type="application/json" id="map-data">@@malumot/xarita.json@@</script>
