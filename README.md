@@ -64,6 +64,8 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `15-markaz` … `20-koprik` | suratga qarab qurilgan joylar: markaz, kanal, maydon, vokzal, Al-Xorazmiy, ko'prik |
 | `20b-tibbiyot`, `20c-mahalla` | tibbiyot instituti; g'arbiy mahalladagi peshlavhalar, masjid, bozor rastalari |
 | `20d-urdu` | Urganch davlat universiteti: bosh bino, sahni va kirish darvozasi |
+| `20e-darital` | Darital savdo markazi va yonidagi EVOS |
+| `20f-urdu-yangi` | Urganch davlat universitetining yangi binosi |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
@@ -146,6 +148,8 @@ Ular [game-sound-effects](https://www.npmjs.com/package/game-sound-effects) pake
 
 Bosh binoning o'rni va izi xaritadan, ko'rinishi va o'lchamlari ikkita suratdan hisoblangan: to'rt qavatli sariq-oq fasad, zinapoya minorasi, 36 metrli peshayvon, ikki pog'onali marmar zinapoya, ikkita pandus va gulzorlar. Zinapoya va pandusdan yurib chiqsa bo'ladi. Kirish darvozasi Marifatchilar ko'chasida, bitta surat bo'yicha: 22 × 7 m, o'rtasida turniketlar, bittasi ochiq. Ikkalasi ham `buildUrdu()` da, o'lchamlar metrda. Binoning orqa tomoni, majlislar zali va tomdagi yozuv, darvozaning ikki yonidagi panjara taxminiy.
 
+Yangi bino bosh binodan janubda, `buildUrduYangi()` da. O'lchamlari old tomon suratidan hisoblangan: yetti qavatli pog'onali bino, o'rtasida ko'k oynali silindr. Ikki surat ikki xil kirishni ko'rsatadi, shuning uchun ustunli kirish ko'cha tomonda, "URGANCH DAVLAT UNIVERSITETI" yozuvli kirish hovli tomonda turibdi. Bu taqsimot taxminiy. Bino xaritadagi eski kichik bino o'rnidan kattaroq, shu sabab atrofidagi yo'laklar va xizmat yo'li biroz surilgan.
+
 ## Suratga qarab qurilgan joylar
 
 Xalq Banki, Hamkorbank, Amir Temur istirohat bog'ining kirish qismi (darvoza, favvora maydoni, attraksionlar), Avesto yodgorligi, To'maris Nur gipermarketi, RANCH texnologiya universiteti kampusi, Ma'mun universiteti, IT Park binosi, Al-Xorazmiy haykali maydoni hamda Manguberdi nomidagi bog' (ustunli darvoza, yulduz favvora, haykal) suratlarga qarab alohida modellashtirilgan. O'rni xaritadan, balandligi suratdan taxmin qilingan. Kodi `index.html` dagi `buildDowntown()` funksiyasida. Shovot kanali sohili (qiya beton qirg'oq, temir panjara, sharli chiroqlar) va ikki piyodalar ko'prigi ham suratdan olingan: joyi `CITY_CONFIG.footbridges` da, kodi `buildCanal()` da.
@@ -175,6 +179,10 @@ Haykal (qoya bilan 25 m), gilam naqshli sahn, yoy xiyobonlar, kesilgan butalar, 
 ### Tibbiyot instituti
 
 O'rni va izi xaritadan, ko'rinishi va balandliklari bitta suratdan hisoblangan: olti qator oynali asosiy bino, tomdagi panjarali minora, ikki yon pavilyon va o'rtadagi yoy shaklli shisha soyabon. O'lchamlar metrda, `buildTibbiyot()` ichida. Suratda ko'rinmaydigan orqa tomoni taxminiy.
+
+### Darital va EVOS
+
+Binoning izi xaritadan, old tomoni kunduzgi va tungi ikkita suratdan hisoblangan: jigarrang harfli peshtoq, reklama taxtalari, texnomart burchagi, Safia kafesi, pastki qavatdagi do'konlar, tomdagi ko'k yozuv va oldidagi 25 ta mashinali turargoh. EVOS pavilyonining o'rni ham suratdan chiqarilgan: Daritalning g'arbiy uchi oldida. Reklamalar soddalashtirib chizilgan. Binoning g'arbiy va orqa tomoni suratda ko'rinmaydi, taxminan qilingan. Hammasi `buildDarital()` va `buildEvos()` da, o'lchamlar metrda; turgan mashinalar ro'yxati `CITY_CONFIG.traffic.parked` da.
 
 ### G'arbiy mahalla
 

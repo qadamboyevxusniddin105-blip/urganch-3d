@@ -106,7 +106,9 @@ const CITY_CONFIG = {
     { id: 'tibbiyot',   name: 'Urganch davlat tibbiyot instituti', x: 156.07, z: -9.33, rot: 2.29, r: 28 },
     { id: 'urdu',       name: 'Urganch davlat universiteti',  x: -687.97, z: -312.09, rot: -107.95, r: 26 },
     { id: 'urdudarvoza', name: 'UrDU kirish darvozasi',       x: -689.8, z: -382.57, rot: -105.7, r: 10 },
-    { id: 'darital',    name: 'Darital savdo markazi',        x: -614,   z: -474,   rot: 0, r: 26 },
+    { id: 'urduyangi',  name: 'UrDU yangi binosi',            x: -695.32, z: -278.90, rot: -107.95, r: 16 },
+    { id: 'darital',    name: 'Darital savdo markazi',        x: -608.93, z: -486.1, rot: 160.55, r: 26 },
+    { id: 'evos',       name: 'EVOS',                         x: -632.38, z: -507.16, rot: 160.55, r: 8 },
     { id: 'bydsalon',   name: 'BYD avtosaloni',               x: -541,   z: -494.5, rot: 0, r: 13 },
     { id: 'dehqon',     name: 'Dehqon bozori',                x: -462,   z: -578,   rot: 0, r: 20 },
     { id: 'kozliota',   name: "Ko'zli ota masjidi",           x: -576,   z: -264,   rot: 0, r: 20 },
@@ -116,7 +118,7 @@ const CITY_CONFIG = {
   ],
 
   // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)
-  custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7], [-123.3, -138.3], [42.7, -109.6], [134.2, -14.5], [-674.2, -342.9]],
+  custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7], [-123.3, -138.3], [42.7, -109.6], [134.2, -14.5], [-674.2, -342.9], [-692.7, -274.4], [-612.2, -485.8]],
 
   // Navigator: yo'l sinflari narxi (kichigi afzal), burilishlar jarimasi (birlikda), edge — maydon chetidan masofa, yo'ldan chiqish chegarasi
   // [mashina, piyoda], o'rtacha tezlik m/s [mashina, piyoda]
@@ -192,11 +194,13 @@ const CITY_CONFIG = {
     clothes: ['#e8e6e0', '#e8e6e0', '#22262c', '#2d3e57', '#3d6b8c', '#7c2d33', '#b5473c', '#d08a3c', '#4c6b4a', '#8b8f94', '#c9b591', '#5d4a7a', '#c56a86', '#2f7f86'],
     pants: ['#1d2026', '#1d2026', '#2b3a55', '#34486a', '#4a4d52', '#6b5d4a', '#8a7f6b'], hair: ['#1a1613', '#1a1613', '#241c17', '#0f1114', '#8f8a84'],
     scarf: ['#c9ced4', '#b04a5a', '#3b6ea5', '#d8b25a', '#4f8a6c', '#7a5a93', '#e7e1d6', '#1f2228'],
+    // Avtoturargohda turgan mashinalar: at — yodgorlik, [x, z, burilish, model, rangi] — uning o'qida, metrda
+    parked: [{ at: 'darital', cars: [[11.0, 24.2, 0, 'Cobalt', 1], [17.0, 24.2, 0, 'Nexia', 2], [20.0, 24.2, 0, 'Gentra', 3], [23.0, 24.2, 0, 'Gentra', 0], [29.0, 24.2, 180, 'Malibu', 1], [35.0, 24.2, 0, 'Tico', 2], [38.0, 24.2, 0, 'Nexia', 3], [44.0, 24.2, 0, 'Matiz', 0], [50.0, 24.2, 0, 'Cobalt', 1], [56.0, 24.2, 180, 'Cobalt', 2], [62.0, 24.2, 0, 'Cobalt', 3], [65.0, 24.2, 0, 'Nexia', 0], [14.0, 33, 180, 'Gentra', 1], [20.0, 33, 180, 'Gentra', 2], [26.0, 33, 0, 'Malibu', 3], [32.0, 33, 180, 'Tico', 0], [38.0, 33, 180, 'Nexia', 1], [47.0, 33, 180, 'Matiz', 2], [59.0, 33, 180, 'Cobalt', 3], [-20.5, 23.5, 180, 'Cobalt', 0], [-16.9, 23.2, 0, 'Gentra', 0], [-13.3, 23.6, 180, 'Nexia', 0], [-9.7, 23.4, 0, 'Malibu', 0], [-5.9, 23.5, 180, 'Cobalt', 1], [-2.5, 23.4, 180, 'Matiz', 0]] }],
     // Odam ko'p to'planadigan joylar
     crowds: [
       { x: 99, z: -138, r: 12.5, weight: 190 }, { x: 100.4, z: -111, r: 13, weight: 90 }, { x: 80.4, z: -109.9, r: 4.8, weight: 70 }, { x: 74.3, z: -110.1, r: .9, weight: 14, up: true }, { x: 57, z: 24, r: 11, weight: 110 }, { x: -204, z: -242, r: 42, weight: 700 }, { x: 123, z: 415, r: 15, weight: 260 },
       { x: 134, z: -126, r: 10, weight: 80 }, { x: -82, z: -174, r: 13, weight: 160 }, { x: 66, z: -65, r: 9, weight: 60 }, { x: 406, z: -302, r: 16, weight: 120 }, { x: -412, z: -160, r: 18, weight: 120 }, { x: -238, z: -416, r: 15, weight: 420 }, { x: 57, z: 12.5, r: 6, weight: 130 }, { x: -82, z: -171, r: 7, weight: 200 }, { x: -276, z: -409, r: 14, weight: 160 }, { x: -311, z: -402, r: 16, weight: 90 }, { x: -231, z: -368, r: 5, weight: 60 }, { x: -211, z: -408, r: 4, weight: 50 }, { x: -226.1, z: 238.96, r: 2.35, weight: 95, up: true }, { x: -236.5, z: 239.2, r: 2.4, weight: 80 }, { x: -219.4, z: 239.6, r: 1.7, weight: 60 },
-      { x: -676, z: -392, r: 24, weight: 150 }, { x: -696.3, z: -304.2, r: 2.2, weight: 70 }, { x: -694.6, z: -311, r: 1.9, weight: 36 }, { x: -698.4, z: -297.6, r: 1.9, weight: 36 }, { x: -693.2, z: -304, r: .7, weight: 14, up: true }, { x: -684.5, z: -381, r: 2.4, weight: 40 }, { x: -612, z: -497, r: 9, weight: 130 }, { x: -464, z: -576, r: 13, weight: 240 }, { x: -580, z: -251, r: 9, weight: 80 }, { x: -588, z: -383, r: 13, weight: 50 },
+      { x: -676, z: -392, r: 24, weight: 150 }, { x: -696.3, z: -304.2, r: 2.2, weight: 70 }, { x: -694.6, z: -311, r: 1.9, weight: 36 }, { x: -698.4, z: -297.6, r: 1.9, weight: 36 }, { x: -693.2, z: -304, r: .7, weight: 14, up: true }, { x: -684.5, z: -381, r: 2.4, weight: 40 }, { x: -699.3, z: -280.2, r: 2, weight: 60 }, { x: -697.0, z: -279.5, r: 1.2, weight: 26, up: true }, { x: -688.4, z: -276.7, r: 1.2, weight: 50 }, { x: -604.71, z: -489.95, r: 1.5, weight: 70 }, { x: -609.7, z: -490.95, r: 0.5, weight: 20 }, { x: -633.09, z: -508.6, r: 1.4, weight: 90 }, { x: -631.56, z: -507.3, r: 0.45, weight: 24 }, { x: -590.05, z: -488.21, r: 1.3, weight: 50 }, { x: -625.94, z: -496.84, r: 0.6, weight: 20 }, { x: -464, z: -576, r: 13, weight: 240 }, { x: -580, z: -251, r: 9, weight: 80 }, { x: -588, z: -383, r: 13, weight: 50 },
       { x: -188.8, z: -428.5, r: 1, weight: 28, up: true }, { x: -195, z: -427.4, r: 1.7, weight: 24 }, { x: 119.6, z: 125, r: 1.1, weight: 40 }, { x: 119.6, z: 131.8, r: 1.1, weight: 40 }, { x: 193.3, z: 127.1, r: 1.3, weight: 40, up: true },
     ],
   },
