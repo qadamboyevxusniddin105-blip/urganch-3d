@@ -85,7 +85,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 
 ## Menyu
 
-Bosh menyu rasmli: fonda Urganch siluetlari, chapda ro'yxat. Hammasi sahifa ichidagi SVG, alohida rasm yuklanmaydi. Bandlar sichqoncha, barmoq yoki strelkalar va Enter bilan tanlanadi, Esc orqaga qaytaradi. Menyu ochiq turganda shahar chizilmaydi, batareya va protsessor bo'sh turadi.
+Bosh menyu rasmli: fonda Urganch siluetlari, chapda ro'yxat. Hammasi sahifa ichidagi SVG, alohida rasm yuklanmaydi. O'ng yuqoridagi Telegram belgisi kanalni yangi oynada ochadi, havolasi `src/sahifa.html` dagi `#telegram` da. Bandlar sichqoncha, barmoq yoki strelkalar va Enter bilan tanlanadi, Esc orqaga qaytaradi. Menyu ochiq turganda shahar chizilmaydi, batareya va protsessor bo'sh turadi.
 
 ## Grafika rejimlari
 

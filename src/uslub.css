@@ -63,7 +63,12 @@ body.play #place.on{opacity:1}
 #royxat .tanla{color:#0b0b0d;-webkit-text-stroke:0}#royxat .tanla::before{opacity:1;animation:quti .16s ease-out}
 @keyframes quti{from{transform:scaleX(.7)}}
 #royxat button:disabled{cursor:progress}.touch #royxat button:disabled{pointer-events:none}
-#keng{display:none;position:absolute;right:var(--sr);top:var(--st);align-items:center;gap:9px;min-height:44px;padding:0 17px 0 13px;border:0;background:#fff;color:#0b0b0d;font:400 17px/1 Menyu,"Russo One",sans-serif;letter-spacing:.03em;text-transform:uppercase;clip-path:polygon(1% 10%,99% 0,100% 90%,0 100%);cursor:pointer}.touch #keng:not([hidden]){display:flex}
+#burchak{position:absolute;right:var(--sr);top:max(3.5vh,var(--st));display:flex;align-items:center;gap:20px}
+#telegram{display:flex;align-items:center;gap:.45em;color:#fff;font:400 clamp(21px,3.7vh,34px)/1 Menyu,"Russo One",sans-serif;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;-webkit-text-stroke:.24em #0b0b0d;paint-order:stroke fill;outline:none;transition:opacity .25s .4s,visibility 0s .4s}
+.off #telegram{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}      /* pauza tugmasi ham shu burchakda: ikki marta bosilsa, kanal ochilib ketmasin */
+#telegram span{padding-top:.12em}#telegram svg{display:block;width:clamp(52px,8.5vh,78px);height:auto;transition:transform .16s ease-out}
+#telegram:hover,#telegram:focus-visible{color:#ffc53d}#telegram:hover svg,#telegram:focus-visible svg{transform:scale(1.08)}#telegram:active svg{transform:scale(.95)}
+#keng{display:none;align-items:center;gap:9px;min-height:44px;padding:0 17px 0 13px;border:0;background:#fff;color:#0b0b0d;font:400 17px/1 Menyu,"Russo One",sans-serif;letter-spacing:.03em;text-transform:uppercase;clip-path:polygon(1% 10%,99% 0,100% 90%,0 100%);cursor:pointer}.touch #keng:not([hidden]){display:flex}
 #keng svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.6}#keng span{padding-top:.15em}
 #load{position:absolute;left:max(4vw,env(safe-area-inset-left));bottom:max(2.2vh,env(safe-area-inset-bottom));width:var(--w);margin:0;text-align:center;font-weight:500;font-size:14px;line-height:1.3;color:#10160a}
 #load i{display:block;height:9px;margin-top:5px;border:2px solid #0b0b0d;background:#0b0b0d40}#load i::before{content:"";display:block;height:100%;width:var(--foiz,4%);background:#fff;transition:width .3s}
@@ -94,7 +99,7 @@ body.play #place.on{opacity:1}
 @media(max-height:400px){#menu h1 svg{max-height:31vh}#royxat{margin-top:1.4vh}#royxat button{min-height:min(44px,10.6vh)}}
 @media(max-height:340px) and (min-aspect-ratio:1/1){#kol{padding:3vh 0 2.5vh}#menu h1 svg{max-height:30vh}#royxat{margin-top:0}#royxat button{font-size:clamp(17px,7vh,22px);min-height:12.4vh;padding-block:.2em .1em}
   #load,#osm{left:calc(max(4vw,env(safe-area-inset-left)) + var(--w) + 6vw);width:min(300px,40vw)}}      /* brauzer paneli joy olganda: yozuv va chiziq ro'yxatning yonida */
-@media(max-width:480px){#keng{padding:0 12px}#keng span{display:none}#ovozlar{grid-template-columns:1fr 3.2em;gap:0 14px}#ovozlar label{grid-column:1/-1;margin-top:8px}#jim{margin-top:12px}}
+@media(max-width:480px){#burchak{flex-direction:column-reverse;gap:10px}#telegram span{display:none}#keng{padding:0 12px}#keng span{display:none}#ovozlar{grid-template-columns:1fr 3.2em;gap:0 14px}#ovozlar label{grid-column:1/-1;margin-top:8px}#jim{margin-top:12px}}
 @media(max-height:360px){#quality button{min-height:40px;padding-block:2px}.oyna{padding-block:10px}.oyna h2{margin-bottom:5px}.oyna .ort{margin-top:6px}}
 @media(min-height:641px) and (max-height:860px) and (min-aspect-ratio:1/1){#menu.ochiq h1{visibility:hidden}}
 @media(max-aspect-ratio:1/1){#menu{--w:min(66vw,420px)}#osm,#load:not(.xato){background:#e4eec6f2;padding:5px 8px}#royxat button{font-size:clamp(21px,3.2vh,40px)}#kol{padding-top:max(5vh,env(safe-area-inset-top))}#uch{width:30vw;top:22%}@keyframes uch{from{transform:translateX(-32vw)}to{transform:translate(104vw,-3vh)}}#royxat{gap:0}.oyna{left:4vw;padding:22px 22px 20px;bottom:3vh}#quality button{grid-template-columns:6.4em 1fr}#quality{margin-inline:14px}#quality button b{font-size:20px}}
