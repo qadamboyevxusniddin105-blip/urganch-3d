@@ -271,12 +271,13 @@ const CITY_CONFIG = {
     { id: 'hamkor',     name: 'Hamkorbank',                    x: -242.7, z: -372.9, rot: 55,  r: 13 },
     { id: 'ranch',      name: 'RANCH texnologiya universiteti', x: -226.1, z: 224.7, rot: 0, r: 26 },
     { id: 'itpark',     name: 'IT Park Xorazm',                x: -183.6, z: -429.4, rot: 280, r: 17 },
+    { id: 'mamun',      name: "Ma'mun universiteti",          x: -123.3, z: -138.3, rot: 196, r: 14 },
     { id: 'mbog',       name: "Manguberdi nomidagi bog'",     x: 130.3,  z: 128.4,  rot: 270, r: 17 },
     { id: 'haykal',     name: 'Manguberdi haykali',            x: 200.1,  z: 127.1,  rot: 270, r: 14 },
   ],
 
   // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)
-  custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7]],
+  custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7], [-123.3, -138.3]],
 
   // Navigator: yo'l sinflari narxi (kichigi afzal), burilishlar jarimasi (birlikda), yo'ldan chiqish chegarasi
   // [mashina, piyoda], o'rtacha tezlik m/s [mashina, piyoda]
@@ -1051,6 +1052,8 @@ function buildRoadNetwork() {
     plaza.poly(R(-60, 59.5, -36, 47.5)); plaza.poly(R(-60, 27.5, 47.5, 52.6)); plaza.poly(R(27.5, 60, 41.5, 42)); road.poly(R(27.9, 60, 42, 50)); road.poly(R(51, 59, 50, 55)); walk.poly(R(-60, 60, 52.4, 54));
     for (let i = 0; i < 10; i++) paint.poly(R(28.5 + i * 3, 28.62 + i * 3, 42.3, 47.2)); for (const q of [[-58, -14], [14, 27.4], [28, 50.6]]) lawn.poly(R(...q, 50.3, 52.3)); for (const q of [-1, 1]) lawn.poly(R(q * 10.5 - 2.4, q * 10.5 + 2.4, 50.4, 52));
     for (const q of [[-54, -38, 32.6, 44], [36, 57.5, 32.4, 40], [54, 57.5, -30, 31], [-34.5, -28.4, 26.6, 31.4], [28.4, 31.8, 26.6, 31.8], [-26, -10, 43.8, 46.6], [10, 26, 43.8, 46.6]]) lawn.poly(R(...q)); }
+  // Ma'mun universiteti oldi: eshik oldidagi yo'lak va maysalar
+  { const R = (x0, x1, z0, z1) => front('mamun', [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]); plaza.poly(R(-3, 7.6, 7, 13.4)); plaza.poly(R(16, 18, -8, 13.4)); lawn.poly(R(-16.4, -3, 7, 12.8)); lawn.poly(R(7.6, 16, 7, 13)); lawn.poly(R(18, 41.6, -8, 14)); lawn.poly(R(-16.4, 41, 15.4, 24)); }
   // IT Park oldi; Manguberdi bog'i: favvora maydoni, xiyobon, haykal atrofi
   plaza.poly(front('itpark', [[-28.7, -1], [28.5, -1], [47, -25], [59, -20], [4.3, 45.9], [-61, -19.5], [-49.3, -22]]));
   for (const q of [[[-31.5, 1.2], [-51, -18.6], [-59.5, -20], [-22, 17.6], [-16.8, 22.6], [-15.2, 20.4], [-22, 12]], [[31, 2], [48.6, -21.2], [57.6, -18], [27, 18.6], [20.6, 25], [19.6, 22.6], [20.4, 14.4], [24, 9]]]) lawn.poly(front('itpark', q));
@@ -1398,7 +1401,7 @@ const clearings = [...CITY_CONFIG.signals.map(q => round(q.x, q.z, 15, 24)), SQ.
   round(57.2, 23.9, 7, 16), front('avesto', [[-19, 0], [19, 0], [19, 50], [-19, 50]]), front('avesto', [[-13, -62], [13, -62], [13, 0], [-13, 0]]), front('tomaris', [[-37, -37], [37, -37], [37, 63], [-37, 63]]),
   front('ranch', [[-62, -64], [61, -64], [61, 54], [-62, 54]]), front('ranch', [[-46, -92], [13, -92], [13, -64], [-46, -64]]),
   front('itpark', [[-50, -25], [-28.7, -2], [28.5, -2], [48, -28], [61, -20], [4.3, 47], [-63, -20]]), round(130.3, 128.4, 14, 20), round(200.1, 127.1, 10.2, 20), front('mbog', [[-15, -30], [13.6, -30], [10.4, -172], [-18, -172]]), front('mbog', [[-25, 5], [25, 5], [25, 48], [-25, 48]]),
-  front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]])];
+  front('mamun', [[-17, 6], [16, 6], [16, -9], [42, -9], [42, 20], [-17, 20]]), front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]])];
 const insideRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 function buildTrees() {
   const jag = (g, k) => { const p = g.attributes.position, r = makeRng(3); const m = new Map();
@@ -3301,6 +3304,64 @@ function buildDowntown() {
     gl.mesh(s, glossy({ roughness: .14, metalness: .2, side: THREE.DoubleSide, map: cellTexture(128, 128, 3, 3.5, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#2a3338'); q.addColorStop(1, '#4d5d62'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#1b2125'; g.fillRect(0, 0, 4, h); }) }, .24));
     for (const [x, z, h, w] of [[-31.5, 3.5, 6, 5.6], [-27.6, 8.6, 6.6, 6], [-23, 13.2, 5.8, 5.4], [-19, 18.6, 6.2, 5.6], [-36.5, -3.5, 6.4, 5.8], [-43, -9, 5.8, 5.2], [31.8, 4.4, 6.4, 5.8], [28.6, 10.8, 6.8, 6], [24.6, 17.4, 6, 5.4], [36.6, -3, 6.2, 5.6], [42, -9.6, 5.8, 5.2]]) oak(s, x, z, h, w);
     for (const [x, z] of [[-17.5, 23], [20.4, 22.6], [29, 6], [-29.5, 6.2]]) plant(s, x, z, 1.15);
+  }
+
+  /* ═══ Ma'mun universiteti: ko'k oynali sakkiz qavat, tepasida oq ustunchalar, chap ustunida tik yozuv ═══ */
+  s = at('mamun');
+  {
+    // O'lchamlar metrda: X/Z — yarim eni va bo'yi, P — yozuvli ustun cheti, Q — g'arbiy oyna tugaydigan joy
+    const X = 15.95, Z = 7.2, P = -11.3, Q = -.8, G = .3, T = 26.6, C = 28.2, H = 31.7, U = -9.9, S = new Sheet(), dk = new Sheet(), gl = new Sheet(), O = [0, 0], low = quality.tex < 1;
+    const wall = '#eceae4', shade = '#dcdad3', cap = '#51474a', gx = X - G, gz = Z - G, nw = gx - P, ww = gz - Q, W = nw + ww;
+    // Oyna: shimoliy tomonda bulut aksi, g'arbiy tomonda to'q ko'k
+    const map = cellTexture(...(low ? [900, 684] : [1400, 1064]), W, T, (g, w, h) => {
+      const r = makeRng(29), kx = w / W, ky = h / T, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * clamp(k, 0, 1)), clouds = [[9, 21, 8, 4, .85], [21, 22, 7, 5, .75], [15, 16, 9, 3.2, .8], [24, 12, 5, 4.5, .7], [3.5, 25, 6, 2.6, .7], [13, 10.5, 5, 2, .45], [20, 6.5, 6, 2, .4]];
+      const nx = 44, ny = 16, rows = Array.from({ length: ny + 1 }, (_, j) => j * T / ny);
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx + 13; i++) {
+        const north = i < nx, pw = north ? nw / nx : ww / 13, x = north ? i * pw : nw + (i - nx) * pw, y = rows[j], cx = x + pw / 2, cy = y + T / ny / 2; let k = 0;
+        if (north) for (const [a, b, p, q, f] of clouds) k += f * Math.exp(-(((cx - a) / p) ** 2) - ((cy - b) / q) ** 2); else k = .10 * Math.exp(-(((cy - 19) / 5) ** 2));
+        const j0 = (r() - .5) * (north ? .34 : .05), low0 = clamp(1 - cy / 9, 0, 1) * .35, a = mix(mix(north ? [92, 118, 164] : [40, 68, 118], [176, 186, 206], k + j0), [62, 86, 130], low0), b = mix(a, [62, 90, 142], north ? .24 : .12), q = g.createLinearGradient(0, h - (y + T / ny) * ky, 0, h - y * ky);
+        q.addColorStop(0, `rgb(${a.map(Math.round)})`); q.addColorStop(1, `rgb(${b.map(Math.round)})`); g.fillStyle = q; g.fillRect(x * kx, h - (y + T / ny) * ky, pw * kx + 1, T / ny * ky + 1);
+      }
+      for (let i = 0; i <= nx; i++) { g.fillStyle = i % 2 ? 'rgba(28,42,84,.42)' : 'rgba(24,36,74,.72)'; g.fillRect(i * nw / nx * kx - .8, 0, 1.7, h); }
+      for (let i = 0; i <= 13; i++) { g.fillStyle = 'rgba(22,44,96,.45)'; g.fillRect((nw + i * ww / 13) * kx - .7, 0, 1.4, h); }
+      for (const y of rows) { g.fillStyle = 'rgba(22,34,70,.72)'; g.fillRect(0, h - y * ky - .9, nw * kx, 1.8); g.fillStyle = 'rgba(22,44,96,.42)'; g.fillRect(nw * kx, h - y * ky - .7, w, 1.4); }
+    });
+    gl.wall(P, gz, gx, gz, 0, T).quad([gx, 0, gz], [gx, 0, Q], [gx, T, Q], [gx, T, gz], [nw, 0], [W, 0], [W, T], [nw, T]);
+    gl.mesh(s, new THREE.MeshPhongMaterial({ map, side: THREE.DoubleSide, specular: '#5c6f94', shininess: 60, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .30 }));
+    // Oq devorlar
+    S.color(wall).wall(-X, Z, P, Z, 0, H).wall(P, Z, U, Z, C - .2, H).wall(X, Q, X, -Z, 0, H).wall(-X, -Z, -X, Z, 0, H).wall(X, -Z, -X, -Z, 0, H);
+    S.color(shade).wall(P, Z, P, gz, 0, T).wall(gx, Q, X, Q, 0, T).wall(U, Z, U, Z - 1.1, C, H).wall(X - 1.1, Q, X, Q, C, H).to(0, 1, 0).quad([-X, H, Z], [X, H, Z], [X, H, -Z], [-X, H, -Z], O, O, O, O).to();
+    S.color('#8f8b84').box(-X - .06, P + .05, 0, .7, Z - .2, Z + .08).box(X - .2, X + .08, 0, .7, -Z - .05, Q); dk.color('#3c4660').box(P, X - .1, 0, .35, gz, Z - .05).box(gx, X - .05, 0, .35, Q, Z - .05);
+    // Ustunchalar qatori: ortida qoraygan oyna, burchagi ko'k
+    dk.color('#66727c').wall(U, Z - 1.05, X - 1.05, Z - 1.05, C, H).wall(X - 1.05, Z - 1.05, X - 1.05, Q, C, H).color('#4d6fa6').box(X - 1.35, X - .4, C, H - .1, Z - 1.35, Z - .4);
+    S.color('#f0eeea'); for (let i = 0, n = 30, a = U + .3, b = X - 1.75; i < n; i++) { const x = lerp(a, b, i / (n - 1)); S.color('#f4f2ee').wall(x - .17, Z - .15, x + .17, Z - .15, C, H).color('#d2d0ca').wall(x + .17, Z - .15, x + .17, Z - .36, C, H).wall(x - .17, Z - .36, x - .17, Z - .15, C, H); }
+    for (let i = 0, n = 9; i < n; i++) { const z = lerp(Z - 1.75, Q + .35, i / (n - 1)); S.color('#f4f2ee').wall(X - .15, z + .17, X - .15, z - .17, C, H).color('#d2d0ca').wall(X - .15, z - .17, X - .36, z - .17, C, H).wall(X - .36, z + .17, X - .15, z + .17, C, H); }
+    // Karniz: pastdan yuqoriga kengayadi, burchakdan aylanib o'tadi
+    { const e = [[-.32, T], [.12, T + .12], [.22, T + .5], [.8, T + 1.02], [1.05, T + 1.1], [1.05, C - .02], [-1.1, C]], x0 = P - 1.4, z1 = -Z - .45, tone = [shade, '#e3e1da', '#dddbd4', '#e9e7e1', '#f6f5f1', '#e6e4de'];
+      for (let i = 0; i < e.length - 1; i++) { const [a, y] = e[i], [b, v] = e[i + 1], dy = v - y, dx = b - a, l = Math.hypot(dx, dy) || 1; S.color(tone[i]).to(0, -dx / l, dy / l + .01).quad([x0, y, Z + a], [X + a, y, Z + a], [X + b, v, Z + b], [x0, v, Z + b], O, O, O, O).to(dy / l + .01, -dx / l, 0).quad([X + a, y, Z + a], [X + a, y, z1], [X + b, v, z1], [X + b, v, Z + b], O, O, O, O); }
+      for (let i = 1; i < e.length - 2; i++) S.color('#d3d1ca').to(-1, 0, 0).quad([x0, e[0][1], Z], [x0, e[i][1], Z + e[i][0]], [x0, e[i + 1][1], Z + e[i + 1][0]], [x0, C, Z], O, O, O, O).to(0, 0, -1).quad([X, e[0][1], z1], [X + e[i][0], e[i][1], z1], [X + e[i + 1][0], e[i + 1][1], z1], [X, C, z1], O, O, O, O); S.to(); }
+    // To'q jigarrang ustyopma
+    dk.color(cap).box(U - .55, X + .6, H - .06, H + .55, Z - 1.5, Z + .6).box(X - 1.5, X + .6, H - .06, H + .549, -Z - .5, Z - 1.5); S.color(shade).box(-X, U - .55, H, H + .25, Z - .3, Z).box(-X, -X + .3, H, H + .25, -Z, Z - .3).box(-X + .3, X - 1.5, H, H + .25, -Z, -Z + .3).color('#c9c8c3').box(-6, 2, H, H + 2.3, -4.6, .4);
+    // Suratda ko'rinmagan orqa va sharqiy tomon: oddiy derazalar
+    for (let f = 0; f < 9; f++) { const y = 1 + f * 3.3; for (let i = 0; i < 9; i++) { const x = -13.6 + i * 3.4; S.color('#c9c7c0').to(0, 0, -1).quad([x - 1.05, y - .1, -Z - .02], [x + 1.05, y - .1, -Z - .02], [x + 1.05, y + 1.9, -Z - .02], [x - 1.05, y + 1.9, -Z - .02], O, O, O, O).color((i + f) % 4 ? '#3f649f' : '#5f7fb4').quad([x - .92, y, -Z - .04], [x + .92, y, -Z - .04], [x + .92, y + 1.8, -Z - .04], [x - .92, y + 1.8, -Z - .04], O, O, O, O); } for (let i = 0; i < 3; i++) { const z = -4.4 + i * 3.6; S.color((i + f) % 3 ? '#3f649f' : '#5f7fb4').to(-1, 0, 0).quad([-X - .03, y, z - .9], [-X - .03, y, z + .9], [-X - .03, y + 1.8, z + .9], [-X - .03, y + 1.8, z - .9], O, O, O, O); } }
+    S.to();
+    // Kirish: oq soyabon, ikki ustun va oynavand eshik
+    S.color('#f3f2ee').box(-1.6, 6, 3.7, 4.15, gz, Z + 3).color('#e4e2dc').box(-1.3, -.95, .2, 3.7, Z + 2.4, Z + 2.75).box(5.35, 5.7, .2, 3.7, Z + 2.4, Z + 2.75).color('#b9aea3').box(-2.2, 6.6, 0, .1, gz, Z + 3.9).color('#a99e93').box(-1.8, 6.2, .1, .2, gz, Z + 3.4);
+    dk.color(cap).box(-1.7, 6.1, 4.15, 4.3, gz, Z + 3.1).color('#22304e').box(.2, 4.2, .2, 3.1, gz, gz + .1).color('#8fa4c4'); for (let i = 0; i < 4; i++) dk.box(.3 + i, 1.12 + i, .3, 2.95, gz + .1, gz + .14); S.color('#d8dde2'); for (const x of [2.0, 2.32]) S.box(x, x + .06, 1, 1.9, gz + .14, gz + .24);
+    S.mesh(s, VW); dk.mesh(s, V);
+    // Belgi va tik yozuv
+    { const k = low ? 48 : 72, w = 4.1, h = 13.2, c = canvasOf(Math.round(w * k), Math.round(h * k)), g = c.getContext('2d'), ink = '#3b4576'; g.scale(k, k); g.textBaseline = 'middle'; g.textAlign = 'center';
+      g.fillStyle = ink; g.beginPath(); g.arc(1.72, 1.5, 1.36, 0, 7); g.fill(); g.fillStyle = '#eef0f6'; g.beginPath(); g.arc(1.72, 1.5, 1.18, 0, 7); g.fill(); g.strokeStyle = ink; g.lineWidth = .07; g.beginPath(); g.arc(1.72, 1.5, 1.02, 0, 7); g.stroke();
+      g.fillStyle = ink; g.beginPath(); g.moveTo(1.0, 1.42); g.quadraticCurveTo(1.05, .75, 1.72, .56); g.quadraticCurveTo(2.39, .75, 2.44, 1.42); g.fill(); g.fillStyle = '#a9b6dc'; g.fillRect(1.26, 1.36, .92, .86); g.fillStyle = '#eef0f6'; for (let i = 0; i < 3; i++) g.fillRect(1.36 + i * .27, 1.5, .17, .62); g.fillStyle = ink; g.fillRect(1.05, 2.2, 1.34, .1);
+      const col = (t, x, y0, step, size, sx) => [...t].forEach((q, i) => { g.save(); g.translate(x, y0 + i * step); g.scale(sx, 1); g.font = `700 ${size}px Rubik, sans-serif`; g.fillText(q, 0, 0); g.restore(); });
+      col('MAMUN', 1.42, 4.75, 1.8, 1.95, 1.12); col('UNIVERSITY', 3.1, 4.28, .905, .92, 1.08);
+      const t = pixelTexture(c, d => { for (let i = 3; i < d.length; i += 4) if (!d[i]) { d[i - 3] = 59; d[i - 2] = 69; d[i - 1] = 118; } }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = quality.aa ? 8 : 4;
+      s.mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: .1, polygonOffset: true, polygonOffsetFactor: -2 }), -13.62, 24.2, Z + .06).castShadow = false; }
+    addCollider(...s.world(0, 0), 2 * X * M, 2 * Z * M, s.rot, -.1, (H + .5) * M, 'bino'); for (const x of [-1.12, 5.52]) addCollider(...s.world(x, Z + 2.58), .4 * M, .4 * M, s.rot, -.1, 3.7 * M, 'thin');
+    // Suratdagi zich daraxtlar: katta tol va to'q yashil daraxtlar
+    const bush = (x, z, h, w, c, y = .32) => { const p = s.world(x, z); if (onAsphalt(...p, .7 * M)) return; s.put('trunk', x, 0, z, .5, h * .6, .5, '#6d5b45').put('crown', x, h * (y + .3), z, w, h * .74, w, c, { ry: x * 2 + z }); addCollider(...p, .6 * M, .6 * M, 0, -.1, 2.4 * M, 'thin'); };
+    for (const q of [[7.6, 16.8, 11.4, 9.4, '#8aa24a', .26], [11.6, 10.4, 8.2, 5.6, '#4d7a2c'], [18.6, 11, 9.4, 7, '#3f6a28'], [21.5, 5.2, 7.4, 5.4, '#557f30'], [-7, 10, 6.4, 4.8, '#6c9138'], [-13.4, 10.2, 6.8, 5, '#5b8433'], [-3.5, 17.3, 7, 5.4, '#6a8f3a'], [-13, 16.6, 7.6, 5.8, '#557f30'], [27, 9.6, 8, 6, '#6a8f3a'], [34, 9.8, 7.2, 5.6, '#4d7a2c'], [29, -3, 8.4, 6.2, '#5b8433']]) bush(...q);
+    for (const [x0, x1, z0, z1] of [[-15.6, -3.4, 11.9, 12.4], [8, 16, 12.1, 12.6], [18.4, 40, 13, 13.5]]) { s.put('box', (x0 + x1) / 2, 0, (z0 + z1) / 2, x1 - x0, .8, z1 - z0, '#55803a'); addCollider(...s.world((x0 + x1) / 2, (z0 + z1) / 2), (x1 - x0) * M, (z1 - z0) * M, s.rot, -.1, .8 * M, 'thin'); }
   }
 
   /* ═══ Jaloliddin Manguberdi bog'i: yulduz favvora, ustunli ayvon va zangori gumbaz ═══ */
