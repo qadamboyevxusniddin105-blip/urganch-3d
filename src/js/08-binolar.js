@@ -159,7 +159,7 @@ const clearings = [...CITY_CONFIG.fences.flatMap(F => F.runs.map(r => stripOf(r,
   round(57.2, 23.9, 7, 16), front('avesto', [[-19, 0], [19, 0], [19, 50], [-19, 50]]), front('avesto', [[-13, -62], [13, -62], [13, 0], [-13, 0]]), front('tomaris', [[-37, -37], [37, -37], [37, 63], [-37, 63]]),
   front('ranch', [[-62, -64], [61, -64], [61, 54], [-62, 54]]), front('ranch', [[-46, -92], [13, -92], [13, -64], [-46, -64]]),
   front('itpark', [[-50, -25], [-28.7, -2], [28.5, -2], [48, -28], [61, -20], [4.3, 47], [-63, -20]]), round(130.3, 128.4, 14, 20), round(200.1, 127.1, 10.2, 20), front('mbog', [[-15, -30], [13.6, -30], [10.4, -172], [-18, -172]]), front('mbog', [[-25, 5], [25, 5], [25, 48], [-25, 48]]),
-  [[-60, 12], [67, 12], [67, 77], [-60, 77]].map(q => VOKZAL.world(...q)), front('mamun', [[-17, 6], [16, 6], [16, -9], [42, -9], [42, 20], [-17, 20]]), front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]]), front('urdu', [[-96, -18], [63, -18], [63, 37], [-112, 40], [-112, -1], [-96, -1]]), front('urdudarvoza', [[-16, -16], [16, -16], [16, 8], [-16, 8]]), front('tibbiyot', [[-68, -78], [83, -78], [83, 17], [-28, 17], [-68, 11]]), front('urduyangi', [[-31, -24], [31, -24], [31, 38], [-31, 38]]), front('darital', [[-71, -4], [90, -4], [90, 44], [73, 73], [-40, 73], [-71, 41]]), ...MAP.yangi.tracks.map(t => unpack(t[0], 0)), round(-464, -577, 12, 20), round(-585.6, -269.6, 3, 10)];
+  [[-60, 12], [67, 12], [67, 77], [-60, 77]].map(q => VOKZAL.world(...q)), front('mamun', [[-17, 6], [16, 6], [16, -9], [42, -9], [42, 20], [-17, 20]]), front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]]), front('urdu', [[-96, -18], [63, -18], [63, 37], [-112, 40], [-112, -1], [-96, -1]]), front('urdudarvoza', [[-16, -16], [16, -16], [16, 8], [-16, 8]]), front('tibbiyot', [[-68, -78], [83, -78], [83, 17], [-28, 17], [-68, 11]]), front('urduyangi', [[-31, -24], [31, -24], [31, 38], [-31, 38]]), front('teatr', [[-37, 0], [38, 0], [38, 27.5], [-37, 27.5]]), front('darital', [[-71, -4], [90, -4], [90, 44], [73, 73], [-40, 73], [-71, 41]]), ...MAP.yangi.tracks.map(t => unpack(t[0], 0)), round(-464, -577, 12, 20), round(-585.6, -269.6, 3, 10)];
 const insideRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 function buildTrees() {
   const jag = (g, k) => { const p = g.attributes.position, r = makeRng(3); const m = new Map();
@@ -239,7 +239,7 @@ function buildLamps() {
         let k = next - run, x, z; for (const e of [0, -2, 2, -4, 4, -6, 6, -8, 8]) { const t = clamp(k + e, 0, L); x = a[0] + dx * t - dz * off * side; z = a[1] + dz * t + dx * off * side; if (!blocks(x, z)) break; }
         if (blocks(x, z) || !within(x, z, -60) || groundAt(x, z, 0) < 0 || onAsphalt(x, z, .5 * M)) continue;
         putInstance('lamp', mat4(x, 0, z, 1, 1, 1, 0, Math.atan2(-dx * side, -dz * side)), '#eef0ea', { mat: 'lamp' });
-        addCollider(x, z, .4 * M, .4 * M, 0, -.1, 8 * M, 'thin');
+        addCollider(x, z, .4 * M, .4 * M, 0, -.1, 8 * M, 'thin'); LAMPS.push([x, z]);
       }
       run += L;
     }

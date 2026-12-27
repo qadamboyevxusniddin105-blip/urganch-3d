@@ -90,7 +90,7 @@ const CITY_CONFIG = {
     { id: 'muzey',      name: 'Avesto muzeyi',                 x: 8.6,    z: 23.8,   rot: 89,  r: 20, key: 'avestoMuzey' },
     { id: 'koprik',     name: "Yangiariq ko'prigi",              x: -318.8, z: 416.0,  rot: 0, r: 26 },
     { id: 'vokzal',     name: "Urganch temir yo'l vokzali",    x: 121.4,  z: 437.0,  rot: 175, r: 34, key: 'vokzal' },
-    { id: 'teatr',      name: 'Ogahiy teatri',                 x: 143.0,  z: -126.4, rot: 93,  r: 18, key: 'teatr' },
+    { id: 'teatr',      name: 'Ogahiy musiqali drama teatri',  x: 131.55, z: -124.65, rot: -86.52, r: 16, key: 'teatr' },
     { id: 'hokimiyat',  name: 'Xorazm viloyati hokimligi',     x: 58.7,   z: -65.5,  rot: 92,  r: 22, key: 'hokimiyat' },
     { id: 'palace',     name: 'Khorezm Palace mehmonxonasi',   x: 186.4,  z: -129.4, rot: 2,   r: 24, key: 'palace' },
     { id: 'tomaris',    name: "To'maris Nur savdo markazi",    x: -82.1,  z: -189.3, rot: 1,   r: 22, key: 'tomaris' },
@@ -207,7 +207,8 @@ const CITY_CONFIG = {
         win: [[.04, .39], [.42, .78]], rim: [6, .15], grip: '#17191c', mirror: { color: '#cfd5d9' }, colors: ['#6d0f2a', '#6d0f2a', '#6d0f2a', '#f4f5f3', '#b9bfc3'] },
       { name: 'Tico', art: 'tico', weight: 9, drive: [4.2, 38, 7.8], L: 3.34, W: 1.40, H: 1.40, df: .17, dr: .13, ax: [1.10, -1.23], R: .255, f: [.02, 0, 0, .06, .08, .11], edge: [[1.67, .77], [1.3, .84], [.98, .90], [0, .90], [-1.67, .93]], cab: { zA: .98, z0: .40, z1: -1.28, zC: -1.54, wr: .54, bF: .12, bR: .02 },
         win: [[.04, .41], [.445, .82]], rim: [8, 0, '#c9ced1'], grip: '#17191c', mirror: { color: '#17191c' }, colors: ['#2f5c59', '#2f5c59', '#2f5c59', '#f4f5f3', '#7c2023'] },
-      { name: 'Avtobus', weight: 8, drive: [2.6, 25, 6.4], bus: true, L: 10.2, W: 2.48, ax: [2.55, -2.55], colors: ['#ffffff'] },
+      { name: 'Avtobus', weight: 8, drive: [2.6, 25, 6.4], bus: true, door: 3.87, L: 10.2, W: 2.48, ax: [2.55, -2.55], colors: ['#ffffff'] },
+      { name: 'Trolleybus', weight: 0, drive: [3.1, 22, 6.2], bus: true, trolley: true, door: 4.91, L: 12, W: 2.55, ax: [2.95, -2.95], colors: ['#ffffff'] },      // faqat T1 yo'nalishida yuradi
     ],
     busSigns: ['SHIFOXONA', 'VOKZAL', 'DEHQON BOZORI', 'MARKAZ'],      // avtobus peshonasidagi yozuvlar (4 tagacha)
     clothes: ['#e8e6e0', '#e8e6e0', '#22262c', '#2d3e57', '#3d6b8c', '#7c2d33', '#b5473c', '#d08a3c', '#4c6b4a', '#8b8f94', '#c9b591', '#5d4a7a', '#c56a86', '#2f7f86'],
@@ -218,7 +219,7 @@ const CITY_CONFIG = {
     // Odam ko'p to'planadigan joylar
     crowds: [
       { x: 99, z: -138, r: 12.5, weight: 190 }, { x: 100.4, z: -111, r: 13, weight: 90 }, { x: 80.4, z: -109.9, r: 4.8, weight: 70 }, { x: 74.3, z: -110.1, r: .9, weight: 14, up: true }, { x: 57, z: 24, r: 11, weight: 110 }, { x: -204, z: -242, r: 42, weight: 700 }, { x: 123, z: 415, r: 15, weight: 260 },
-      { x: 134, z: -126, r: 10, weight: 80 }, { x: -82, z: -174, r: 13, weight: 160 }, { x: 66, z: -65, r: 9, weight: 60 }, { x: 406, z: -302, r: 16, weight: 120 }, { x: -412, z: -160, r: 18, weight: 120 }, { x: -238, z: -416, r: 15, weight: 420 }, { x: 57, z: 12.5, r: 6, weight: 130 }, { x: -82, z: -171, r: 7, weight: 200 }, { x: -276, z: -409, r: 14, weight: 160 }, { x: -311, z: -402, r: 16, weight: 90 }, { x: -231, z: -368, r: 5, weight: 60 }, { x: -211, z: -408, r: 4, weight: 50 }, { x: -226.1, z: 238.96, r: 2.35, weight: 95, up: true }, { x: -236.5, z: 239.2, r: 2.4, weight: 80 }, { x: -219.4, z: 239.6, r: 1.7, weight: 60 },
+      { x: 125.3, z: -117.4, r: 3.4, weight: 70 }, { x: -82, z: -174, r: 13, weight: 160 }, { x: 66, z: -65, r: 9, weight: 60 }, { x: 406, z: -302, r: 16, weight: 120 }, { x: -412, z: -160, r: 18, weight: 120 }, { x: -238, z: -416, r: 15, weight: 420 }, { x: 57, z: 12.5, r: 6, weight: 130 }, { x: -82, z: -171, r: 7, weight: 200 }, { x: -276, z: -409, r: 14, weight: 160 }, { x: -311, z: -402, r: 16, weight: 90 }, { x: -231, z: -368, r: 5, weight: 60 }, { x: -211, z: -408, r: 4, weight: 50 }, { x: -226.1, z: 238.96, r: 2.35, weight: 95, up: true }, { x: -236.5, z: 239.2, r: 2.4, weight: 80 }, { x: -219.4, z: 239.6, r: 1.7, weight: 60 },
       { x: -676, z: -392, r: 24, weight: 150 }, { x: -696.3, z: -304.2, r: 2.2, weight: 70 }, { x: -694.6, z: -311, r: 1.9, weight: 36 }, { x: -698.4, z: -297.6, r: 1.9, weight: 36 }, { x: -693.2, z: -304, r: .7, weight: 14, up: true }, { x: -684.5, z: -381, r: 2.4, weight: 40 }, { x: -699.3, z: -280.2, r: 2, weight: 60 }, { x: -697.0, z: -279.5, r: 1.2, weight: 26, up: true }, { x: -688.4, z: -276.7, r: 1.2, weight: 50 }, { x: -604.71, z: -489.95, r: 1.5, weight: 70 }, { x: -609.7, z: -490.95, r: 0.5, weight: 20 }, { x: -633.09, z: -508.6, r: 1.4, weight: 90 }, { x: -631.56, z: -507.3, r: 0.45, weight: 24 }, { x: -590.05, z: -488.21, r: 1.3, weight: 50 }, { x: -625.94, z: -496.84, r: 0.6, weight: 20 }, { x: -464, z: -576, r: 13, weight: 240 }, { x: -580, z: -251, r: 9, weight: 80 }, { x: -588, z: -383, r: 13, weight: 50 },
       { x: -188.8, z: -428.5, r: 1, weight: 28, up: true }, { x: -195, z: -427.4, r: 1.7, weight: 24 }, { x: 119.6, z: 125, r: 1.1, weight: 40 }, { x: 119.6, z: 131.8, r: 1.1, weight: 40 }, { x: 193.3, z: 127.1, r: 1.3, weight: 40, up: true },
     ],
@@ -230,6 +231,14 @@ const CITY_CONFIG = {
     models: ['Cobalt', 'Nexia', 'Gentra'], share: .22, base: 6000, km: 2200, offer: 16, gap: [2.5, 6], near: [35, 210], far: [130, 620], pace: 10.5,
     tarif: { Start: 1, Komfort: 1.3, Biznes: 1.8 }, cars: { Matiz: 'Start', Tico: 'Start', Nexia: 'Start', Damas: 'Start', Cobalt: 'Komfort', Gentra: 'Komfort', Taksi: 'Komfort', Malibu: 'Biznes', BYD: 'Biznes' },
     ayol: ['Dilnoza', 'Madina', 'Gulnora', 'Zulfiya', 'Nodira', 'Iroda', 'Shahnoza', 'Feruza'], erkak: ['Jasur', 'Otabek', 'Sherzod', 'Bekzod', 'Rustam', 'Azamat', 'Sanjar', 'Doniyor'], bobo: ['Matyoqub ota', 'Ibodulla ota', 'Hamid ota'],
+  },
+
+  /* T1 trolleybusi: aeroport — vokzal — Xiva. via — yo'nalish o'tadigan tugunlar, left — chapga burilish oldidagi tugun (u yerda chap polosaga o'tadi);
+     wireFrom/wireTo — simlar shu z dan janubda va shu x dan sharqda tortilgan; stops — bekatlar [x, z, nomi]; wait — bekatda turish (s), many — atrofda ko'pi bilan nechta, gap — oralig'i */
+  t1: {
+    lines: [{ sign: 'T1  XIVA', via: [[76, -760], [118, 402], [123, 402], [114, 208], [-760, 253]], left: [114, 208] }, { sign: 'T1  AEROPORT', via: [[-760, 257], [118, 402], [123, 402], [114, 208], [81, -760]] }],
+    wireFrom: -14, wireTo: -640, wait: [6, 9], many: [2, 3], gap: 62,
+    stops: [[123.6, 372, "Temir yo'l vokzali"], [111.3, 236, "Xonqa ko'chasi"], [111.5, 126, "Manguberdi bog'i"], [102.5, 62, 'Avesto'], [8, 158, "Xonqa ko'chasi"], [22, 171, "Xonqa ko'chasi"], [-206, 112, "Xonqa ko'chasi"], [-318, 115, "Xonqa ko'chasi"], [90, -340, "Al-Xorazmiy ko'chasi"], [95, -325, "Al-Xorazmiy ko'chasi"]],
   },
 
   // Har bir bino / to'siq / daraxt uchun AABB (minX…maxZ) + aniq burilgan quti. Yuklanishda to'ladi.

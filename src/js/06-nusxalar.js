@@ -4,7 +4,7 @@
    ════════════════════════════════════════════════════════════════════ */
 const CHUNK = 125;
 const cullables = [];                            // {mesh,x,z,far,lod} — uzoqdagisi chizilmaydi yoki soddalashadi
-const LOD = {}, FAR = { trunk: 230, lamp: 300 };  // uzoqda: 20 uchburchakli daraxt, tanasi va chiroqlarsiz
+const LOD = {}, FAR = { trunk: 230, lamp: 300, kron: 200, izol: 110 };  // uzoqda: 20 uchburchakli daraxt, tanasi va chiroqlarsiz
 const PRIMS = {};
 {
   const up = g => g.translate(0, 0.5, 0);

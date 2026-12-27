@@ -24,6 +24,7 @@ const tovush = (() => {                          // sof hisob: Float32Array qayt
   const motors = {
     bydPast: () => motor({ cyl: 4, rpm: 1300, sec: 1.7, form: BYD, hiss: .42, rough: .5, seed: 11, drive: .4 }), bydBaland: () => motor({ cyl: 4, rpm: 3400, sec: 1.1, form: BYD, hiss: .40, rough: .4, seed: 12, drive: .5 }),
     damasPast: () => motor({ cyl: 3, rpm: 1400, sec: 1.7, form: DAMAS, hiss: .75, rough: 1, seed: 21, drive: .9 }), damasBaland: () => motor({ cyl: 3, rpm: 3800, sec: 1.1, form: DAMAS, hiss: .72, rough: .8, seed: 22, drive: 1.1 }),
+    elektr: () => { const N = SR * 1.6 | 0, y = shovqin(N / SR, 760, 130, 52), x = new Float32Array(N); for (let i = 0; i < N; i++) { const t = i / SR; x[i] = y[i] * .8 + (.30 * Math.sin(2 * Math.PI * 105 * t) + .22 * Math.sin(2 * Math.PI * 315 * t) + .10 * Math.sin(2 * Math.PI * 945 * t + .4 * Math.sin(2 * Math.PI * 5 * t))) * (1 + .10 * Math.sin(2 * Math.PI * 2.5 * t)); } return level(x); },      // trolleybus: motor g'uvillashi va shina
     dizel: () => motor({ cyl: 6, rpm: 900, sec: 2.2, form: DIZEL, hiss: .95, rough: .9, seed: 31, drive: .5 }),
     /* O'tib ketayotgan mashina: yumshoq motor + shinaning yo'ldagi shovqini */
     yengil: () => { const x = motor({ cyl: 4, rpm: 1900, sec: 1.9, form: BYD, hiss: .35, rough: .7, seed: 41 }), y = shovqin(x.length / SR, 1150, 220, 42); for (let i = 0; i < x.length; i++) x[i] = x[i] * .8 + y[i] * .75; return level(x); },
@@ -156,7 +157,7 @@ const ovoz = (() => {
   const GEAR = [1000, 530, 325, 208, 132];       // Damas: 1 m/s ga to'g'ri keladigan aylanish
   let E = null, horn = null;
   function engineOn(q) {
-    const snd = q.spec.sound ?? q.kind, D = snd !== 'byd' || !!q.k, S = { damas: ['damasPast', 'damasBaland', 1400, 3800, 1], byd: ['bydPast', 'bydBaland', 1300, 3400, 1], dizel: ['dizel', 'dizel', 900, 1500, .46] }[snd], out = gain(1, G.dunyo), lp = low(900, out); E = { q, D, S, out, lp, rpm: D ? 300 : 700, gear: 0, cut: 0, hold: 0, t: 0, load: 0, a: loop(S[0], lp), b: loop(S[1], lp), c: loop('generator', lp), yol: loop('shovqin', out), shamol: loop('shovqin', out), shina: loop('chiyillash', out), tosh: loop('shagal', out) };
+    const snd = q.spec.sound ?? q.kind, D = snd !== 'elektr' && (snd !== 'byd' || !!q.k), S = { elektr: ['elektr', 'elektr', 1700, 1700, 1], damas: ['damasPast', 'damasBaland', 1400, 3800, 1], byd: ['bydPast', 'bydBaland', 1300, 3400, 1], dizel: ['dizel', 'dizel', 900, 1500, .46] }[snd], out = gain(1, G.dunyo), lp = low(900, out); E = { q, D, S, out, lp, rpm: D ? 300 : 700, gear: 0, cut: 0, hold: 0, t: 0, load: 0, a: loop(S[0], lp), b: loop(S[1], lp), c: loop('generator', lp), yol: loop('shovqin', out), shamol: loop('shovqin', out), shina: loop('chiyillash', out), tosh: loop('shagal', out) };
     if (D) { if (q.stolen && !q.off) E.t = 1.3; else play('starter', { vol: .34 }); q.off = true; } else {
       play('yoqildi', { vol: .3 }); E.osc = [1, 2.02].map((k, i) => { const o = C.createOscillator(), g = gain(0, out); o.type = i ? 'triangle' : 'sine'; o.frequency.value = 150; o.connect(g); o.start(); return { o, g, k }; });
     }
@@ -210,7 +211,7 @@ const ovoz = (() => {
     noise = damp(noise, Math.min(1, busy / 16), 1.2, dt); L.sort((a, b) => a[0] - b[0]); const use = new Set(L.slice(0, POOL[tier] ?? 4).map(q => q[1]));
     for (const [n, s] of voices) if (!use.has(n) || !n.live) { s.h.stop(.3); voices.delete(n); setTimeout(() => s.p.disconnect(), 900); }
     for (const n of use) {
-      let s = voices.get(n); if (!s) { const p = panner(G.dunyo), f = low(2000, p); voices.set(n, s = { p, f, h: loop(n.k.bus ? 'dizel' : 'yengil', f), v: n.v, tone: .88 + (n.id * 13 % 17) / 62 }); }
+      let s = voices.get(n); if (!s) { const p = panner(G.dunyo), f = low(2000, p); voices.set(n, s = { p, f, h: loop(n.k.trolley ? 'elektr' : n.k.bus ? 'dizel' : 'yengil', f), v: n.v, tone: .88 + (n.id * 13 % 17) / 62 }); }
       const e = ear(n.pos.x, n.pos.z, n.pos.y), d = Math.max(e.m, .5) * M, vr = ((n.vel.x - lv.x * k) * (n.pos.x - o.x) + (n.vel.z - lv.z * k) * (n.pos.z - o.z)) / d, acc = clamp((n.v - s.v) / Math.max(dt, .01), -4, 4);
       s.h.set((n.k.bus ? .62 : .42) * (.26 + .74 * clamp(n.v / 11, 0, 1) + (acc > 0 ? .07 * acc : 0)) * near(e.m, 8), s.tone * (.58 + n.v / 19 + Math.max(0, acc) * .05) * 343 / (343 + clamp(vr, -60, 60) * 1.5), .09); to(s.p.pan, clamp(e.pan, -1, 1), .07); to(s.f.frequency, e.dull, .1);
       if (n.v > 3) s.ran = true; else if (n.k.bus && s.ran && n.v < .5) { s.ran = false; play('havo', { vol: .5 * near(e.m, 9), pan: e.pan, rate: .9 }); } s.v = n.v;      // avtobus to'xtaganda havo tormozi

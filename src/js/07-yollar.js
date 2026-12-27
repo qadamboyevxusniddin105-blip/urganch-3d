@@ -330,6 +330,7 @@ function buildRoadNetwork() {
   { const U = r => front('urdu', r), R = (a, b, c, d) => U([[a, c], [b, c], [b, d], [a, d]]), beds = [R(-91.5, -52.5, 1.2, 5.6), R(-47.5, -9.6, 1.2, 5.6), R(41.8, 59, 1.2, 5.2), R(.5, 29.4, 21.6, 35), R(34, 60, 21.6, 33.6)];
     plaza.poly(U([[-112, 0], [62, 0], [62, 35.4], [-3, 35.4], [-3, 18.6], [-112, 18.6]]), beds); for (const b of beds) lawn.poly(b); plaza.poly(U([[-346, -72], [-112, -72], [-112, 45], [-346, 45]])); tosh.poly(front('urdudarvoza', [[-14, -13], [14, -13], [14, 6.4], [-14, 6.4]])); }
   // Darital: old yo'lak, avtoturargoh va joy chiziqlari, EVOS terrasi
+  plaza.poly(front('teatr', [[7, 0], [37.4, 0], [37.4, 27.6], [7, 27.6]])); lawn.poly(front('teatr', [[-37, 6.4], [7, 6.4], [7, 27.4], [-37, 27.4]]));
   { const D = (a, b, c, d) => front('darital', [[a, c], [b, c], [b, d], [a, d]].map(([x, z]) => [x - 37.5, z])); tosh.poly(D(5, 42, 0, 38)); tosh.poly(D(42, 109, 0, 20)); tosh.poly(D(108, 127, 14, 40)); tosh.poly(D(-33, 5, 18.8, 38)); road.poly(D(42, 107, 20, 36)); walk.poly(D(42, 107, 36, 38)); plaza.poly(D(-33, 127, 36, 44.6)); lawn.poly(D(-30, 125, 45.2, 50.4));
     for (let i = 0; i < 21; i++) for (const [z0, z1] of [[21.7, 26.7], [30.5, 35.6]]) paint.poly(D(44 + i * 3 - .06, 44 + i * 3 + .06, z0, z1)); }
   // UrDU yangi binosi: kirish sahni, gulzorlar, bog' va hovli tomoni

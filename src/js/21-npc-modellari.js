@@ -183,8 +183,8 @@ function busMirror([top, mid, low] = ['#6f8fb0', '#9db4ca', '#d5dde4']) {
   };
   const t = new THREE.CubeTexture([side(), side(), flat(top), flat('#26272a'), side(), side()].map(c => pixelTexture(c))); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
 }
-function busMaterials(signs, spec, envMap) {
-  const skin = new THREE.MeshLambertMaterial({ map: busPaint(signs, spec.axles), side: THREE.DoubleSide, envMap, combine: THREE.MixOperation, reflectivity: .8 });
+function busSkin(map, envMap) {
+  const skin = new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, envMap, combine: THREE.MixOperation, reflectivity: .8 });
   skin.onBeforeCompile = s => {                    // to'q joylar yaltiraydi; yo'nalish yozuvi har avtobusda har xil
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSign; attribute vec3 iB; varying vec2 vBus;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.y -= aSign * iB.x * ${(BUS.sign[2] / 1024).toFixed(6)}; vBus = vec2(aSign, position.y);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBus;')
@@ -193,7 +193,10 @@ function busMaterials(signs, spec, envMap) {
         else totalEmissiveRadiance += diffuseColor.rgb * max(vBus.x, .55 * step(.985, min(diffuseColor.r, diffuseColor.g)));      // yozuv va yoniq faralar`)
       .replace('#include <envmap_fragment>', GLOSS);
   };
-  return { skin, glass: new THREE.MeshLambertMaterial({ color: '#141d22', transparent: true, opacity: .34, depthWrite: false, side: THREE.DoubleSide, envMap, combine: THREE.MixOperation, reflectivity: .45 }) };
+  return skin;
+}
+function busMaterials(signs, spec, envMap) {
+  return { skin: busSkin(busPaint(signs, spec.axles), envMap), glass: new THREE.MeshLambertMaterial({ color: '#141d22', transparent: true, opacity: .34, depthWrite: false, side: THREE.DoubleSide, envMap, combine: THREE.MixOperation, reflectivity: .45 }) };
 }
 
 /* ── Yengil mashinalar: suratlardagi Nexia, Cobalt, Gentra, Malibu, Matiz, Tico.
@@ -465,7 +468,7 @@ function crowdMaterial(walk, act = false) {
 /* NPC modelini o'yinchi haydaganda: BYD va Damasniki kabi ko'rsatkichlar */
 function driveSpec(k) {
   const [accel, vmax, grip] = k.drive, w = k.W / 2, l = k.L / 2, r = k.W * .46, base = { name: k.name, accel, vmax, grip, r, off: l - r, halfW: w, halfL: l, glow: .32, icon: '#c9d6dd' };
-  if (k.bus) return { ...base, bus: true, dots: [-2, -1, 0, 1, 2].map(i => i / 2 * (l - r)), base: 5.1, wheelR: .48, lean: .006, gauge: 100, eye: 3.25, sound: 'dizel', horn: 'signalbus', seat: { x: .64, y: 1.0, z: 3.95 }, door: { hinge: [w, 4.40], angle: 0, stand: [w + .50, 3.87], gap: [w + .20, 3.87], grip: [w, 1.15, 3.6] } };
+  if (k.bus) { const D = k.door; return { ...base, bus: true, dots: [-2, -1, 0, 1, 2].map(i => i / 2 * (l - r)), base: k.ax0 - k.ax1, wheelR: .48, lean: .006, gauge: 100, eye: k.trolley ? 3.5 : 3.25, sound: k.trolley ? 'elektr' : 'dizel', horn: 'signalbus', seat: { x: .64, y: 1.0, z: k.seats[0][2] }, door: { hinge: [w, D + .53], angle: 0, stand: [w + .50, D], gap: [w + .20, D], grip: [w, 1.15, D - .27] } }; }
   const [sx, sy, sz] = k.seats[0], { zA, zC } = k.cab, B = lerp(zA, zC, k.win[0][1] + .02), tiny = k.L < 4;
   return { ...base, base: k.ax0 - k.ax1, wheelR: k.R, lean: .0085, gauge: tiny ? 150 : k.name === 'Malibu' ? 220 : 180, eye: k.H + .22, sound: tiny ? 'damas' : 'byd', horn: tiny ? 'signaldamas' : 'signalbyd', seat: { x: sx, y: sy + .02, z: sz, legs: [-1.80, .80] },
     door: { hinge: [w - .02, zA - .09], angle: 62, stand: [w + .50, B - .60], gap: [w + .20, B + .12], grip: [w - .01, carShape(k, 0).E(B) - .10, B + .17] } };

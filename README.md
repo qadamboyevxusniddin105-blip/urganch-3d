@@ -72,8 +72,10 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20e-darital` | Darital savdo markazi va yonidagi EVOS |
 | `20f-urdu-yangi` | Urganch davlat universitetining yangi binosi |
 | `20g-panjara` | Amir Temur bog'i va UrDU hududini o'ragan panjara |
+| `20h-teatr` | Ogahiy nomidagi Xorazm musiqali drama teatri va oldidagi bog' |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
+| `21d-trolleybus`, `22b-trolleybus` | T1 trolleybusi: modeli va surati; yo'nalishi, simlari, bekatlari, shtangalari |
 | `21c-taksi-bezagi`, `24b-taksi` | taksi yozuvi va tomdagi chiroq; buyurtma, yo'l haqi, reyting va hamyon |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
@@ -139,13 +141,13 @@ Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar 
 
 ## Mashina olish va mushtlashish
 
-**Mashina olish.** Ko'chadagi yetti modelning hammasini (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico, avtobus) olsa bo'ladi. Yaqin borib F (telefonda «…ni olish») bosilsa, haydovchi to'xtaydi, qahramon eshik oldiga aylanib boradi, uni ochib, haydovchini yoqasidan tortib tushiradi va o'zi o'tiradi. Eshikkacha qayta bosilsa, bekor bo'ladi. Yo'lovchilar narigi eshikdan chiqib qochadi, avtobusdagilar joyida qoladi. Eshik oldi devor yoki boshqa mashina bilan to'silgan bo'lsa, «joy tor» deydi. Har modelning tezlanishi, eng katta tezligi, burilishi, motor ovozi va signali o'ziniki (`CITY_CONFIG` ichidagi model qatorida `drive`). Tashlab ketilgan mashina 75 birlikdan uzoqda va ko'rinmay qolsa, yo'qoladi.
+**Mashina olish.** Ko'chadagi sakkiz modelning hammasini (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico, avtobus, trolleybus) olsa bo'ladi. Yaqin borib F (telefonda «…ni olish») bosilsa, haydovchi to'xtaydi, qahramon eshik oldiga aylanib boradi, uni ochib, haydovchini yoqasidan tortib tushiradi va o'zi o'tiradi. Eshikkacha qayta bosilsa, bekor bo'ladi. Yo'lovchilar narigi eshikdan chiqib qochadi, avtobusdagilar joyida qoladi. Eshik oldi devor yoki boshqa mashina bilan to'silgan bo'lsa, «joy tor» deydi. Har modelning tezlanishi, eng katta tezligi, burilishi, motor ovozi va signali o'ziniki (`CITY_CONFIG` ichidagi model qatorida `drive`). Tashlab ketilgan mashina 75 birlikdan uzoqda va ko'rinmay qolsa, yo'qoladi.
 
 **Mushtlashish.** Zarbalar `CITY_CONFIG.blows` da: davomiyligi, tegadigan lahzasi, masofasi va kuchi. Qahramon eng yaqin odamga o'zi buriladi, raqib tepasidagi belgi yashildan qizilga o'tib boradi. Odamlar chekinadi, yiqiladi, turib qochadi; erkaklarning yarmi qaytarib uradi, bir vaqtda ko'pi bilan uchtasi. Atrofdagilar qochadi. Kichik xarita ostidagi qizil chiziq qahramonning joni: 6 soniya tegilmasa, tiklanadi. Tugasa, «Yiqildingiz» chiqadi va qahramon shu joyda qayta turadi. O'yinda qon va o'lim yo'q, bolalarga zarba tegmaydi.
 
 ## Taksi ishi
 
-Avtobusdan boshqa istalgan mashinada T (telefonda «Taksi») bosilsa, liniyaga chiqiladi. Buyurtma kartasida mijozning joyi, manzil, masofalar va narx turadi, o'ylashga 16 soniya beriladi. Qabul qilingach, navigator mijozga olib boradi. Mijoz trotuarda kutadi, 15 metrcha yaqinida to'xtasangiz, o'zi kelib old o'ng eshikdan minadi. Manzilda to'xtasangiz, tushadi va haqini to'laydi.
+Avtobus va trolleybusdan boshqa istalgan mashinada T (telefonda «Taksi») bosilsa, liniyaga chiqiladi. Buyurtma kartasida mijozning joyi, manzil, masofalar va narx turadi, o'ylashga 16 soniya beriladi. Qabul qilingach, navigator mijozga olib boradi. Mijoz trotuarda kutadi, 15 metrcha yaqinida to'xtasangiz, o'zi kelib old o'ng eshikdan minadi. Manzilda to'xtasangiz, tushadi va haqini to'laydi.
 
 - **Narx:** (6 000 + 2 200 so'm × km) × tarif. Start ×1 (Damas, Nexia, Matiz, Tico), Komfort ×1,3 (Cobalt, Gentra, o'yin boshidagi taksi), Biznes ×1,8 (BYD, Malibu). Ba'zan «Talab yuqori» chiqib, narx yana 1,5 barobar oshadi.
 - **Yulduzcha:** 5 tadan boshlanadi, har qattiq zarba bittasini, o'rtachasi yarmini, kechikish 1–2 tasini oladi. 5 yulduz bilan tez yetkazilsa, 20% choychaqa bor.
@@ -153,6 +155,16 @@ Avtobusdan boshqa istalgan mashinada T (telefonda «Taksi») bosilsa, liniyaga c
 - **Hamyon** va reyting brauzerda saqlanadi (`localStorage`, `urganch-hamyon`).
 
 Sozlamalari `CITY_CONFIG.taksi` da. Manzillar trotuarlar grafidan olinadi: 29 ta mashhur joy va 2 770 ta oddiy ko'cha nuqtasi (uy raqamlari o'ylab topilgan). Ko'chadagi Cobalt, Nexia va Gentralarning beshdan biri taksi. Bu Yandex kompaniyasining rasmiy o'yini emas.
+
+## T1 trolleybusi: Urganch — Xiva
+
+Yashil 12 metrli Yutong trolleybuslari aeroport tomondan Al-Xorazmiy ko'chasi va tunnel orqali vokzalga keladi, u yerda aylanib, Xonqa ko'chasidan Xiva tomonga ketadi; ikkinchisi teskari yo'ldan qaytadi. Xiva o'yin xaritasida yo'q, shuning uchun trolleybus g'arbda xarita chetidan chiqib ketadi.
+
+- **Bekatlar:** o'nta, oynali ayvon va T1 belgisi bilan. Trolleybus har birida 6–9 soniya turadi. Katta xaritada yashil chiziq va T1 belgilari, mini-xaritada yashil to'rtburchaklar bilan ko'rsatilgan.
+- **Simlar:** vokzaldan tunnelgacha va Xonqa ko'chasi bo'ylab 6,8 km, ko'cha chiroqlari ustunlariga osilgan. Shtangalarning uchi simga tegib boradi.
+- **Akkumulyator:** tunnelda va shimolda sim yo'q, u yerda shtangalar tushiriladi. O'zingiz haydaganda ham shunday: simdan bir polosadan ortiq uzoqlashsangiz, shtangalar tushadi, sim ostiga qaytsangiz, yana ulanadi.
+
+Yo'nalish tugunlari, bekatlar va trolleybuslar soni `CITY_CONFIG.t1` da. Yo'nalish va mashina turi haqidagi ma'lumot 2026-yil oktabrdagi yangiliklardan olingan, ko'chalar aniq ro'yxati e'lon qilinmagani uchun yo'l xarita bo'yicha tanlangan. Bekatlarning joyi ham taxminiy.
 
 ## Ovoz
 
@@ -206,6 +218,10 @@ Haykal (qoya bilan 25 m), gilam naqshli sahn, yoy xiyobonlar, kesilgan butalar, 
 ### Tibbiyot instituti
 
 O'rni va izi xaritadan, ko'rinishi va balandliklari bitta suratdan hisoblangan: olti qator oynali asosiy bino, tomdagi panjarali minora, ikki yon pavilyon va o'rtadagi yoy shaklli shisha soyabon. O'lchamlar metrda, `buildTibbiyot()` ichida. Suratda ko'rinmaydigan orqa tomoni taxminiy.
+
+### Ogahiy teatri
+
+Ogahiy nomidagi Xorazm viloyati musiqali drama teatri ikki surat va xaritadagi izi bo'yicha: 68,7 metrli fasadda 30 ta uchli deraza, yoysimon peshtoq, ko'k yozuv, granit ustunli ayvon, keng zinapoya va sahna minorasi. Niqoblar va sozandalar tushirilgan panno suratdagi asarning nusxasi emas, o'sha ruhda qaytadan chizilgan. Zinapoyadan ayvonga chiqsa bo'ladi.
 
 ### Darital va EVOS
 

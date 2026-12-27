@@ -110,10 +110,10 @@ function buildTraffic() {
   const GAP = 3.4, YEL = 1.4, tick = (g, now) => { const l = g.c.green, G = l[g.ph]; let all = 0, from = 0; for (let i = 0; i < l.length; i++) { if (i === g.ph) from = all; all += l[i] + GAP; } const k = ((now + g.c.id * 5.3 - from) % all + all) % all; return k < G ? [2, G - k] : k < G + YEL ? [1, G + YEL - k] : [0, all - k]; }, light = (g, now) => tick(g, now)[0];
 
   /* ── Ko'rinish ── */
-  const small = T.models.filter(k => !k.bus), mirror = busMirror(), paint = carMaterial(small, mirror), kinds = T.models.map(k => { const make = k.bus ? busCar : (o, lite) => carModel(o, small.indexOf(o), lite); return { ...k, ...make(k), lite: make(k, true).geo, ax0: k.ax[0], ax1: k.ax[1] }; }), MAX = Object.values(CITY_CONFIG.quality).reduce((a, q) => [Math.max(a[0], q.npc[0]), Math.max(a[1], q.npc[1])], [0, 0]);
+  const small = T.models.filter(k => !k.bus), mirror = busMirror(), paint = carMaterial(small, mirror), kinds = T.models.map(k => { const make = k.trolley ? trolleyCar : k.bus ? busCar : (o, lite) => carModel(o, small.indexOf(o), lite); return { ...k, ...make(k), lite: make(k, true).geo, ax0: k.ax[0], ax1: k.ax[1] }; }), MAX = Object.values(CITY_CONFIG.quality).reduce((a, q) => [Math.max(a[0], q.npc[0]), Math.max(a[1], q.npc[1])], [0, 0]);
   for (const k of kinds) k.spec = driveSpec(k);
   const yellow = taxiMaterial(); for (const k of kinds) if (CITY_CONFIG.taksi.models.includes(k.name)) k.livery = taxiLivery(k);
-  const crowd = crowdMaterial(false), walkMat = crowdMaterial(true), big = busMaterials(T.busSigns, kinds.find(k => k.bus), mirror);
+  const crowd = crowdMaterial(false), walkMat = crowdMaterial(true), big = busMaterials(T.busSigns, kinds.find(k => k.bus), mirror), T1 = CITY_CONFIG.t1, tram = kinds.find(k => k.trolley); tram.paint = busSkin(trolleyPaint(T1.lines.map(l => l.sign), tram.axles), mirror);
   function instanced(geo, mat, max, { color = true, b = false, walk = false, pose = false } = {}) {
     const m = new THREE.InstancedMesh(geo, mat, max); m.count = 0; m.frustumCulled = false; m.receiveShadow = !mat.transparent; m.matrixAutoUpdate = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     if (color) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); }
@@ -129,7 +129,7 @@ function buildTraffic() {
     m.count++; return i;
   }
   const rgb = (a, i, c) => { a.array[i * 3] = c[0]; a.array[i * 3 + 1] = c[1]; a.array[i * 3 + 2] = c[2]; }, lin = h => new THREE.Color(h).toArray(), pal = l => l.map(lin);
-  for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.bus) k.body = instanced(k.skin, big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); if (k.livery) k.cab2 = instanced(k.livery.all, yellow, MAX[0], { color: false }); }
+  for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.bus) k.body = instanced(k.skin, k.paint ?? big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); if (k.livery) k.cab2 = instanced(k.livery.all, yellow, MAX[0], { color: false }); }
   const seated = instanced(sitter(), crowd, MAX[0] * 3, { b: true }), folk = [false, true].flatMap(lite => ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k, lite), walkMat, MAX[1], { b: true, walk: true })));
   const shade = (() => { const s = softShadow(1, 1, .6); return instanced(s.geometry, s.material, MAX[0] + MAX[1], { color: false }); })();
   const TOP = pal(T.clothes), PANTS = pal(T.pants), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]], WHITE = lin('#f4f5f3');
@@ -216,27 +216,37 @@ function buildTraffic() {
   function extend(n) {                            // yo'l oldinga yetarlicha uzun bo'lsin
     let g = n.segs.at(-1), total = 0; for (const s of n.segs) total += s.t.len;
     while (total - n.at < 17 && n.segs.length < 14) {
+      if (g.leg !== undefined) { const i = g.leg + 1, L = t1.lines[n.sign].legs[i]; if (!L) return; if (L.j) { n.segs.push({ t: L.j, turn: L.turn, arc: L.arc }); total += L.j.len; } n.segs.push(g = legOf(n.sign, i)); total += g.t.len; continue; }      // trolleybus o'z yo'nalishidan chiqmaydi
       const c = g.arc.to.cluster; if (c >= 0 && g.arc.from.cluster !== c) n.enter = g.arc.h1;
       const nx = nextArc(g.arc, g.lane, c >= 0 && g.arc.from.cluster === c ? n.enter : undefined); if (!nx) return;
       const t = laneTrack(nx.b, nx.lane), j = joint(g.t, t); if (j) { n.segs.push({ t: j, turn: Math.abs(nx.t), arc: nx.b }); total += j.len; }
       g = { t, arc: nx.b, lane: nx.lane, turn: 0 }; n.segs.push(g); total += t.len;
     }
   }
-  function dressCar(n) {
-    let r = R() * T.models.reduce((a, k) => a + k.weight, 0); const k = kinds.find(k => (r -= k.weight) <= 0) ?? kinds[0];
+  const legOf = (line, leg) => { const L = t1.lines[line].legs[leg]; return { t: L.t, arc: L.arc, lane: L.lane, turn: 0, leg, halt: L.halt }; };
+  function dressCar(n, k) {
+    let r = R() * T.models.reduce((a, k) => a + k.weight, 0); k ??= kinds.find(k => (r -= k.weight) <= 0) ?? kinds[0];
     Object.assign(n, { k, hw: k.hw, hl: k.hl, color: any(k.colors), mood: .82 + R() * .34, sign: (R() * T.busSigns.length) | 0, spec: k.spec, taxi: !!k.livery && R() < CITY_CONFIG.taksi.share }); if (n.taxi) n.color = WHITE;
     n.crew = k.seats.filter((s, i) => !i || R() < (k.bus ? .75 : .34)).map(s => ({ s, top: any(TOP), hair: R() < .2 ? any(SCARF) : any(HAIR) }));
   }
-  function placeCar(n, open) {
+  /* T1: yo'nalish yaqindan o'tsa, ikkala tomonga ham trolleybus chiqadi */
+  let due = 0; const trams = () => npc.filter(o => o.live && o.k === tram);
+  function placeTram(n, open) {
+    const L = trams(); if (!t1 || L.length >= T1.many[quality.npc[0] > 110 ? 1 : 0] || now < due) return false; const f = [0, 1].map(k => L.filter(o => o.sign === k).length), line = f[0] === f[1] ? (R() * 2) | 0 : f[0] < f[1] ? 0 : 1, legs = t1.lines[line].legs, pool = []; due = now + (open ? 0 : 1.5);
+    legs.forEach((g, i) => { if (g.t.len > 6 && !g.arc.link.deep && Math.hypot(g.arc.x - C.x, g.arc.z - C.z) < quality.npc[2] + g.t.len / 2) pool.push(i); }); if (!pool.length) return false;
+    return placeCar(n, open, () => { const i = any(pool), s = R() * legs[i].t.len; onTrack(legs[i].t, s, q); return L.some(o => Math.hypot(o.x - q.x, o.z - q.z) < T1.gap) ? null : { line, seg: legOf(line, i), s }; });
+  }
+  function placeCar(n, open, tour) {
     if (!near.arcs.length) return false;
     for (let i = 0; i < 12; i++) {
-      const a = choose(near.arcs, near.aw), lane = (R() * a.lanes) | 0, t = laneTrack(a, lane), s = R() * t.len; onTrack(t, s, q);
-      const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[2] || !within(q.x, q.z, 6) || !open && d < quality.npc[2] * .72 && seen(q.x, q.z, 3)) continue;
-      dressCar(n); if (n.k.bus && a.link.cls > 2) continue;
+      const own1 = tour?.(); if (tour && !own1) continue;
+      const a = own1 ? own1.seg.arc : choose(near.arcs, near.aw), lane = own1 ? own1.seg.lane : (R() * a.lanes) | 0, t = own1 ? own1.seg.t : laneTrack(a, lane), s = own1 ? own1.s : R() * t.len; onTrack(t, s, q);
+      const d = Math.hypot(q.x - C.x, q.z - C.z); if (d > quality.npc[2] || !within(q.x, q.z, own1 ? -90 : 6) || !open && d < quality.npc[2] * .72 && seen(q.x, q.z, 3)) continue;
+      dressCar(n, own1 && tram); if (n.k.bus && a.link.cls > 2) continue; if (own1) n.sign = own1.line;
       let ok = Math.hypot(q.x - me.x, q.z - me.z) > (open ? 4.5 : 9); for (const o of npc) if (o !== n && o.live && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < o.hl + n.hl + (open ? .7 : 2.4)) { ok = false; break; }
       for (const o of own) if (Math.hypot(o.x - q.x, o.z - q.z) < 4.2) ok = false;
       if (!ok) continue;
-      Object.assign(n, { live: true, segs: [{ t, arc: a, lane, turn: 0 }], at: s, v: a.v * .6 * R(), enter: undefined, gap: 1e9, vl: 0, vmax: a.v, tick: R() * .1, wait: 0, still: 0, blk: null, skip: null, skipT: 0, lat: 0, latT: 0, latS: 0, kx: 0, kz: 0, kvx: 0, kvz: 0, hurt: 0, shake: 0, pitch: 0, brake: 0 });
+      Object.assign(n, { live: true, rod: null, dwell: 0, served: null, segs: [own1?.seg ?? { t, arc: a, lane, turn: 0 }], at: s, v: a.v * .6 * R(), enter: undefined, gap: 1e9, vl: 0, vmax: a.v, tick: R() * .1, wait: 0, still: 0, blk: null, skip: null, skipT: 0, lat: 0, latT: 0, latS: 0, kx: 0, kz: 0, kvx: 0, kvz: 0, hurt: 0, shake: 0, pitch: 0, brake: 0 });
       n.pos.set(q.x, groundAt(q.x, q.z, a.link.deep ? -9 : a.link.high ? 99 : 0), q.z); extend(n); move(n, 0); return true;
     }
     return false;
@@ -262,10 +272,13 @@ function buildTraffic() {
     extend(n);
     const seg = n.segs, v = n.v, reach = n.hl + (4 + v * 1.5 + v * v / 9) * M, pushy = n.push > now; around.length = 0; n.gap = 1e9; n.vl = 0; n.blk = null; n.red = n.cross = false;
     for (const e of ents) if (e !== n && Math.abs(e.x - n.x) < reach + 5 && Math.abs(e.z - n.z) < reach + 5 && Math.abs(e.y - n.y) < 1 && !(e === n.skip && now < n.skipT)) around.push(e);
-    n.vmax = seg[0].arc.v * n.mood;
+    n.vmax = Math.min(seg[0].arc.v * n.mood, n.k.trolley ? 11.5 : 99);
     let d = -n.at, vg = 1e9, vv = 0;
     for (let i = 0; i < seg.length && d < reach; i++) {
       const g = seg[i], end = d + g.t.len;
+      if (g.halt && n.served !== g.halt) {         // bekat: oldi belgilangan joyga yetganda to'xtaydi
+        const stop = (d + g.halt.s - n.hl) / M; if (stop < -1.5) n.served = g.halt; else { n.gap = Math.min(n.gap, Math.max(.05, stop + 1.5)); if (stop < 1.4 && v < .6) { n.served = g.halt; n.dwell = now + lerp(...T1.wait, R()); } }
+      }
       // Burilish oldidan sekinlash
       if (g.turn > .25) n.vmax = Math.min(n.vmax, Math.sqrt(lerp(8.5, 3.8, clamp((g.turn - .25) / 1.2, 0, 1)) ** 2 + 4.2 * Math.max(0, d) / M));
       if (i + 1 < seg.length && (g.lane !== undefined || !i) && seg[0].arc.to.cars + seg[1].arc.from.cars > 2) {
@@ -335,6 +348,7 @@ function buildTraffic() {
     n.a = a;
   }
   function drive(n, dt) {
+    if (n.dwell > now) { n.v = Math.max(0, n.v - 3 * dt); n.brake = 1; n.still = n.wait = 0; n.red = true; return move(n, dt); }      // bekatda turibdi
     if (n.held > now) { n.v = Math.max(0, n.v - 9.5 * dt); n.brake = 1; n.still = n.hurt = 0; return move(n, dt); }      // o'yinchi eshikka kelyapti
     if ((n.tick -= dt) <= 0) { n.tick = .12; sense(n); }
     n.hurt = Math.max(0, n.hurt - dt);
@@ -442,10 +456,10 @@ function buildTraffic() {
       spec: k.spec,
       dress(color, s, taxi) { for (const m of deco) m.visible = !!taxi; for (const m of tinted) { m.instanceColor.array.set(color); m.instanceColor.needsUpdate = true; } if (sign) { sign.iB.array[0] = s; sign.iB.needsUpdate = true; } },
       build(shell) {
-        const { seat, door } = k.spec, doors = {}; body = add(D ? D.body : k.geo, D ? paint : crowd, shell); if (k.skin) { sign = single(k.skin, big.skin, false, true); shell.add(sign); } shell.add(single(k.glass, big.glass));
+        const { seat, door } = k.spec, doors = {}; body = add(D ? D.body : k.geo, D ? paint : crowd, shell); if (k.skin) { sign = single(k.skin, k.paint ?? big.skin, false, true); shell.add(sign); } shell.add(single(k.glass, big.glass));
         for (const s of [1, -1]) { const node = new THREE.Group(); node.position.set(s * door.hinge[0], 0, door.hinge[1]); shell.add(node); if (D) add(D.doors[s], paint, node); if (k.livery) { const m = single(k.livery.doors[s], yellow); node.add(m); deco.push(m); } doors[s] = { node, open: 0, want: 0, max: 1 }; }
         if (k.livery) { const m = single(k.livery.shell, yellow); shell.add(m); deco.push(m); }
-        let way; if (!D) { way = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.05).rotateY(-Math.PI / 2), hole); way.position.set(-k.W / 2 - .014, 1.42, 3.865); way.visible = false; shell.add(way); }      // avtobusning ochiq eshigi
+        let way; if (!D) { way = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.05).rotateY(-Math.PI / 2), hole); way.position.set(-k.W / 2 - .014, 1.42, k.door - .005); way.visible = false; shell.add(way); }      // avtobusning ochiq eshigi
         const column = new THREE.Group(), rudder = new THREE.Group(); column.position.set(seat.x, seat.y + .38, seat.z + .50); column.rotation.x = .72; if (D) shell.add(column); column.add(rudder); rudder.add(new THREE.Mesh(rudderGeo, rudderMat));
         const tail = { material: { set emissiveIntensity(v) { const on = v > 1 ? 1 : 0; if (on !== lit) { lit = on; body.iB.array.set(TAIL[on]); body.iB.needsUpdate = true; } } } };
         return { tail, rudder, wheel: D && (() => { const m = single(D.wheel, paint, true, true); tinted.push(m); return m; }), axles: D ? [[D.hub, k.ax0], [-D.hub, k.ax0], [D.hub, k.ax1], [-D.hub, k.ax1]] : [],
@@ -456,7 +470,7 @@ function buildTraffic() {
   function take(n) {
     const k = n.k, pool = garage.get(k) ?? garage.set(k, []).get(k), L = cars.filter(q => q.stolen && q !== car).sort((a, b) => dist(b.pos, me) - dist(a.pos, me)); if (L.length > 2) retire(L[0]);
     let q = pool.pop(); if (q) { cars.push(q); scene.add(q.root); } else { const kit = kitOf(k); q = new Car('npc', null, kit); q.dress = kit.dress; }
-    q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign, n.taxi); q.taxi = n.taxi; q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
+    q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign, n.taxi); q.taxi = n.taxi; q.rod = n.rod; q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
     Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
   }
   /* O'yinchining o'z mashinasi NPC modelidan: start joyidagi taksi */
@@ -585,9 +599,11 @@ function buildTraffic() {
   function aimMark() { const p = playing && !driving && player.tense > 0 && !player.act && !player.ko ? target(4.5, player.heading) : null; mark.visible = !!p; if (p) { const k = clamp((p.hp ?? 5) / (p.kind ? 3 : 5), 0, 1); mark.position.set(p.x, p.y + (1.98 + .05 * Math.sin(now * 5)) * p.sc, p.z); mark.rotation.y = now * 2.4; mark.material.color.setHSL(k * .33, .85, .5); } }
 
   /* ── Chizish ro'yxati ── */
-  function draw() {
+  const poled = [];
+  function draw(dt = 0) {
     for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.body) k.body.count = 0; if (k.cab2) k.cab2.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
     const cx = camera.position.x, cz = camera.position.z;
+    poled.length = 0; for (const n of npc) if (n.live && n.k === tram) poled.push([n, n.x, n.y, n.z, n.s, n.c, n.pitch, seen(n.x, n.z, 5) && Math.hypot(n.x - cx, n.z - cz) < 130]); for (const q of cars) if (q.k === tram) poled.push([q, q.pos.x, q.pos.y, q.pos.z, Math.sin(q.heading), Math.cos(q.heading), q.pitch, true]); t1?.draw(poled, dt);
     for (const n of npc) {
       if (!n.live || !seen(n.x, n.z, n.hl + .6)) continue;
       const d = Math.hypot(n.x - cx, n.z - cz), k = n.k, s = n.s, c = n.c, m = d < T.lod[0] ? k.mesh : k.far, i = put(m, n.x, n.y, n.z, s, c, M, n.pitch); if (i < 0) continue;
@@ -630,11 +646,11 @@ function buildTraffic() {
     const [N, P] = want(); while (npc.length < N) npc.push({ id: npc.length, pos: new THREE.Vector3(), vel: { x: 0, z: 0 }, live: false, held: 0, world: Car.prototype.world, local: Car.prototype.local, doors: { 1: {}, [-1]: {} } }); while (peds.length < P) peds.push({ live: false });
     let quota = jump ? 1e9 : 5;
     const RC = quality.npc[2], RP = quality.npc[3];
-    npc.forEach((n, i) => { if (n.live && (i >= N || jump || dist(n, C) > RC + 14 || n.still > 5 && !n.red && dist(n, me) > 9 && !seen(n.x, n.z, 3) || n.still > 80)) n.live = false; if (!n.live && i < N && quota > 0) { quota--; placeCar(n, jump); } });
+    npc.forEach((n, i) => { if (n.live && (i >= N || jump || dist(n, C) > RC + 14 || n.still > 5 && !n.red && dist(n, me) > 9 && !seen(n.x, n.z, 3) || n.still > (n.k === tram ? 140 : 80))) n.live = false; if (!n.live && i < N && quota > 0) { quota--; placeTram(n, jump) || placeCar(n, jump); } });
     quota = jump ? 1e9 : 6; peds.forEach((p, i) => { if (p.live && !p.vip && (i >= P || jump || dist(p, C) > RP + 10)) p.live = false; if (!p.live && i < P && quota > 0) { quota--; placePed(p, jump); } });
     ents = own.slice(); if (!driving && playing) ents.push(me); for (const n of npc) if (n.live) ents.push(n); for (const p of peds) if (p.live && p.road) ents.push(p.ent = Object.assign(p.ent ?? { ped: true, hw: p.hw, hl: p.hl }, { x: p.x, z: p.z, y: p.y ?? 0, s: p.sn, c: p.cs, v: 0 }));
     for (const n of npc) if (n.live) drive(n, dt); for (const p of peds) if (p.live) p.act ? perform(p, dt) : stroll(p, dt);
-    draw();
+    draw(dt);
   }
   const eyeDir = new THREE.Vector3();
 

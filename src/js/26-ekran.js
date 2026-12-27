@@ -31,6 +31,7 @@ const hud = (() => {
     for (const b of BRIDGES) line([-1, 1].map(q => [b.x + b.s * b.e * q * M, b.z + b.c * b.e * q * M]), 2.4, '#eef2f0');
     { const P = []; for (let i = 0; i <= 26; i++) P.push(OTP.axisAt(lerp(OTP.z0, OTP.z1, i / 26))); c.lineCap = 'butt'; line(P, 6.4, '#eef2f0'); line(P, 4.9, CITY_CONFIG.roadClasses[1].mini); c.lineCap = 'round'; }
     for (const F of CITY_CONFIG.fences) for (const r of F.runs) line(r, 1, '#b9d8c4');
+    if (t1) { for (const p of t1.paths) line(p, 2, '#0f9a55'); for (const s of t1.stops) { c.beginPath(); c.arc(s.x, s.z, 3.6, 0, 7); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(s.x, s.z, 2.6, 0, 7); c.fillStyle = '#0f8a4c'; c.fill(); } }      // T1 trolleybus yo'nalishi va bekatlari
     c.setLineDash([3, 3]); line([[TUN.ax, TUN.az], [TUN.bx, TUN.bz]], 5, '#f6b73c'); c.setLineDash([]);
   }
   function drawBase() {
@@ -60,6 +61,7 @@ const hud = (() => {
     const to = (x, y) => { const dx = (x - o.pos.x) * z, dy = (y - o.pos.z) * z; return [W / 2 + dx * co - dy * si, cy + dx * si + dy * co]; };
     drawRoute(g, to, touch.on ? 5 : 7, 220);
     for (const l of CITY_CONFIG.landmarks) { const [x, y] = to(l.x, l.z); if (x > 10 && x < W - 10 && y > 10 && y < H - 10) dot(g, x, y, 8, '#ffc53d'); }
+    for (const n of traffic.npc) if (n.live && n.k.trolley) { const [x, y] = to(n.x, n.z); if (x < 8 || x > W - 8 || y < 8 || y > H - 8) continue; g.save(); g.translate(x, y); g.rotate(phi - n.heading + Math.PI); g.scale(.72, 1.15); carIcon(g, 0, 0, 0, '#12a05a'); g.restore(); }
     for (const q of cars) if (!driving || q !== car) { const [x, y] = to(q.pos.x, q.pos.z); carIcon(g, clamp(x, 18, W - 18), clamp(y, 18, H - 18), phi - q.heading + Math.PI, q.spec.icon); }
     if (nav.goal) { const [x, y] = to(nav.goal.x, nav.goal.z), r = touch.on ? 11 : 15; pin(g, clamp(x, 20, W - 20), clamp(y, r * 3 + 4, H - 6), r); }
     const [nx, ny] = to(o.pos.x, o.pos.z - 1000); const k = Math.min((W / 2 - 18) / Math.abs(nx - W / 2 || 1), (ny < cy ? cy - 18 : H - cy - 18) / Math.abs(ny - cy || 1));
@@ -129,6 +131,9 @@ const hud = (() => {
       c.font = `700 ${px}px Rubik, sans-serif`; const w = c.measureText(l.name).width; for (const [ax, ay] of [[11, 0], [-11 - w, 0], [-w / 2, -16], [-w / 2, 16]]) {
         const b = [x + ax - 2, y + ay - 9, x + ax + w + 2, y + ay + 9]; if (b[0] < 4 || b[2] > VW - 4 || !free(b)) continue; boxes.push(b); spots.push({ l, b }); c.textAlign = 'left'; tag(c, l.name, x + ax, y + ay, px, 700); break;
       }
+    }
+    for (const s of t1?.stops ?? []) {              // T1 bekati belgisi
+      const [x, y] = screen(s.x, s.z), b = [x - 13, y - 9, x + 13, y + 9]; if (x < 0 || x > VW || y < 0 || y > VH || !free(b)) continue; boxes.push(b); c.beginPath(); c.roundRect(x - 11, y - 7.5, 22, 15, 4); c.fillStyle = '#0f8a4c'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke(); c.font = '800 11px Rubik, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('T1', x, y + .5);
     }
     if (view.crisp || k > .75) for (const r of ROADS) if (r.name && r.cls < 4 && k > (r.cls < 2 ? .75 : 1.3)) {      // ko'cha nomlari yo'l bo'ylab
       const t = r.track ??= traffic.track(r.pts); c.font = '500 11px Rubik, sans-serif'; const w = c.measureText(r.name).width / k; if (t.len < w * 1.15) continue;

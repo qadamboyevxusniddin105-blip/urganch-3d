@@ -54,12 +54,7 @@ function buildLandmarks() {
   /* — Temir yo'l vokzali (4 qavat), oldida maydon va favvora — */
   occupancy.fill(real('vokzal').ring, .8);        // bino, supa va favvora buildVokzal da quriladi
 
-  /* — Ogahiy teatri: g'arbga qaragan ustunli peshayvon — */
-  r = real('teatr'); addFootprint(r.ring, 13, 2, '#f3ead6', .58);
-  s = at('teatr');
-  s.put('box', 0, 0, -36, 62, .9, 9, '#cfc4b0').put('box', 0, 14.2, -35.4, 60, 2.8, 8.4, white).put('box', 0, 15, -39.7, 60, 1.2, .2, blue).put('box', 6, 13, 6, 26, 7, 24, '#e6dac0');
-  for (let i = 0; i < 12; i++) { const x = -27.5 + i * 5; s.put('cyl', x, .9, -38, 1.25, 13.3, 1.25, white, { solid: true }).put('box', x, 13.3, -38, 1.9, .9, 1.9, '#e2d6bb'); }
-  s.sign('OGAHIY TEATRI', 0, 18.9, -38.6, 25, 3.2, Math.PI, null, '#0f4f66');
+  occupancy.fill(real('teatr').ring, 1);          // Ogahiy teatri buildTeatr da quriladi
 
   /* — Viloyat hokimligi — */
   r = real('hokimiyat'); addFootprint(r.ring, 13.5, 2, '#f7f3ea', .58);
