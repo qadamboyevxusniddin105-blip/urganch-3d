@@ -46,6 +46,14 @@ const tovush = (() => {                          // sof hisob: Float32Array qayt
     const N = SR / 5 | 0, x = new Float32Array(N); for (const f0 of tones) { const f = Math.round(f0 / 5) * 5; for (let k = 1; k * f < 9000; k++) { const F = k * f, a = (1 / k ** .75) * (.35 + bright * Math.exp(-(((F - 2500) / 1300) ** 2)) + .6 * Math.exp(-(((F - 700) / 500) ** 2))), w = 2 * Math.PI * F / SR, p = k * k * .7; for (let i = 0; i < N; i++) x[i] += a * Math.sin(w * i + p); } }
     return level(x, -15, .3);
   }
+  /* Tungi chigirtkalar: uch-to'rt qisqa «chir», har biri o'z ohangi va oralig'ida; halqaga butun son marta sig'adi */
+  function chigirtka() {
+    const N = SR * 4.8 | 0, x = new Float32Array(N), R = rnd(61);
+    for (const [f, gap, n, a, o] of [[4180, .60, 3, 1, 0], [4560, .80, 4, .55, .27], [3870, 1.2, 5, .4, .5], [4900, .48, 2, .22, .11]]) for (let t = o; t < 4.8 + o; t += gap) for (let q = 0; q < n; q++) {
+      const at = (t + q * .031 + (R() - .5) * .004) * SR | 0, L = .019 * SR | 0, w = 2 * Math.PI * (f + (R() - .5) * 40) / SR, g = a * (.7 + .3 * q / n) * (.85 + .3 * R()); for (let i = 0; i < L; i++) x[(at + i) % N] += g * Math.sin(w * i) * Math.sin(Math.PI * i / L) ** 2;
+    }
+    return level(x, -24);
+  }
   /* Starter: tishli g'ildirak ovlashi */
   function starter() { const N = SR * .75 | 0, x = new Float32Array(N), R = rnd(5); let p = 0, l = 0; for (let i = 0; i < N; i++) { const t = i / SR, beat = .5 + .5 * Math.sin(2 * Math.PI * 9.5 * t), f = 118 + 26 * beat; p += f / SR; l += (R() * 2 - 1 - l) * .3; const s = (p % 1) * 2 - 1; x[i] = (Math.tanh(s * 2) * .5 + Math.sin(2 * Math.PI * 5 * p) * .22 + l * .35) * (.35 + .65 * beat) * Math.min(1, i / 300, (N - i) / 900); } return level(x, -18); }
   /* Qo'ng'iroqsimon ohang: vokzal e'loni oldidan, mashina yoqilganda, manzilga yetganda */
@@ -80,7 +88,7 @@ const tovush = (() => {                          // sof hisob: Float32Array qayt
   /* Musht: past «gup» va qisqa teri shovqini; havo — qo'l shuvillashi */
   function zarba(f0, hiss, sec) { const N = SR * sec | 0, x = new Float32Array(N), R = rnd(61 + f0); let p = 0, l = 0, l2 = 0; for (let i = 0; i < N; i++) { const t = i / SR; p += (f0 * (.42 + .58 * Math.exp(-t * 26))) / SR; l += (R() * 2 - 1 - l) * .34; l2 += (l - l2) * .5; x[i] = (Math.sin(2 * Math.PI * p) * Math.exp(-t * 17) + l2 * hiss * Math.exp(-t * 62)) * Math.min(1, i / 28, (N - i) / 500); } return level(x, -15, .5); }
   function shuv() { const N = SR * .20 | 0, x = new Float32Array(N), R = rnd(63); let a = 0, b = 0; for (let i = 0; i < N; i++) { const u = i / N, k = .10 + .22 * Math.sin(Math.PI * u); a += (R() * 2 - 1 - a) * k; b += (a - b) * .07; x[i] = (a - b) * Math.sin(Math.PI * u) ** 2; } return level(x, -20); }
-  return { SR, zarba, shuv, motors, shovqin, shagal, karnay, starter, jarang, musiqa };
+  return { SR, zarba, shuv, motors, shovqin, shagal, karnay, chigirtka, starter, jarang, musiqa };
 })();
 /*OVOZ*/
 const ovoz = (() => {
@@ -97,7 +105,7 @@ const ovoz = (() => {
       const bir = await open(D.bir), x = bir.getChannelData(0); let k = 0; for (let i = 0; i < tovush.SR * .24; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i;      // boshidagi belgi: har brauzerda mp3 biroz surilib ochiladi
       B.t0 = k / tovush.SR; B.bir = { buf: bir }; B.one = D.one; await rest();
       for (const n in tovush.motors) { B[n] = { buf: buffer(tovush.motors[n]()) }; await rest(); }
-      for (const [n, f] of [['shovqin', () => tovush.shovqin(2.3, 900, 90, 1)], ['shagal', tovush.shagal], ['signalbyd', () => tovush.karnay([415, 520], 1)], ['signaldamas', () => tovush.karnay([465], 1.3)], ['signalbus', () => tovush.karnay([290, 365], .7)], ['starter', tovush.starter], ['musht', () => tovush.zarba(150, 2.4, .20)], ['oyoq', () => tovush.zarba(105, 1.7, .26)], ['shuv', tovush.shuv], ['vokzal', () => tovush.jarang([76, 72, 67], .45, 1.8)], ['yetdi', () => tovush.jarang([67, 72, 76, 79], .13, 1.5)], ['buyurtma', () => tovush.jarang([79, 86, 79, 86], .15, 1.1)], ['pul', () => tovush.jarang([84, 91], .07, .9)], ['yoqildi', () => tovush.jarang([74, 81], .11, .9)]]) { B[n] = { buf: buffer(f()) }; await rest(); }
+      for (const [n, f] of [['shovqin', () => tovush.shovqin(2.3, 900, 90, 1)], ['shagal', tovush.shagal], ['chigirtka', tovush.chigirtka], ['signalbyd', () => tovush.karnay([415, 520], 1)], ['signaldamas', () => tovush.karnay([465], 1.3)], ['signalbus', () => tovush.karnay([290, 365], .7)], ['starter', tovush.starter], ['musht', () => tovush.zarba(150, 2.4, .20)], ['oyoq', () => tovush.zarba(105, 1.7, .26)], ['shuv', tovush.shuv], ['vokzal', () => tovush.jarang([76, 72, 67], .45, 1.8)], ['yetdi', () => tovush.jarang([67, 72, 76, 79], .13, 1.5)], ['buyurtma', () => tovush.jarang([79, 86, 79, 86], .15, 1.1)], ['pul', () => tovush.jarang([84, 91], .07, .9)], ['yoqildi', () => tovush.jarang([74, 81], .11, .9)]]) { B[n] = { buf: buffer(f()) }; await rest(); }
       for (const n in D.halqa) { const [a, L, s] = D.halqa[n]; B[n] = { buf: await open(s), a, b: a + L }; await rest(); }
       B.ready = true; const g = tovush.musiqa(); let r; do { r = g.next(); await rest(); } while (!r.done); B.musiqa = { buf: buffer(r.value.x, r.value.rate) }; apply();
     } catch (e) { fail(e); }
@@ -223,14 +231,14 @@ const ovoz = (() => {
   const bed = {}, springs = []; let bird = 3, beep = 9, bell = 5, inPark = false;
   function city(dt) {
     const o = me(), v = driving ? Math.abs(car.vf) : 0, deep = o.y < -.5, calm = 1 - .55 * smooth(4, 20, v), bedded = (n, vol) => { if (vol > .004 && !bed[n]) { const p = panner(G.dunyo); bed[n] = Object.assign(loop(n, p), { p }); } bed[n]?.set(vol, 0, .5); };
-    to(G.tunnel.gain, deep ? .55 : 0, .25); bedded('shahar', (.075 + .115 * noise) * calm * (deep ? .4 : 1));
+    to(G.tunnel.gain, deep ? .55 : 0, .25); bedded('shahar', (.075 + .115 * noise) * calm * (deep ? .4 : 1) * (.45 + .55 * vaqt.crowd)); bedded('chigirtka', deep ? 0 : (inPark ? .34 : .13) * vaqt.dark * calm);
     if ((slow -= dt) < 0) {
       slow = .3; inPark = green(o.x, o.z, 5);
       if (!springs.length) { for (const f of fountains) springs.push([f[0], f[1], 1]); for (const w of MAP.water) if (!w[0]) { const r = unpack(w[1]); r.forEach((p, i) => { const q = r[(i + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 7); for (let j = 0; j < n; j++) springs.push([lerp(p[0], q[0], j / n), lerp(p[1], q[1], j / n), .22]); }); } }
       let best = 0, at = null; for (const s of springs) { const g = s[2] * near(Math.hypot(s[0] - o.x, s[1] - o.z) / M, 15); if (g > best) { best = g; at = s; } } bedded('suv', best > .02 ? .38 * best * calm * (deep ? .1 : 1) : 0); if (at && bed.suv) to(bed.suv.p.pan, clamp(ear(at[0], at[1]).pan * .8, -1, 1), .3);
       let people = 0; for (const p of traffic.peds) if (p.live) people += near(Math.hypot(p.x - o.x, p.z - o.z) / M, 7) ** 1.5; bedded('olomon', .17 * smooth(1.2, 9, people) * calm * (deep ? .3 : 1));
     }
-    if (!deep && v < 13 && (bird -= dt) < 0) { play(`qush${R() * 3 | 0}`, { vol: any(.10, .26) * (inPark ? 1 : .5), rate: any(.92, 1.16), pan: any(-.9, .9), dull: any(4500, 11000) }); bird = inPark ? any(2.5, 8) : any(8, 22); }
+    if (!deep && v < 13 && vaqt.dark < .3 && (bird -= dt) < 0) { play(`qush${R() * 3 | 0}`, { vol: any(.10, .26) * (inPark ? 1 : .5), rate: any(.92, 1.16), pan: any(-.9, .9), dull: any(4500, 11000) }); bird = inPark ? any(2.5, 8) : any(8, 22); }
     if ((beep -= dt) < 0) { beep = any(11, 32); const L = traffic.npc.filter(n => n.live && !n.k.bus && Math.hypot(n.pos.x - o.x, n.pos.z - o.z) > 14 && Math.hypot(n.pos.x - o.x, n.pos.z - o.z) < 46); if (L.length) honk(L[R() * L.length | 0], any(.1, .3), .7); }
     const st = CITY_CONFIG.landmarks.find(l => l.id === 'vokzal'), d = Math.hypot(st.x - o.x, st.z - o.z); if (d < 55 && (bell -= dt) < 0) { play('vokzal', { vol: .5 * near(d / M, 45), pan: ear(st.x, st.z).pan, dull: 3200 }); bell = any(38, 70); }
   }

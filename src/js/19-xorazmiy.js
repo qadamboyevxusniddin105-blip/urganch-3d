@@ -157,7 +157,7 @@ function buildXorazmiy() {
     g.textBaseline = 'alphabetic'; for (let j = 0; j < rows; j++) { g.save(); g.setTransform(px, 0, 0, px, 0, 0); g.beginPath(); g.rect(0, j * RH, RW, RH); g.clip(); g.translate(-j * RW, (j + 1) * RH - .42); g.fillStyle = '#5a636c'; for (let x = .3; x < 94.6; x += 1.1) g.fillRect(x, -.05, .06, .47); g.fillStyle = g.strokeStyle = '#24309a'; for (const [t, x, w, h] of line) { g.save(); g.translate(x, 0); g.font = '700 10px Rubik, "Arial Black", Arial, sans-serif'; const ls = t.replace(/ /g, '  '); g.scale(w / g.measureText(ls).width, h / 7.1); g.lineWidth = .35; g.lineJoin = 'round'; g.strokeText(ls, 0, 0); g.fillText(ls, 0, 0); g.restore(); } g.restore(); }
     const t = pixelTexture(c, d => { for (let i = 3; i < d.length; i += 4) if (d[i] < 20) { d[i - 3] = 40; d[i - 2] = 52; d[i - 1] = 150; } }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
     for (let j = 0; j < rows; j++) { const a = x0 + j * RW, b = Math.min(a + RW, x0 + 95), f = (b - a) / RW, v = 1 - (j + 1) / rows; Y.quad([a, top, z + .5], [b, top, z + .5], [b, top + RH, z + .5], [a, top + RH, z + .5], [0, v], [f, v], [f, v + 1 / rows], [0, v + 1 / rows]); }
-    const y = Y.mesh(s, new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, emissive: '#2a38a8', emissiveIntensity: .3 })); y.name = 'yozuv'; y.castShadow = false; cullables.push({ mesh: y, x: y.position.x, z: y.position.z, far: low ? 210 : 340 }); }
+    const y = Y.mesh(s, new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, emissive: '#2a38a8', emissiveIntensity: .3, userData: { tun: 5 } })); y.name = 'yozuv'; y.castShadow = false; cullables.push({ mesh: y, x: y.position.x, z: y.position.z, far: low ? 210 : 340 }); }
 
   /* ── Archa, kesilgan butalar, daraxtlar va past sharli chiroqlar ── */
   PRIMS.sharcha = mergeGeo([{ geo: new THREE.CylinderGeometry(.05, .06, .8, 5, 1, true), m: mat4(0, .4, 0), color: '#d9dcd8' }, { geo: new THREE.IcosahedronGeometry(.17, low ? 0 : 1), m: mat4(0, .94, 0), color: '#fbfbf6' }]); FAR.sharcha = low ? 60 : 120;
@@ -172,8 +172,8 @@ function buildXorazmiy() {
   /* ── Hammasi sahnaga ── */
   if (low) for (const t of [marmar, naqsh, fasad]) t.anisotropy = 1;
   const add = (S, name, mat, far) => { const m = S.mesh(s, mat); m.name = name; cullables.push({ mesh: m, x: m.position.x, z: m.position.z, far }); return m; }, far = low ? 210 : 340;
-  add(T, 'marmar', new THREE.MeshLambertMaterial({ map: marmar, vertexColors: true, emissive: '#a5a39e', emissiveIntensity: .42 }), far);
-  add(N, 'islimiy', new THREE.MeshLambertMaterial({ map: naqsh, emissive: '#8c8c90', emissiveIntensity: .2 }), low ? 160 : 260).castShadow = false;
+  add(T, 'marmar', new THREE.MeshLambertMaterial({ map: marmar, vertexColors: true, emissive: '#a5a39e', emissiveIntensity: .42, userData: { pane: false } }), far);
+  add(N, 'islimiy', new THREE.MeshLambertMaterial({ map: naqsh, emissive: '#8c8c90', emissiveIntensity: .2, userData: { pane: false } }), low ? 160 : 260).castShadow = false;
   add(B, 'bronza', low ? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#2a1f1d', emissiveIntensity: .8 }) : new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: '#a08c80', shininess: 26, emissive: '#241a18', emissiveIntensity: .8 }), far);
-  { const m = add(F, 'idora', new THREE.MeshBasicMaterial({ map: fasad, vertexColors: true, color: '#e4e4de' }), 1e9); m.receiveShadow = false; }
+  { const m = add(F, 'idora', dims(new THREE.MeshBasicMaterial({ map: fasad, vertexColors: true, color: '#e4e4de' })), 1e9); m.receiveShadow = false; }
 }

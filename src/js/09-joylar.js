@@ -118,7 +118,7 @@ function buildLandmarks() {
     }
     const t = pixelTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const mat = flagCloth = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide });
-    mat.onBeforeCompile = q => { q.uniforms.uT = waterTime; q.vertexShader = 'uniform float uT;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat k=position.x/24.; transformed.z+=sin(position.x*.42-uT*3.2)*1.5*k+sin(position.y*.3+uT*2.)*.5*k; transformed.y-=k*k*1.6;'); };
+    mat.onBeforeCompile = q => { nightly(q); q.uniforms.uT = waterTime; q.vertexShader = 'uniform float uT;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat k=position.x/24.; transformed.z+=sin(position.x*.42-uT*3.2)*1.5*k+sin(position.y*.3+uT*2.)*.5*k; transformed.y-=k*k*1.6;'); };
     s.mesh(new THREE.PlaneGeometry(24, 12, 24, 6).translate(12, 0, 0), mat, .6, 58.5, 0, .5).frustumCulled = false;
   }
 
@@ -141,7 +141,7 @@ function buildLandmarks() {
       float dur=aJet.w*.2, k=fract(uT/dur+aJet.z), q=k*dur; vec3 p=position;
       p.xz+=vec2(cos(aJet.x),sin(aJet.x))*aJet.y*k; p.y+=(aJet.w*q-4.9*q*q)*${M};
       vA=1.-k*.5; vec4 mv=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(uP*.10/-mv.z,1.,24.); }`,
-    fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(.94,.98,1.,(1.-d*2.)*vA*.8); }',
+    fragmentShader: 'varying float vA; uniform float uAmb; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(vec3(.94,.98,1.)*(.22+.78*uAmb),(1.-d*2.)*vA*.8); }',
   }));
   jets.frustumCulled = false; scene.add(jets);
   animated.push(() => { jets.material.uniforms.uP.value = innerHeight * renderer.getPixelRatio(); });

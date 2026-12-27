@@ -85,6 +85,51 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
 
+renderer.setClearColor('#000000', 0);
+
+/* Kecha-kunduz sonlari hamma shaderga umumiy: vaqt (03b) va nur (03c) ularni o'zgartirib turadi, shaderlar qayta yig'ilmaydi.
+   uNight — chiroqlar kuchi, uNur va uNurAt — yerga tushgan nurlar xaritasi va uning joyi, uSkyK — osmon aksining rangi,
+   uLit — yonib turgan derazalar ulushi, uAmb — kunduzgi yorug'lik ulushi. O'z shaderi bor material nightly(s) ni o'zi chaqiradi */
+const NIGHT = { uNight: { value: 0 }, uNur: { value: null }, uNurAt: { value: new THREE.Vector4(0, 0, 1, 0) }, uSkyK: { value: new THREE.Vector3(1, 1, 1) }, uLit: { value: 0 }, uAmb: { value: 1 } };
+const nightly = s => { Object.assign(s.uniforms, NIGHT); };
+THREE.Material.prototype.onBeforeCompile = nightly;
+const waterTime = { value: 0 };                     // sekundlarda: suv, barg, bayroq va yulduzlar qimirlashi
+const dims = m => { m.userData.dim = true; return m; };      // yorug'lik hisobisiz material: qorong'ida rangi pasayadi
+/* Ko'cha chirog'i va fara nuri: har sirt o'zi turgan joydagi nurni bitta suratdan o'qiydi, chiroqlar soni narxini oshirmaydi */
+THREE.ShaderChunk.lights_pars_begin = `
+uniform float uNight; uniform sampler2D uNur; uniform vec4 uNurAt;
+vec3 lampLight( vec3 v, vec3 n ) {
+  if ( uNight < .01 ) return vec3( 0. );
+  vec3 w = cameraPosition - ( vec4( v, 0. ) * viewMatrix ).xyz; vec2 p = ( w.xz - uNurAt.xy ) * uNurAt.z, e = abs( p - .5 );
+  vec4 g = textureLod( uNur, p, 0. ) * ( 1. - smoothstep( .38, .495, max( e.x, e.y ) ) ); float up = dot( n, viewMatrix[ 1 ].xyz );
+  return g.rgb * ( .66 + .34 * up ) * exp( - max( w.y - 2.6, 0. ) * .26 ) * smoothstep( -.9, -.2, w.y )
+    + vec3( 1., .93, .80 ) * uNight * g.a * ( 1. - smoothstep( .35, 1.4, abs( w.y - uNurAt.w ) ) ) * ( .50 + .75 * max( up, 0. ) );
+}
+` + THREE.ShaderChunk.lights_pars_begin;
+THREE.ShaderChunk.lights_fragment_end = `
+#if defined( RE_IndirectDiffuse )
+  irradiance += lampLight( vViewPosition, normal );
+#endif
+` + THREE.ShaderChunk.lights_fragment_end;
+
+/* Suratli binolarning oynasi: suratdagi to'q ko'k shisha kechqurun ichidan yonadi. PANE belgisini vaqt.ready() qo'yadi, userData.pane = false — kerak emas */
+THREE.ShaderChunk.map_pars_fragment += `
+#ifdef PANE
+uniform float uLit;
+float paneHash( vec2 i ) { return fract( sin( dot( i, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+vec3 paneLight( vec3 c, vec2 u ) {
+  float g = uLit * smoothstep( .003, .020, c.b - c.r * 1.12 ) * ( 1. - smoothstep( .24, .42, c.b ) ); if ( g < .004 ) return vec3( 0. );
+  vec2 p = u * vec2( 23., 11. ), i = floor( p ), f = smoothstep( .35, .65, fract( p ) );
+  return vec3( 1., .54, .18 ) * g * ( .12 + 1.75 * mix( mix( paneHash( i ), paneHash( i + vec2( 1., 0. ) ), f.x ), mix( paneHash( i + vec2( 0., 1. ) ), paneHash( i + 1. ), f.x ), f.y ) );
+}
+#endif
+`;
+THREE.ShaderChunk.opaque_fragment = `
+#if defined( PANE ) && defined( USE_MAP )
+  outgoingLight += paneLight( sampledDiffuseColor.rgb, vMapUv );
+#endif
+` + THREE.ShaderChunk.opaque_fragment;
+
 const HAZE = '#c3d6e2';
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(HAZE, 0.0046);
@@ -97,12 +142,12 @@ Object.assign(sun.shadow.camera, { near: 10, far: 420 });        // o'lcham va r
 sun.shadow.bias = -0.00012;
 sun.shadow.normalBias = 0.05;
 scene.add(sun, sun.target);
-scene.add(new THREE.HemisphereLight('#cfe5f7', '#a89a80', 1.55));
+const hemi = new THREE.HemisphereLight('#cfe5f7', '#a89a80', 1.55); scene.add(hemi);
 
 /* Soya kamerasi nishonga ergashadi; tekselga yaxlitlash soyaning "qaltirashi"ni yo'qotadi */
 const _r = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3();
-_r.crossVectors(new THREE.Vector3(0, 1, 0), SUN).normalize();
-_u.crossVectors(SUN, _r).normalize();
+function turnSun(v) { SUN.copy(v).normalize(); _r.set(SUN.z, 0, -SUN.x).normalize(); _u.crossVectors(SUN, _r).normalize(); }      // _r = tik o'q × SUN
+turnSun(SUN);
 function aimSun(p) {
   const texel = 2 * quality.range / sun.shadow.mapSize.x;
   const a = Math.round(p.dot(_r) / texel) * texel, b = Math.round(p.dot(_u) / texel) * texel;
@@ -120,23 +165,30 @@ const markOpaque = root => root.traverse(o => { if (o.isMesh && !o.renderOrder &
 
 /* Osmon tayyor surat: hajmli bulutlar oldindan hisoblangan (4096×720, u — azimut, v — sqrt(sin balandlik)).
    Shu surat oynalarda ham aks etadi. Sahifa ochilganda loadSky() o'qiydi */
-const SKY = { value: null }, SKY_AT = 'uniform sampler2D uSky; vec3 skyAt(vec3 v){ return texture2D(uSky, vec2(atan(v.z, v.x) * .15915494, sqrt(max(v.y, 0.)))).rgb; }';
+const SKY = { value: null }, SKY_AT = 'uniform sampler2D uSky; uniform vec3 uSkyK; vec3 skyAt(vec3 v){ return texture2D(uSky, vec2(atan(v.z, v.x) * .15915494, sqrt(max(v.y, 0.)))).rgb * uSkyK; }';
 async function loadSky() {
   const img = new Image(); img.src = 'data:image/webp;base64,' + document.getElementById('osmon').textContent.trim(); let W = 4, H = 4;
   try { await img.decode(); [W, H] = quality.tex < .6 ? [2048, 360] : [4096, 720]; } catch { /* surat o'qilmasa — tekis osmon */ }
   const c = canvasOf(W, H), g = c.getContext('2d'); g.fillStyle = '#6fa3d6'; g.fillRect(0, 0, W, H); if (W > 4) g.drawImage(img, 0, 0, W, H);
   const t = pixelTexture(c); t.flipY = t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; SKY.value = t;
 }
+/* Kunduzi surat o'zi, kechqurun va tunda uning bulutlari bo'yalgan osmon ustiga tushadi: uTop — tepasi, uLow — pasti, uGlow — quyosh
+   botgan tomon, uCloud — bulut rangi, uDay — suratning ulushi. Ranglarni vaqt beradi */
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(600, 24, 16),
   new THREE.ShaderMaterial({
     side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false, ...UNPAINTED,
-    uniforms: { sunDir: { value: SUN }, uSky: SKY, haze: { value: new THREE.Vector3(...[1, 3, 5].map(i => parseInt(HAZE.slice(i, i + 2), 16) / 255)) } },
+    uniforms: { uSky: SKY, haze: { value: new THREE.Vector3(...[1, 3, 5].map(i => parseInt(HAZE.slice(i, i + 2), 16) / 255)) }, uDay: { value: 1 }, uSun: { value: new THREE.Vector4(...SUN, 1) }, uMoon: { value: new THREE.Vector4(0, 1, 0, 0) },
+      ...Object.fromEntries(['uTop', 'uLow', 'uGlow', 'uCloud', 'uDisc'].map(k => [k, { value: new THREE.Vector3(1, .88, .66) }])) },
     vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec3 d; uniform vec3 sunDir,haze; ${SKY_AT}
-      void main(){ vec3 v=normalize(d);
-        vec3 c=mix(skyAt(v),haze,exp(-max(v.y,0.)*22.));
-        float s=max(dot(v,sunDir),0.); c+=vec3(1.,.88,.66)*(smoothstep(.99945,.99975,s)+pow(s,700.)*.55+pow(s,60.)*.12);
+    fragmentShader: `varying vec3 d; uniform sampler2D uSky; uniform vec3 haze,uTop,uLow,uGlow,uCloud,uDisc; uniform vec4 uSun,uMoon; uniform float uDay;
+      void main(){ vec3 v=normalize(d), c=texture2D(uSky,vec2(atan(v.z,v.x)*.15915494,sqrt(max(v.y,0.)))).rgb; float y=max(v.y,0.);
+        float az=max(dot(normalize(v.xz+vec2(1e-5,0.)),normalize(uSun.xz)),0.), cl=smoothstep(.60,.97,c.r/max(c.b,.01))*smoothstep(0.,.05,y);
+        vec3 q=mix(uLow,uTop,pow(y,.42))+uGlow*pow(az,5.)*exp(-y*4.2); q=mix(q,uCloud*(.35+.75*c.b)+uGlow*pow(az,3.)*.35*exp(-y*2.5),cl*.82);
+        float m=dot(v,uMoon.xyz); q+=uMoon.w*(vec3(.55,.63,.80)*(pow(max(m,0.),900.)*.35+pow(max(m,0.),60.)*.10));
+        q=mix(q,vec3(.98,.97,.90)*(.86+.14*sin(v.x*260.+sin(v.y*190.)*1.7)*sin(v.y*230.+v.z*90.)),uMoon.w*smoothstep(.99970,.99977,m)*(1.-cl*.55));
+        c=mix(mix(q,c,uDay),haze+uGlow*pow(az,8.)*.22,exp(-y*22.));
+        float s=max(dot(v,uSun.xyz),0.); c+=uSun.w*uDisc*(smoothstep(.99945,.99975,s)+pow(s,700.)*.55+pow(s,60.)*.12);
         gl_FragColor=vec4(c,1.); }`,
   }));
 sky.renderOrder = 40;

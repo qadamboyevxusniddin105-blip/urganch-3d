@@ -11,7 +11,7 @@ function taxiMaterial() {
   cut('katak', (w, h) => { g.fillStyle = INK; const n = h / 4; for (let i = 0; i * n < w; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) g.fillRect(i * n, j * n, n, n); });
   cut('tom', (w, h) => { word('TAKSI', w / 2, h * .54, 40, INK, w - 16); });
   const t = pixelTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
-  return new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .16, ...PAINTS });
+  return new THREE.MeshLambertMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .16, userData: { tun: 4 }, ...PAINTS });
 }
 /* Rasmning bir bo'lagi tushgan tekisliklar: har biri [chap past, o'ng past, o'ng tepa, chap tepa, bo'lak nomi] */
 function taxiQuads(list) {

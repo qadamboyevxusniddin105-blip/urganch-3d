@@ -186,11 +186,12 @@ function busMirror([top, mid, low] = ['#6f8fb0', '#9db4ca', '#d5dde4']) {
 function busSkin(map, envMap) {
   const skin = new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, envMap, combine: THREE.MixOperation, reflectivity: .8 });
   skin.onBeforeCompile = s => {                    // to'q joylar yaltiraydi; yo'nalish yozuvi har avtobusda har xil
+    nightly(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSign; attribute vec3 iB; varying vec2 vBus;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.y -= aSign * iB.x * ${(BUS.sign[2] / 1024).toFixed(6)}; vBus = vec2(aSign, position.y);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBus;')
       .replace('#include <specularmap_fragment>', `float lum = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), specularStrength = mix(.05, .46, 1. - smoothstep(.006, .035, lum)) * (1. - vBus.x);
-        if (!gl_FrontFacing) { diffuseColor.rgb = vBus.y > 1.3 && vBus.y < 2.62 ? vec3(.10, .135, .15) : vec3(.05, .055, .06); specularStrength = 0.; }      // salon ichidan
-        else totalEmissiveRadiance += diffuseColor.rgb * max(vBus.x, .55 * step(.985, min(diffuseColor.r, diffuseColor.g)));      // yozuv va yoniq faralar`)
+        if (!gl_FrontFacing) { bool w = vBus.y > 1.3 && vBus.y < 2.62; diffuseColor.rgb = w ? vec3(.10, .135, .15) : vec3(.05, .055, .06); specularStrength = 0.; if (w) totalEmissiveRadiance += uNight * vec3(.62, .50, .32); }      // salon ichidan, kechqurun chirog'i yoniq
+        else totalEmissiveRadiance += uNight * vec3(.34, .23, .11) * smoothstep(1.3, 1.36, vBus.y) * (1. - smoothstep(2.5, 2.56, vBus.y)) * (1. - smoothstep(.006, .035, lum)) * (1. - vBus.x) + diffuseColor.rgb * max(vBus.x, .55 * step(.985, min(diffuseColor.r, diffuseColor.g)));      // yozuv va yoniq faralar`)
       .replace('#include <envmap_fragment>', GLOSS);
   };
   return skin;
@@ -397,11 +398,12 @@ function carPaint(models) {
 function carMaterial(models, envMap) {
   const m = new THREE.MeshLambertMaterial({ map: carPaint(models), side: THREE.DoubleSide, envMap, combine: THREE.MixOperation, reflectivity: .8 });
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 iB; attribute vec4 aFlat; varying vec3 vCar; varying vec4 vFlat;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvCar = vec3(iB.x, position.y, position.z); vFlat = aFlat;');
+    nightly(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 iB; attribute vec4 aFlat; varying vec3 vCar; varying vec4 vFlat;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvCar = vec3(iB.x, position.y, position.z); vFlat = aFlat;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCar; varying vec4 vFlat;').replace('#include <map_fragment>', 'vec4 tx = texture2D(map, vMapUv);').replace('#include <color_fragment>', 'diffuseColor.rgb = mix(mix(vColor, tx.rgb, tx.a), vFlat.rgb, vFlat.a);')
       .replace('#include <specularmap_fragment>', `float lum = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), specularStrength = mix(.10, .36, 1. - smoothstep(.006, .06, lum)) * (1. - vFlat.a);
         if (!gl_FrontFacing) { diffuseColor.rgb = vCar.y > .98 ? vec3(.085, .11, .12) : vec3(.035, .038, .042); specularStrength = 0.; }
-        else if (vCar.z < 0.) totalEmissiveRadiance += tx.rgb * tx.a * smoothstep(.18, .4, tx.r - max(tx.g, tx.b) * 1.6) * vCar.x * .5;`)
+        else if (vCar.z < 0.) totalEmissiveRadiance += tx.rgb * tx.a * smoothstep(.18, .4, tx.r - max(tx.g, tx.b) * 1.6) * (vCar.x + uNight * step(.1, vCar.x) * .8) * .5;
+        else totalEmissiveRadiance += uNight * step(.1, vCar.x) * tx.rgb * tx.a * smoothstep(.42, .75, min(tx.r, min(tx.g, tx.b))) * 1.6;      // yoniq faralar`)
       .replace('#include <envmap_fragment>', GLOSS);
   };
   m.customProgramCacheKey = () => 'mashina'; return m;
@@ -437,7 +439,7 @@ function walker(kind, lite = false) {
 function crowdMaterial(walk, act = false) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader
+    nightly(s); s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float aTint; attribute vec3 iB;
         ${act ? 'attribute vec4 iArm; attribute vec4 iLeg; attribute vec2 iBack;' : ''}

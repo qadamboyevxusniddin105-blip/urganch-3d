@@ -7,7 +7,7 @@
 function groundMaterial(o, look) {
   const m = new THREE.MeshLambertMaterial(o); if (!look || !quality.fine) return m;
   m.onBeforeCompile = s => {
-    s.uniforms.uN = { value: NOISE }; s.uniforms.uLook = { value: new THREE.Vector2(look[0], look[1]) }; s.uniforms.uTint = { value: new THREE.Color(look[2]) };
+    nightly(s); s.uniforms.uN = { value: NOISE }; s.uniforms.uLook = { value: new THREE.Vector2(look[0], look[1]) }; s.uniforms.uTint = { value: new THREE.Color(look[2]) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vG; uniform sampler2D uN; uniform vec2 uLook; uniform vec3 uTint;').replace('#include <map_fragment>', `#include <map_fragment>
       vec3 nA = texture2D(uN, vG * .0147).rgb, nB = texture2D(uN, vG.yx * .117 + .37).rgb;
@@ -498,7 +498,6 @@ const MIRROR = `
     return -1.25 + R.y * (t + 6.4 / g) > h - .95 ? vec4(.13, .14, .14, .85) : vec4(0.);
   }`;
 const fountains = [[123, 413, 0], [130.3, 128.4, 3.6, undefined, 1.5], [-273, 72, 3], [101, -140, 0], [-233.6, -416.9, 3.1, makeRng(8)]];
-let waterTime = { value: 0 };
 function buildWater() {
   const holes = [], surf = [new FlatLayer(7), new FlatLayer(7), new FlatLayer(7), new FlatLayer(7)], wallPos = [], bank = [], bankUv = [];
   for (const w of MAP.water) {
@@ -553,17 +552,17 @@ function buildWater() {
   const water = (color, haze, mirror) => { const mat = new THREE.MeshPhongMaterial({ color, specular: '#cfe6ea', shininess: 70, ...PAINTS });
   mat.customProgramCacheKey = () => 'suv' + mirror + quality.fine;
   mat.onBeforeCompile = s => {
-    s.uniforms.uSky = SKY; s.uniforms.uT = waterTime; s.uniforms.uHaze = { value: new THREE.Vector3(...haze) };
+    nightly(s); s.uniforms.uSky = SKY; s.uniforms.uT = waterTime; s.uniforms.uHaze = { value: new THREE.Vector3(...haze) };
     s.uniforms.uB = { value: BRIDGES.map(b => new THREE.Vector4(b.x, b.z, b.s, b.c)) }; s.uniforms.uE = { value: new THREE.Vector2(...BRIDGES.map(b => b.e)) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform float uT; uniform vec3 uHaze;' + (quality.fine ? SKY_AT : '') + (mirror ? MIRROR : ''))
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform float uT; uniform vec3 uHaze;' + (quality.fine ? SKY_AT : 'uniform vec3 uSkyK;') + ' uniform float uAmb;' + (mirror ? MIRROR : ''))
       .replace('#include <normal_fragment_maps>', `vec2 p=vW.xz; float k=1./(1.+.02*distance(vW,cameraPosition));
         vec2 w=vec2(sin(p.x*3.1+uT*1.3+sin(p.y*2.2)),cos(p.y*3.7-uT*1.1+sin(p.x*1.7)))*.05+vec2(sin(p.y*8.+p.x*5.+uT*2.6),cos(p.x*9.-p.y*4.+uT*2.1))*.03;
-        normal=normalize((viewMatrix*vec4(normalize(vec3(w.x*k,1.,w.y*k)),0.)).xyz);`)
+        normal=normalize((viewMatrix*vec4(normalize(vec3(w.x*k,1.,w.y*k)),0.)).xyz); diffuseColor.rgb*=.22+.78*uAmb;`)
       .replace('#include <opaque_fragment>', `float fr=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),4.);
         ${quality.fine ? `vec3 sR=reflect(normalize(vW-cameraPosition),normalize(vec3(w.x*k*.8,1.,w.y*k*.8))); sR=skyAt(vec3(sR.x,max(sR.y,.035),sR.z)); outgoingLight=mix(outgoingLight,sR*sR*1.05,.07+fr*.80);`
-        : 'outgoingLight=mix(outgoingLight,uHaze,fr*.62);'}
+        : 'outgoingLight=mix(outgoingLight,uHaze*uSkyK*uSkyK,fr*.62);'}
         ${mirror ? `vec4 bb=vW.x>72.?uB[1]:uB[0]; float bx=(vW.x-bb.x)*bb.w-(vW.z-bb.y)*bb.z;      // faqat ko'prikka yaqin va unga qaragan nurlar
         if(abs(bx)<45.&&bx*((vW.x-cameraPosition.x)*bb.w-(vW.z-cameraPosition.z)*bb.z)<.5){
           vec3 vD=normalize(vW-cameraPosition); vec4 br=bridgeMirror(vW,reflect(vD,normalize(vec3(w.x*.08,1.,w.y*.08))));

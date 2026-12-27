@@ -141,7 +141,7 @@ function buildTraffic() {
   // Avtoturargohda turgan mashinalar: NPC modelining qimirlamaydigan nusxalari, har modelga ikki chizish
   for (const { at, cars: list } of T.parked) { const l = CITY_CONFIG.landmarks.find(q => q.id === at), st = new Site(l.x, l.z, l.rot);
     for (const k of kinds) { const own = list.filter(q => q[3] === k.name); if (!own.length) continue; const bare = geo => { const g = new THREE.BufferGeometry(); for (const n in geo.attributes) if (n !== 'iB') g.setAttribute(n, geo.attributes[n]); g.setIndex(geo.index); return g; };
-      const g = bare(low ? k.lite : k.geo), body = new THREE.InstancedMesh(g, paint, own.length), pane = new THREE.InstancedMesh(bare(k.glass), big.glass, own.length), tint = new THREE.Color(); g.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(own.flatMap(() => TAIL[0])), 3));
+      const g = bare(low ? k.lite : k.geo), body = new THREE.InstancedMesh(g, paint, own.length), pane = new THREE.InstancedMesh(bare(k.glass), big.glass, own.length), tint = new THREE.Color(); g.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(own.length * 3), 3));      // turgan mashina: chiroqlari o'chiq
       own.forEach(([x, z, turn, , c], i) => { const [a, b] = st.world(x, z), rot = st.rot + turn * DEG, m = mat4(a, 0, b, M, M, M, 0, rot); body.setMatrixAt(i, m); pane.setMatrixAt(i, m); body.setColorAt(i, tint.fromArray(k.colors[c % k.colors.length])); addCollider(a, b, k.W * M, k.L * M, rot, -.1, k.H * M, 'thin'); });
       body.castShadow = body.receiveShadow = true; pane.renderOrder = 5; const [a, b] = st.world(own[0][0], own[0][1]); for (const mesh of [body, pane]) { mesh.computeBoundingSphere(); mesh.matrixAutoUpdate = false; scene.add(mesh); cullables.push({ mesh, x: a, z: b, far: low ? 120 : 190 }); } } }
   function gantryModel(p, frames) {              // Г ustun: qirrali ustun va qo'l, ikki chiroq orasida sanagich, kameralar, ustunda yon chiroq va yo'l belgisi
@@ -644,10 +644,10 @@ function buildTraffic() {
     if ((scan -= dt) < 0 || jump) { scan = .4; survey(); for (const q of cars.filter(q => q.stolen && !(driving && q === car) && player.act?.q !== q)) { const d = dist(q.pos, me); if (d > 75 && !seen(q.pos.x, q.pos.z, 3) || d > quality.npc[2]) retire(q); } }
     for (const q of cars) if (q.shutAt && now > q.shutAt) { q.shutAt = 0; q.doors[-1].want = q.doors[1].want = 0; }
     const [N, P] = want(); while (npc.length < N) npc.push({ id: npc.length, pos: new THREE.Vector3(), vel: { x: 0, z: 0 }, live: false, held: 0, world: Car.prototype.world, local: Car.prototype.local, doors: { 1: {}, [-1]: {} } }); while (peds.length < P) peds.push({ live: false });
-    let quota = jump ? 1e9 : 5;
+    let quota = jump ? 1e9 : 5; const calm = vaqt.crowd;      // tunda ko'cha bo'shaydi, lekin hech kim ko'z o'ngida yo'qolmaydi
     const RC = quality.npc[2], RP = quality.npc[3];
-    npc.forEach((n, i) => { if (n.live && (i >= N || jump || dist(n, C) > RC + 14 || n.still > 5 && !n.red && dist(n, me) > 9 && !seen(n.x, n.z, 3) || n.still > (n.k === tram ? 140 : 80))) n.live = false; if (!n.live && i < N && quota > 0) { quota--; placeTram(n, jump) || placeCar(n, jump); } });
-    quota = jump ? 1e9 : 6; peds.forEach((p, i) => { if (p.live && !p.vip && (i >= P || jump || dist(p, C) > RP + 10)) p.live = false; if (!p.live && i < P && quota > 0) { quota--; placePed(p, jump); } });
+    npc.forEach((n, i) => { if (n.live && (i >= N || i >= N * calm && !seen(n.x, n.z, 3) || jump || dist(n, C) > RC + 14 || n.still > 5 && !n.red && dist(n, me) > 9 && !seen(n.x, n.z, 3) || n.still > (n.k === tram ? 140 : 80))) n.live = false; if (!n.live && i < N * calm && quota > 0) { quota--; placeTram(n, jump) || placeCar(n, jump); } });
+    quota = jump ? 1e9 : 6; peds.forEach((p, i) => { if (p.live && !p.vip && (i >= P || i >= P * calm && !p.act && !seen(p.x, p.z) || jump || dist(p, C) > RP + 10)) p.live = false; if (!p.live && i < P * calm && quota > 0) { quota--; placePed(p, jump); } });
     ents = own.slice(); if (!driving && playing) ents.push(me); for (const n of npc) if (n.live) ents.push(n); for (const p of peds) if (p.live && p.road) ents.push(p.ent = Object.assign(p.ent ?? { ped: true, hw: p.hw, hl: p.hl }, { x: p.x, z: p.z, y: p.y ?? 0, s: p.sn, c: p.cs, v: 0 }));
     for (const n of npc) if (n.live) drive(n, dt); for (const p of peds) if (p.live) p.act ? perform(p, dt) : stroll(p, dt);
     draw(dt);

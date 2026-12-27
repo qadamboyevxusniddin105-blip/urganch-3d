@@ -13,7 +13,7 @@ const input = {
 let playing = false;
 addEventListener('keydown', e => {
   if (!playing) return;
-  if (/^(Arrow|Space|Key[WASDFMHGCEOQTYN]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+  if (/^(Arrow|Space|Key[WASDFMHGCEOQTYNV]$)/.test(e.code) && !e.ctrlKey && !e.metaKey) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'KeyF') toggleCar();
@@ -22,7 +22,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') player.punch();
   if (e.code === 'KeyT') taksi.toggle(); if (e.code === 'KeyY' || e.code === 'Enter') taksi.start(); if (e.code === 'KeyN') taksi.decline();
   if (e.code === 'KeyM' || e.code === 'Escape' && hud.mapOpen) hud.toggleMap(); else if (e.code === 'Escape') gameMenu.pause();
-  if (e.code === 'KeyG') nextTier();
+  if (e.code === 'KeyG') nextTier(); if (e.code === 'KeyV') vaqt.skip();
   if (e.code === 'KeyO') hud.say(ovoz.mute() ? "Ovoz o'chirildi" : 'Ovoz yoqildi', 1.6);
   if (e.code === 'KeyH') { const h = document.getElementById('help'); h.style.display = h.style.display === 'none' ? '' : 'none'; }
 });
@@ -100,7 +100,7 @@ tap('ride', () => { toggleCar(); releasePad(); });
 document.getElementById('jump').addEventListener('pointerdown', () => player.jump()); tap('sit', () => player.squat()); document.getElementById('urish').addEventListener('pointerdown', () => player.punch());
 tap('dash', () => { touch.fast = !touch.fast; document.getElementById('dash').classList.toggle('lit', touch.fast); });
 tap('mini', () => { if (touch.on) hud.toggleMap(); }); tap('closeMap', () => hud.toggleMap());
-tap('pauza', () => gameMenu.pause()); tap('gfx', () => nextTier()); tap('full', screenMode.toggle);
+tap('soat', () => vaqt.skip()); tap('pauza', () => gameMenu.pause()); tap('gfx', () => nextTier()); tap('full', screenMode.toggle);
 pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 addEventListener('contextmenu', e => { if (touch.on) e.preventDefault(); });
 addEventListener('blur', releasePad); document.addEventListener('visibilitychange', releasePad);

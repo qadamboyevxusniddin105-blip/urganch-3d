@@ -109,6 +109,19 @@ Kompyuterda (Windows, Mac, ChromeOS) telefon tugmalari hech qachon chiqmaydi, ek
 
 Rejimlar sozlamasi `src/js/01-sozlamalar.js` da, `CITY_CONFIG.quality` bo'limida.
 
+## Kun va tun
+
+O'yinda soat bor: haqiqiy bir soniyada bir o'yin daqiqasi o'tadi, ya'ni bir sutka 24 daqiqa. Soat kichik xaritaning yonida turadi. Birinchi kirgan odam o'yinni kechki 18:24 dan boshlaydi, keyin soat brauzerda saqlanadi.
+
+- Kompyuterda `V`, telefonda soatni bosish keyingi vaqtga o'tkazadi: tong, kunduz, kech, tun.
+- `?soat=21` havolasi o'yinni shu soatda ochadi va vaqtni to'xtatib turadi.
+
+Quyosh yo'li, osmon, tuman va soyadagi yorug'lik `CITY_CONFIG.kun.keys` dagi lahzalar orasida silliq o'zgaradi (`src/js/03b-vaqt.js`). Kechqurun ko'cha chiroqlari birin-ketin yonadi, derazalar yorishadi, mashinalar farasini yoqadi, yarim tunga yaqin ko'cha bo'shaydi, qushlar o'rniga chigirtkalar eshitiladi.
+
+Chiroqlar haqiqiy `Light` emas: 2800 ga yaqin chiroqning har biri hamma shaderni og'irlashtirardi. O'rniga o'yinchi atrofidagi nurlar tepadan qaralgan bitta kichik suratga chiziladi, sirtlar esa o'zi turgan joydagi nurni shu suratdan o'qiydi (`src/js/03c-nur.js`, `lampLight()`). Yangi yonadigan jism qo'shilsa, chiroq boshining joyi, radiusi va kuchi `CITY_CONFIG.kun.heads` ga yoziladi. Yodgorliklarning bezak yorug'i `kun.flood` da.
+
+Suratli binolarda deraza alohida belgilanmagan: suratdagi to'q ko'k shisha o'zi yonadi. Bunday ko'k joy deraza bo'lmasa (yozuv, naqsh), materialga `userData: { pane: false }` yoziladi. Tunda yorqinroq bo'lishi kerak bo'lgan lavhaga `userData: { tun: 2.4 }` (necha barobar) qo'yiladi. Yorug'lik hisobisiz (`MeshBasicMaterial`) jism tunda xiralashishi uchun `dims()` dan o'tkaziladi.
+
 ## Xarita va yo'l ko'rsatkich
 
 M tugmasi (telefonda kichik xarita) katta xaritani ochadi, bu paytda o'yin kutib turadi. Xaritani surish, g'ildirak yoki ikki barmoq bilan kattalashtirish mumkin. Joyni bossangiz, belgi qo'yiladi va ko'chalar bo'ylab yo'l chiziladi: mashinada bir tomonlama yo'l va burilishlar hisobga olinadi, piyodada yo'laklardan boradi.

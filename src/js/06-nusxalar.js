@@ -28,7 +28,7 @@ function putInstance(prim, matrix, color, { mat = 'matte', style = 0, seed = 0, 
   const cx = Math.floor(x / CHUNK), cz = Math.floor(z / CHUNK), key = `${prim}|${mat}|${shadow}|${cx}|${cz}`;
   let b = batches.get(key);
   if (!b) batches.set(key, b = { prim, mat, shadow, x: (cx + .5) * CHUNK, z: (cz + .5) * CHUNK, items: [] });
-  b.items.push({ matrix, color, style, seed });
+  b.items.push({ matrix, color, style, seed }); nur.lamp(prim, mat, matrix);
 }
 function flushBatches() {
   const col = new THREE.Color();
@@ -63,7 +63,8 @@ const WALL = {                                    // [oraliq, qavat, oyna eni, b
 };
 /* Surat: ustunda oltita oraliq, har qatorda bitta qavat turi. Devor oq qoldiriladi, rangini uchlar beradi */
 function wallPicture() {
-  const S = quality.tex > .5 ? 192 : 128, cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), r = makeRng(77), c = new THREE.Color();
+  const S = quality.tex > .5 ? 192 : 128, cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), r = makeRng(77), c = new THREE.Color(), Q = S / 2, cl = canvasOf(Q * WALL.cols, Q * WALL.rows.length), gl = cl.getContext('2d', { willReadFrequently: true }), lamp = makeRng(31);
+  gl.fillStyle = '#000'; gl.fillRect(0, 0, cl.width, cl.height);                    // ikkinchi surat: kechqurun yonadigan derazalar
   cv.width = S * WALL.cols; cv.height = S * WALL.rows.length; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
   const tone = (a, k = 1) => c.setRGB(...a.map(v => Math.min(1, v * k))).getStyle(), mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   const cell = (row, i, kind, { win = kind, shop = false, deck = null } = {}) => {
@@ -75,8 +76,10 @@ function wallPicture() {
     const glazed = kind === WALL.kinds[4], lo = glazed ? [.05, .19, .27] : [.075, .105, .125], hi = glazed ? [.24, .48, .57] : [.23, .33, .42], G = g.createLinearGradient(0, Y - sill * S, 0, Y - (sill + h) * S), shade = q => tint(k > .8 && !glazed ? mix(q, [.55, .50, .42], .5) : mix(q, [.26, .38, .46], k * .3));
     G.addColorStop(0, tone(shade(lo))); G.addColorStop(1, tone(shade(hi))); box(.5 - w / 2, sill, w, h, G);
     box(.488, sill, .024, h, tone(tint(mix(hi, [.7, .7, .7], .55))));
-    if (deck) { box(.03, .02, .94, .40, tone(deck)); for (let j = 0; j < 9; j += 2) box(.03 + j * .1044, .02, .1044, .40, tone(deck, .9)); }
-    if (shop) box(0, .77, 1, .20, tone(tint([[.55, .05, .05], [.02, .22, .45], [.03, .30, .16]][i >> 1])));
+    const lit = (x, y, bw, bh, fill) => { gl.fillStyle = fill; gl.fillRect((i + x) * Q, (row + 1 - y - bh) * Q, bw * Q, bh * Q); };
+    if (shop || lamp() < .56) { const e = .36 + lamp() * .5, w1 = w / 2 - .012, k = (i * 5 + row * 3) % 8 === 1 ? [.58, .72, .88] : [.96, .54, .19], p = shop ? 0 : .2 + lamp() * .5; for (const [x, q] of [[.5 - w / 2, 0], [.512, 1 - p]]) { lit(x, sill, w1, h, tone(k, e)); lit(x + q * w1, sill, w1 * p, h, tone(k, e * .55)); } }
+    if (deck) { lit(.03, .02, .94, .40, '#000'); box(.03, .02, .94, .40, tone(deck)); for (let j = 0; j < 9; j += 2) box(.03 + j * .1044, .02, .1044, .40, tone(deck, .9)); }
+    if (shop) { const k = [[.55, .05, .05], [.02, .22, .45], [.03, .30, .16]][i >> 1]; box(0, .77, 1, .20, tone(tint(k))); lit(0, .77, 1, .20, tone(k, 1.5)); }
   };
   for (let i = 0; i < WALL.cols; i++) {
     for (let k = 0; k < 5; k++) cell(k, i, WALL.kinds[k]);
@@ -85,7 +88,7 @@ function wallPicture() {
     cell(7, i, WALL.kinds[2], { win: [0, 0, .90, .66, .06], shop: true });
   }
   for (let y = 0; y < 2; y++) for (let x = 0; x < 12; x++) { g.fillStyle = tone(x + y & 1 ? [.70, .78, .80] : [.03, .36, .54]); g.fillRect(x * S / 2, 9 * S + y * S / 2, S / 2, S / 2); }
-  const t = pixelTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  return [cv, cl].map((v, i) => { const t = pixelTexture(v); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = i ? 2 : 8; return t; });
 }
 class WallSheet {
   constructor() { this.pos = []; this.nor = []; this.col = []; this.uv = []; this.index = []; }
@@ -131,7 +134,7 @@ function addWalls(geo, b, mat = MATS.facade) {
 function facadeMaterial(params) {
   const m = new THREE.MeshLambertMaterial(params);
   m.onBeforeCompile = s => {
-    s.uniforms.uSky = SKY; s.uniforms.uN = { value: NOISE };
+    nightly(s); s.uniforms.uSky = SKY; s.uniforms.uN = { value: NOISE };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 aStyle;
@@ -152,7 +155,7 @@ function facadeMaterial(params) {
         #endif`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec4 vWall; varying vec2 vSty; varying float vTop; varying vec2 vXZ; float gGlass = 0.; uniform sampler2D uN; ${SKY_AT}
+        varying vec4 vWall; varying vec2 vSty; varying float vTop; varying vec2 vXZ; float gGlass = 0.; vec3 gLit = vec3(0.); uniform sampler2D uN; uniform float uLit; ${SKY_AT}
         float fh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float rectMask(vec2 f, vec2 c, vec2 h, vec2 aa){
           vec2 d = smoothstep(h + aa, h - aa, abs(f - c)); return d.x * d.y; }
@@ -180,6 +183,7 @@ function facadeMaterial(params) {
           float nb = max(1., floor(W / bay + .3)), nf = max(1., floor((H - top) / fl + .4));
           vec2 g = vec2(u / W * nb, v / (H - top) * nf), id = floor(g), f = fract(g), aa = fwidth(g) * .8 + 1e-4;
           float far = smoothstep(.25, .8, max(aa.x, aa.y));
+          vec3 mean = vec3(1., .56, .22) * ww * wh * uLit * .46; if (far > .995) gLit = mean;
           if (far > .995) return mix(wall, vec3(.21, .25, .28), ww * wh * .8);      // juda uzoq: o'rtacha rang yetarli
           float r = fh(id + floor(sd * 97.) * 1.7);
           wall *= 1. - .10 * step(.5, st) * (1. - far) * smoothstep(.03 + aa.y, .0, f.y);
@@ -197,16 +201,21 @@ function facadeMaterial(params) {
           if (st < .5 && r < .22) { win = 0.; frame = 0.; }
           vec3 o = mix(wall, vec3(.72, .72, .69), frame);
           o = mix(o, glass, win); gGlass = win;
+          if (uLit > .001) {                             // kechqurun derazalar birin-ketin yonadi
+            float k = fh(id * 1.31 + floor(sd * 311.)), q = fract(k * 57.);
+            gLit = mix(win * (1. - mull * .8) * step(k, shop ? uLit * 3. : uLit) * mix(vec3(1., .54, .18), vec3(.60, .76, 1.), step(.86, q)) * (.20 + .62 * fract(k * 91.)) * (.62 + .6 * f.y), mean, far);
+            float cur = fract(k * 23.); gLit *= 1. - (1. - far) * (cur < .55 ? smoothstep(hs.x * (.35 + cur * .7), hs.x * (.42 + cur * .7), abs(f.x - ctr.x)) * (.42 + .12 * sin(f.x * bay * 38.)) : .10 + .10 * sin(f.x * bay * 30.)) * float(!shop);      // parda
+          }
           if (balcony) {
             float p = rectMask(f, vec2(.5, .22), vec2(.47, .20), aa);
             vec3 pc = fract(sd * 7.3) > .5 ? vec3(.16, .37, .45) : c * .78;
-            o = mix(o, pc * (.9 + .1 * step(.5, fract(f.x * 9.)) * (1. - far)), p); gGlass *= 1. - p;
+            o = mix(o, pc * (.9 + .1 * step(.5, fract(f.x * 9.)) * (1. - far)), p); gGlass *= 1. - p; gLit *= 1. - p;
           }
           if (shop) {
             float b = rectMask(f, vec2(.5, .87), vec2(.5, .10), aa);
             float hue = fh(vec2(floor(id.x * .5), floor(sd * 331.)));
             vec3 sc = hue < .25 ? vec3(.55, .05, .05) : hue < .5 ? vec3(.02, .22, .45) : hue < .75 ? vec3(.75, .42, .03) : vec3(.03, .30, .16);
-            o = mix(o, sc, b); gGlass *= 1. - b;
+            o = mix(o, sc, b); gGlass *= 1. - b; gLit = mix(gLit, sc * min(1., uLit * 3.) * 1.4, b);
           }
           return o;
         }`)
@@ -218,7 +227,8 @@ function facadeMaterial(params) {
           vec3 q = skyAt(Rw); q *= q; float rim = texture2D(uN, vec2(floor(atan(Rw.z, Rw.x) * 9.) * .117, .3)).g * .13 + .015;
           q = mix(vec3(.10, .115, .115), q, smoothstep(rim - .012, rim + .012, Rw.y));
           diffuseColor.rgb *= 1. - F * gGlass; totalEmissiveRadiance += q * F * gGlass * .85;
-        }`);
+        }
+        totalEmissiveRadiance += gLit * 1.15;`);
   };
   m.customProgramCacheKey = () => 'facade' + (params?.vertexColors ? 'V' : 'I');
   return m;
@@ -228,7 +238,7 @@ const MATS = {
   oq: new THREE.MeshLambertMaterial({ emissive: '#7f8a9c', emissiveIntensity: .5 }),     // oq suvoq: soyada ham kulrang bo'lib qolmaydi
   metal: glossy({ metalness: 0.55, roughness: 0.42 }, .16),
   bronze: glossy({ metalness: 0.35, roughness: 0.55 }, .08),
-  glow: new THREE.MeshBasicMaterial(),
-  facade: PHOTO_WALLS ? new THREE.MeshLambertMaterial({ map: wallPicture(), vertexColors: true }) : facadeMaterial(),
+  glow: new THREE.MeshBasicMaterial(), kopik: dims(new THREE.MeshBasicMaterial()),
+  facade: PHOTO_WALLS ? (([map, emissiveMap]) => new THREE.MeshLambertMaterial({ map, emissiveMap, emissive: '#ffffff', emissiveIntensity: 0, vertexColors: true, userData: { tun: 'deraza' } }))(wallPicture()) : facadeMaterial(),
 };
 

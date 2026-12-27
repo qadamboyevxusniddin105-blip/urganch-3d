@@ -10,7 +10,7 @@ function buildCanal() {
     g.lineWidth = 4.5; for (let i = 0; i < 4; i++) { const x = (i + .5) * w / 4, q = i % 2 ? 1 : -1; for (const [y, k] of [[49, 1], [87, -1]]) { g.beginPath(); g.arc(x, y, 17, 0, 7); g.stroke(); g.beginPath(); g.arc(x + q * 4, y, 7, 0, 4.6 * k, k < 0); g.stroke(); } }
     for (let i = 0; i < 8; i++) { g.beginPath(); g.arc((i + .5) * w / 8, 17, 5, 0, 7); g.stroke(); }
   });
-  const iron = new THREE.MeshBasicMaterial({ map: lace, transparent: true, alphaTest: .08, side: THREE.DoubleSide });      // qora temir: yorug'lik hisobi ortiqcha
+  const iron = dims(new THREE.MeshBasicMaterial({ map: lace, transparent: true, alphaTest: .08, side: THREE.DoubleSide }));      // qora temir: yorug'lik hisobi ortiqcha
   PRIMS.ustuncha = mergeGeo([{ geo: new THREE.BoxGeometry(.12, 1.2, .12), m: mat4(0, .6, 0) }, { geo: new THREE.BoxGeometry(.2, .16, .2), m: mat4(0, .08, 0) }, { geo: new THREE.OctahedronGeometry(.11, 0), m: mat4(0, 1.3, 0) }]); FAR.ustuncha = quality.view * .6; LOD.ustuncha = new THREE.BoxGeometry(.13, 1.36, .13).translate(0, .68, 0);
   const lampGeo = (n, d) => mergeGeo([{ geo: new THREE.CylinderGeometry(.045, .06, 2.7, n, 1, true), m: mat4(0, 1.35, 0), color: black }, { geo: new THREE.CylinderGeometry(.08, .13, .7, n, 1, true), m: mat4(0, .35, 0), color: black }, ...d ? [{ geo: new THREE.CylinderGeometry(.13, .07, .12, n), m: mat4(0, 2.74, 0), color: black }] : [], { geo: new THREE.IcosahedronGeometry(.23, d), m: mat4(0, 2.98, 0), color: '#fbf5e2' }]);
   PRIMS.shar = lampGeo(6, 1); LOD.shar = lampGeo(3, 0); FAR.shar = quality.view * .7;
@@ -60,7 +60,7 @@ function buildCanal() {
   // ── Ko'priklar ──
   const tile = cellTexture(128, 128, 1.2, 1.2, (g, w, h) => { const r = makeRng(9); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = 214 + r() * 36; g.fillStyle = `rgb(${k},${k},${k})`; g.fillRect(i * 32, j * 32, 32, 32); } g.fillStyle = '#a9a5a0'; for (let i = 0; i < 4; i++) { g.fillRect(i * 32, 0, 1.6, h); g.fillRect(0, i * 32, w, 1.6); } });
   const slab = cellTexture(128, 64, 2, 1, (g, w, h) => { g.fillStyle = '#f4f1e9'; g.fillRect(0, 0, w, h); g.fillStyle = '#b9b5ab'; g.fillRect(0, 0, 2.2, h); });
-  const floor = new THREE.MeshLambertMaterial({ map: tile, vertexColors: true, side: THREE.DoubleSide }), pale = oq(slab, { side: THREE.DoubleSide }), O = [1, .5];
+  const floor = new THREE.MeshLambertMaterial({ map: tile, vertexColors: true, side: THREE.DoubleSide }), pale = oq(slab, { side: THREE.DoubleSide, userData: { pane: false } }), O = [1, .5];
   for (const B of BRIDGES) {
     const s = new Site(B.x, B.z, B.rot / DEG), H = B.deck, E = B.e, end = E + .8, deck = new Sheet(), white = new Sheet(), net = new Sheet(), W = 3.2, I = 2.86;
     const low = [E - BR.ramp, E, end], Z = [...low.map(v => -v).reverse(), -BR.foot, -BR.mid, -4, 0, 4, BR.mid, BR.foot, ...low], h = z => Math.max(.02, H(z));

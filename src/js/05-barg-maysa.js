@@ -64,7 +64,7 @@ const foliage = (() => {
   };
   const skin = new THREE.MeshLambertMaterial({ map: sprig(), alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, alphaToCoverage: quality.aa });
   skin.onBeforeCompile = s => {                  // shamol; orqa yuzada ham normal tashqariga qaraydi
-    s.uniforms.uT = waterTime; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    nightly(s); s.uniforms.uT = waterTime; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec2 w = instanceMatrix[3].xz; transformed.xz += vec2(sin(uT * 1.3 + w.x * 1.1 + position.y * 5.), cos(uT * 1.1 + w.y * 1.3 + position.x * 6.)) * .012 / max(.35, length(instanceMatrix[0].xyz)) * (position.y + .8); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;');
   };
@@ -121,7 +121,7 @@ const meadow = (() => {
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(dots.flat()), 2)); g.instanceCount = dots.length;
       const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
       mat.onBeforeCompile = s => {
-        Object.assign(s.uniforms, uniforms);
+        nightly(s); Object.assign(s.uniforms, uniforms);
         s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
           attribute vec2 aCell; uniform vec2 uC; uniform float uT; uniform highp sampler2D uMap; varying vec3 vTone;
           vec4 h4(vec2 p){ vec4 q = fract(p.xyxy * vec4(.1031, .1030, .0973, .1099)); q += dot(q, q.wzxy + 33.33); return fract((q.xxyz + q.yzzw) * q.zywx); }

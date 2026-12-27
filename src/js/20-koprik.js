@@ -112,7 +112,7 @@ function buildOverpass(tex) {
   const add = (S, mat, name, cast = false) => { const m = S.mesh(world, mat); m.name = name; m.castShadow = cast; m.geometry.computeBoundingSphere(); return m; };
   add(road, new THREE.MeshLambertMaterial({ vertexColors: true, map: tex.asphalt }), 'kop-asfalt');
   add(beton, new THREE.MeshLambertMaterial({ map: mark, vertexColors: true }), 'kop-beton', true);
-  add(wall, new THREE.MeshLambertMaterial({ map: barrier, emissive: '#6d7686', emissiveIntensity: .22 }), 'kop-tosiq', true);
+  add(wall, new THREE.MeshLambertMaterial({ map: barrier, emissive: '#6d7686', emissiveIntensity: .22, userData: { pane: false } }), 'kop-tosiq', true);
   add(paint, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'kop-chiziq');
   { const m = add(net, new THREE.MeshLambertMaterial({ map: lace, transparent: !low, alphaTest: low ? .4 : .1, forceSinglePass: true, side: THREE.DoubleSide, emissive: '#8a7a6c', emissiveIntensity: .12 }), 'kop-panjara'), c = m.geometry.boundingSphere.center; cullables.push({ mesh: m, x: c.x * M, z: c.z * M, far: low ? 170 : 300 }); }
   buildRailYard(low);

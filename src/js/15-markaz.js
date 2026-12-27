@@ -71,7 +71,7 @@ function cellTexture(px, py, w, h, draw) {
 function plaque(site, w, h, x, y, z, ry, draw, px = 1024) {
   const c = canvasOf(px, Math.round(px * h / w)), g = c.getContext('2d'); g.textBaseline = 'middle'; draw(g, c.width, c.height);
   const t = pixelTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
-  const m = site.mesh(new THREE.PlaneGeometry(w, h), oq(t), x, y, z, ry); m.castShadow = false; return m;
+  const m = site.mesh(new THREE.PlaneGeometry(w, h), oq(t, { userData: { pane: false, tun: 2.4 } }), x, y, z, ry); m.castShadow = false; return m;
 }
 /* Yozuvni berilgan kenglikka moslab yozadi, keyingi x ni qaytaradi */
 function write(g, text, x, y, size, color, squeeze = 1, font = '"Russo One", Rubik, sans-serif', max = 1e9) { g.save(); { const [st, f] = font.includes('|') ? font.split('|') : ['', font]; g.font = `${st} ${size}px ${f}`; } squeeze = Math.min(squeeze, max / g.measureText(text).width); g.translate(x, y); g.scale(squeeze, 1); g.textAlign = 'left'; g.fillStyle = color; g.fillText(text, 0, 0); const w = g.measureText(text).width * squeeze; g.restore(); return x + w; }

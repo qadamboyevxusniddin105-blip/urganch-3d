@@ -319,7 +319,7 @@ function buildByd(shell) {
   /* ── Materiallar ── */
   const envMap = busMirror(['#7b8590', '#a7afb7', '#d9dde0']), gloss = new THREE.MeshPhongMaterial({ map, alphaTest: .5, side: THREE.DoubleSide, envMap, combine: THREE.MixOperation, reflectivity: .9, specular: '#e8edf0', shininess: 240 });
   gloss.onBeforeCompile = s => {                    // qora lak va oyna yaltiraydi, plastik xira; ichki tomoni to'q kulrang
-    s.fragmentShader = s.fragmentShader.replace('#include <specularmap_fragment>', `float lum = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), specularStrength = mix(.05, .5, (1. - smoothstep(.006, .022, lum)) * smoothstep(.8, .95, diffuseColor.a));
+    nightly(s); s.fragmentShader = s.fragmentShader.replace('#include <specularmap_fragment>', `float lum = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), specularStrength = mix(.05, .5, (1. - smoothstep(.006, .022, lum)) * smoothstep(.8, .95, diffuseColor.a));
       if (!gl_FrontFacing) { diffuseColor.rgb = vec3(.045, .047, .05); specularStrength = 0.; }`).replace('#include <envmap_fragment>', GLOSS.replace('.36, 1.25', '.20, 1.45'));
   };
   gloss.customProgramCacheKey = () => 'byd';

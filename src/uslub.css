@@ -37,6 +37,10 @@ body.play #place.on{opacity:1}
 #nav{left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:min(430px,calc(100vw - 40px));padding:9px 16px 9px 9px;border-radius:14px;background:#0b2f45eb}
 #nav[hidden]{display:none}#nav i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:10px;background:#a63dff}#nav svg{width:32px;height:32px;stroke-width:2.8;transition:transform .15s}
 #nav b{display:block;font:400 25px/1.05 "Russo One",Rubik,sans-serif;font-variant-numeric:tabular-nums}#nav p{margin:2px 0 0;font-size:14px;line-height:1.25}#nav small{align-self:flex-start;margin-left:auto;padding:4px 0 0 8px;font-size:13px;line-height:1;white-space:nowrap;color:#cfe0e8}
+/* O'yin soati: kichik xaritaning yonida */
+#soat{left:268px;bottom:49px;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 8px;padding:0;border:0;background:none;color:var(--paper);text-align:left;text-shadow:0 2px 6px #000b,0 0 2px #000a}
+#soat b{font:400 38px/1 "Russo One",Rubik,sans-serif;font-variant-numeric:tabular-nums}#soat span{grid-column:2;font:500 15px/1.2 Rubik,sans-serif}
+#soat svg{width:26px;height:26px;fill:none;stroke:var(--sun);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000a)}#soat .kun{fill:var(--sun)}#soat .oy{display:none;fill:#dfe8ff;stroke:#dfe8ff}#soat.tun .oy{display:block}#soat.tun .kun{display:none}
 /* ── Taksi kartasi ── */
 #taksi{left:20px;top:20px;width:330px;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline;padding:19px 16px 13px;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#0c0c0c 0 25%,#fc0 0 50%) 0 0/12px 12px repeat-x,#0b2f45eb;background-size:12px 12px,auto;background-repeat:repeat-x,repeat}
 #taksi[hidden]{display:none}#t-bosh{font-weight:700;font-size:15px;line-height:1.2}#t-narx{font:400 21px/1.1 "Russo One",Rubik,sans-serif;color:#fc0;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -150,6 +154,7 @@ body.play #place.on{opacity:1}
 #tools svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .touch #mini{left:var(--sl);top:var(--st);bottom:auto;width:136px}.touch .play #mini{pointer-events:auto;touch-action:none}
 .touch #mini canvas{width:136px;height:98px;border-width:2px}.touch #street{margin-top:4px;font-size:13px;line-height:1.25}
+.touch #soat{left:calc(var(--sl) + 146px);top:var(--st);bottom:auto;min-width:92px;min-height:48px;align-content:start;gap:0 6px}.touch .play #soat{pointer-events:auto;touch-action:manipulation}.touch #soat b{font-size:25px}.touch #soat span{font-size:13px}.touch #soat svg{width:20px;height:20px}
 .touch #speed{left:50%;right:auto;top:var(--st);bottom:auto;transform:translateX(-50%);text-align:center;white-space:nowrap}
 .touch #speed b{font-size:42px}.touch #speed span{font-size:13px}.touch #bar{width:116px;height:6px;margin:2px auto 0}
 .touch #hint{top:calc(var(--st) + 84px);bottom:auto;white-space:normal;width:max-content;max-width:min(420px,calc(100vw - 36px));text-align:center}
@@ -159,6 +164,7 @@ body.play #place.on{opacity:1}
   .touch #tools{flex-direction:column-reverse;align-items:flex-end}
   #pad #urish{right:calc(var(--sr) + 88px);bottom:calc(var(--sb) + 88px)}body:not(.drive) #pad #ride{bottom:calc(var(--sb) + 178px)}
   .touch #mini{width:118px}.touch #mini canvas{width:118px;height:85px}
+  .touch #soat{left:calc(var(--sl) + 6px);top:calc(var(--st) + 55px);min-width:0;min-height:26px;padding:3px 7px 3px 5px;align-content:center;border-radius:7px;background:#07283cd9}.touch #soat b{font-size:17px}.touch #soat span{display:none}.touch #soat svg{width:16px;height:16px}
   .touch #speed{left:calc(50% + 12px)}.touch #speed b{font-size:36px}.touch #bar{width:88px}
   .touch #place{top:calc(var(--st) + 150px);left:var(--sl);right:var(--sr);max-width:none;text-align:center}.touch #hint{top:calc(var(--st) + 220px)}
   .touch #nav{top:calc(var(--st) + 116px);right:var(--sr);max-width:none}.touch .nav #place{top:calc(var(--st) + 186px)}

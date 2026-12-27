@@ -52,12 +52,17 @@ function updateShadow() {
 }
 
 let last = 0;
-/* Yaltiroq sirtlar aks ettiradigan osmon */
+/* Yaltiroq sirtlar aks ettiradigan osmon. Kechqurun osmon o'zgargan sari qayta olinadi */
+const envSet = { scene: null, floor: null, pm: null, rt: null };
 function buildEnv() {
-  const env = new THREE.Scene(), dome = sky.clone(); dome.position.set(0, 0, 0); dome.renderOrder = -1;
-  env.add(dome, new THREE.Mesh(new THREE.CircleGeometry(500, 24).rotateX(-Math.PI / 2).translate(0, -6, 0), new THREE.MeshBasicMaterial({ color: '#8d836e' })));
-  if (rich) { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0, .1, 1000).texture; scene.environmentIntensity = .55; pm.dispose(); }
-  else new THREE.CubeCamera(.1, 1000, skyCube).update(renderer, env);
+  if (envSet.scene) return updateEnv(NIGHT.uAmb.value);
+  const env = envSet.scene = new THREE.Scene(), dome = new THREE.Mesh(sky.geometry, sky.material); dome.renderOrder = -1; dome.frustumCulled = false;
+  envSet.floor = new THREE.Mesh(new THREE.CircleGeometry(500, 24).rotateX(-Math.PI / 2).translate(0, -6, 0), new THREE.MeshBasicMaterial()); env.add(dome, envSet.floor); updateEnv(NIGHT.uAmb.value);
+}
+function updateEnv(amb) {
+  if (!envSet.scene || gone.now) return; envSet.floor.material.color.set('#8d836e').multiplyScalar(lerp(.05, 1, amb));
+  if (!rich) return new THREE.CubeCamera(.1, 1000, skyCube).update(renderer, envSet.scene);
+  envSet.pm ??= new THREE.PMREMGenerator(renderer); const old = envSet.rt; envSet.rt = envSet.pm.fromScene(envSet.scene, 0, .1, 1000); scene.environment = envSet.rt.texture; scene.environmentIntensity = .55; old?.dispose();
 }
 const rich = quality.env;                         // materiallar turi sahifa ochilganda tanlanadi
 
@@ -97,7 +102,7 @@ canvas.addEventListener('webglcontextrestored', async () => {
     if (gameMenu.begun && Math.abs(at.pos.y) < .3) try { sessionStorage.setItem(RESUME, JSON.stringify({ x: at.pos.x, z: at.pos.z, yaw: (driving ? car.heading : input.yaw) / DEG, car: driving })); } catch { /* xotira yopiq */ }
     return location.reload();
   }
-  ovoz.settle(); setTier('yengil'); if (SKY.value) buildEnv();
+  ovoz.settle(); setTier('yengil'); envSet.pm = envSet.rt = null; if (SKY.value) buildEnv();
   if (!gone.loaded) { gone.redo = true; return lostBox.hide(); }      // yuklash davom etadi, shaderlar boshidan yig'iladi
   gone.paused = true; await warmUp(); gone.paused = false; for (const c of cullables) c.ready = false;
   if (!gone.now) lostBox.hide();
@@ -119,7 +124,7 @@ function frame(ms) {
   for (const f of animated) f(waterTime.value, dt);
   if (playing) { if (!driving || player.act) player.update(dt); for (const q of cars) q.update(dt, driving && q === car && !player.act); if (driving && !player.act) player.ride(dt, car); }
   else player.animate(dt, 0);
-  updateCamera(dt); traffic.update(dt);
+  if (playing) vaqt.update(dt); updateCamera(dt); traffic.update(dt);
   updateShadow(); foliage.update(rig.target); meadow.update(playing);
   sky.position.copy(camera.position);
   const FRESH = guard.level ? 3 : 12; let fresh = FRESH;                                 // yangi bo'laklar videokartaga birdan emas, kadrma-kadr yuklanadi
@@ -131,7 +136,7 @@ function frame(ms) {
     if (c.lod) c.mesh.geometry = c.lod[d < quality.lod ? 0 : 1];
   }
   if (playing) { nav.update(dt); taksi.update(dt); hud.update(dt); if (raw < .5) watchFps(raw); ovoz.update(dt); } else rig.still = fresh < FRESH ? 0 : rig.still + 1;      // start atrofi videokartaga yuklanib bo'lguncha
-  renderer.render(scene, camera);
+  nur.update(); renderer.render(scene, camera);
 }
 
 /* Bosh menyu va pauza: strelka yoki sichqoncha bandni tanlaydi, Enter ochadi, Esc orqaga qaytaradi */
@@ -187,15 +192,15 @@ async function boot() {
   await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); buildUrduYangi(); buildDarital(); buildTeatr(); buildPanjara(); });
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic); t1 = buildTrolley();
-  await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); hud.drawBase(); nav.ready(); });
+  await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); nur.ready(); hud.drawBase(); nav.ready(); });
   const { spawn } = CITY_CONFIG, back = resumeSpot();
   car = new Car('byd', back?.car ? back : spawn.byd); new Car('damas', spawn.damas); traffic.mine('Cobalt', spawn.taksi, { name: 'Taksi', icon: '#ffcc00' }); player = new Player(spawn.player); player.animate(1, 0); input.yaw = spawn.player.yaw * DEG;
   if (back) { const [x, z] = back.car ? car.world(car.spec.halfW + .8, 0) : [back.x, back.z]; player.pos.set(x, 0, z); input.yaw = back.yaw * DEG; }
   for (const r of [player.root, ...cars.map(q => q.root)]) r.traverse(o => { if (o.castShadow) { o.userData.live = true; o.castShadow = quality.live; } });
-  markOpaque(scene); updateCamera(0); updateShadow(); traffic.update(0);
+  markOpaque(scene); vaqt.ready(); updateCamera(0); updateShadow(); traffic.update(0);
   do { gone.redo = false; await warmUp(k => gameMenu.status(`Grafika tayyorlanmoqda… ${Math.round(k * 100)}%`, .5 + k * .5)); while (gone.now) await new Promise(r => setTimeout(r, 200)); } while (gone.redo);
   gone.loaded = true; gameMenu.ready(back ? 'Davom etish' : undefined);
-  window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, t1, nav, taksi, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
+  window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, t1, nav, taksi, vaqt, nur, NIGHT, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); }); ovoz.prepare();
 }
 boot().catch(err => {

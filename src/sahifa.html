@@ -67,6 +67,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
   <kbd>E</kbd><p>mashina signali</p>
   <kbd>T</kbd><p>taksi ishini boshlash / tugatish</p>
   <kbd>M</kbd><p>xarita, yo'l ko'rsatkich</p>
+  <kbd>V</kbd><p>vaqt: tong, kunduz, kech, tun</p>
   <kbd>G</kbd><p>grafika: <span id="fps"></span></p>
   <kbd>O</kbd><p>ovozni o'chirish / yoqish</p>
   <kbd>Esc</kbd><p>menyu, pauza</p>
@@ -78,6 +79,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
 <div id="zarb"></div><div id="yiqildi" aria-live="polite">Yiqildingiz</div>
 <div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
 <div class="hud" id="taksi" role="status" hidden><b id="t-bosh"></b><b id="t-narx"></b><p id="t-matn"></p><div id="t-tugma"><button id="t-yoq">Rad etish <kbd>N</kbd></button><button id="t-ha">Qabul qilish <kbd>Y</kbd></button></div><i id="t-vaqt"></i></div>
+<button class="hud" id="soat" tabindex="-1" aria-label="O'yin soati. Bossangiz, keyingi vaqtga o'tadi"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="kun" d="M12 7.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6zM12 1.6v2.6M12 19.8v2.6M1.6 12h2.6M19.8 12h2.6M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/><path class="oy" d="M20 14.6A8.6 8.6 0 0 1 9.4 4a8.6 8.6 0 1 0 10.6 10.6z"/></svg><b></b><span></span></button>
 <div class="hud" id="nav" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></i><div><b></b><p></p></div><small></small></div>
 <div id="big"><canvas width="1" height="1" aria-label="Shahar xaritasi: joyni bossangiz, yo'l chiziladi"></canvas><button id="closeMap">Yopish</button>
   <div id="zoom"><button id="zin" aria-label="Kattalashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Kichraytirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zme" aria-label="Turgan joyim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 20l7-4 7 4z"/></svg></button></div>
@@ -106,7 +108,8 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
       <kbd>Q</kbd><span>urish, yoki sichqonchaning chap tugmasi</span>
       <kbd>T</kbd><span>mashinada: taksi ishi. Buyurtma kelsa, Y — olish, N — rad etish</span>
       <kbd>E</kbd><span>mashina signali</span><kbd>O</kbd><span>ovozni o'chirish / yoqish</span>
-      <kbd>M</kbd><span>xarita: joyni belgilang, yo'l chiziladi</span><kbd>Esc</kbd><span>shu menyuga qaytish</span>
+      <kbd>M</kbd><span>xarita: joyni belgilang, yo'l chiziladi</span><kbd>V</kbd><span>vaqtni o'zgartirish: tong, kunduz, kech, tun</span>
+      <kbd>Esc</kbd><span>shu menyuga qaytish</span>
     </div>
     <div id="touch">
       <b>Ekranning chapi</b><span>yurish. Tezroq yurish uchun «Yugurish»ni yoqing</span>
@@ -116,6 +119,7 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
       <b>Mashina yonida</b><span>«… olish» tugmasi haydovchini tushiradi</span>
       <b>Taksi</b><span>mashinada: buyurtma oling, mijozni eltib, pul ishlang</span>
       <b>Kichik xarita</b><span>bosing, joyni belgilang — yo'l chizib beradi</span>
+      <b>Soat</b><span>xarita yonida. Bossangiz, tong, kunduz, kech yoki tunga o'tadi</span>
       <b>Menyu</b><span>o'ng yuqoridagi tugma: o'yin to'xtab turadi</span>
     </div><button class="ort">Orqaga</button></section>
   <section class="oyna" id="grafika" aria-labelledby="quality-h" hidden><h2 id="quality-h">Grafika</h2>

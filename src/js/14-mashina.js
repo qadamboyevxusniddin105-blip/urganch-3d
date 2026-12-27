@@ -106,7 +106,7 @@ class Car {
     this.squatV += ((clamp(-this.acc * TY.dive, -.05, .05) - this.squat) * W * W - this.squatV * W * .9) * m; this.squat += this.squatV * m;
     this.leanV += ((clamp(this.ay, -14, 14) * T.lean * TY.lean - this.lean) * W * W - this.leanV * W * .8) * m; this.lean += this.leanV * m;
     this.shake = damp(this.shake, 0, 6, dt); this.spin += vf / T.wheelR * dt; if (!hand) this.spinR += vf / T.wheelR * dt;
-    this.tail.material.emissiveIntensity = drive && ((gas < 0 && vf > .4) || hand) ? 2.4 : this.spec.glow;
+    this.braking = drive && ((gas < 0 && vf > .4) || hand); this.tail.material.emissiveIntensity = this.braking ? 2.4 : Math.min(.95, this.spec.glow + (drive ? NIGHT.uNight.value : 0));
     this.kit.swing(dt); this.sync();
   }
   sync() {

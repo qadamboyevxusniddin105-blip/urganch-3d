@@ -138,6 +138,41 @@ const CITY_CONFIG = {
   square: { x: 100.4, z: -111, rot: 1.2, heading: 118, carpet: [-29.5, 26.5, -112, -40], dome: { x: 137, z: -98.3, r: 22, h: 15.5 }, kiosks: { x: -80, z: [-78, -56, -34] }, fence: [77.5, 118.5, -164.3, -159.4] },
 
   spawn: { player: { x: 86, z: 7, yaw: 284 }, byd: { x: 79.6, z: 3.52, yaw: 91 }, damas: { x: 70.5, z: 3.86, yaw: 91 }, taksi: { x: 61.6, z: 4.18, yaw: 91 } },
+  /* Kun va tun. rate — haqiqiy bir soniyada necha o'yin daqiqasi o'tadi (1 bo'lsa, bir sutka 24 daqiqa), start — birinchi kirgandagi soat,
+     rise/set — quyosh chiqishi va botishi, tilt — peshindagi balandligi (gradus), moon — oy tomoni, moments — V tugmasi o'tkazadigan vaqtlar.
+     lamps — ko'cha chiroqlari [yona boshlaydi, hammasi yondi, o'cha boshlaydi, hammasi o'chdi], windows — yonib turgan derazalar ulushi,
+     crowd — ko'chadagi odam va mashinalar ulushi: [soat, ulush] */
+  kun: {
+    rate: 1, start: 18.4, rise: 6, set: 19.5, tilt: 57, moon: [.60, .40, .69],
+    moments: [[6.7, 'Tong'], [12.5, 'Kunduz'], [18.9, 'Kech'], [21.6, 'Tun']], names: [[5, 'Tong'], [9, 'Kunduz'], [17, 'Kech'], [20.5, 'Tun']],
+    lamps: [19.05, 19.7, 5.5, 6], windows: [[0, .22], [2, .07], [5, .08], [6.3, .24], [7.6, 0], [18.7, 0], [20, .50], [22.3, .50], [24, .22]],
+    crowd: [[0, .35], [2, .22], [5, .25], [7.5, 1], [20.5, 1], [22.5, .7], [24, .35]],
+    /* Kun lahzalari, oralig'i silliq o'tadi. sun — quyosh (tunda oy) rangi va kuchi, sky — osmondan tushgan soyadagi yorug'lik [tepadan, pastdan, kuchi],
+       haze — ufq va tuman, top/low/glow/cloud — osmon ranglari, day — kunduzgi osmon suratining ulushi, mirror — oyna va suvdagi aks, amb — umumiy yorug'lik ulushi, expo — ekspozitsiya */
+    keys: [
+      { h: 4.6,  sun: ['#a9c0ee', .85], sky: ['#5e6d98', '#33323f', 1.25], haze: '#1a2440', top: '#070d20', low: '#1b2747', glow: '#000000', cloud: '#222c4c', day: 0,   mirror: [.24, .29, .42], amb: .13, expo: 1.42 },
+      { h: 5.5,  sun: ['#9db7ea', .15], sky: ['#6a7bb0', '#3f3a48', .85], haze: '#6b6c8c', top: '#24386c', low: '#8d7894', glow: '#a8583c', cloud: '#75698c', day: 0,   mirror: [.55, .52, .60], amb: .30, expo: 1.26 },
+      { h: 6,    sun: ['#ff9a5c', 0],   sky: ['#93a2cc', '#5d5058', .95], haze: '#b0929a', top: '#3f5f9c', low: '#d6a08c', glow: '#d8703c', cloud: '#c4928c', day: .12, mirror: [.72, .64, .64], amb: .44, expo: 1.20 },
+      { h: 6.8,  sun: ['#ffb070', 1.9], sky: ['#b5c4e4', '#85725f', 1.15], haze: '#dcbc9c', top: '#5b87c0', low: '#e8c49c', glow: '#f09a4c', cloud: '#ffd8b0', day: .45, mirror: [.92, .84, .74], amb: .70, expo: 1.15 },
+      { h: 8.4,  sun: ['#ffe6bf', 3.0], sky: ['#cbe0f5', '#a29276', 1.5], haze: '#c8d5dc', top: '#6fa3d6', low: '#c3d6e2', glow: '#1c1408', cloud: '#ffffff', day: 1,  mirror: [1, 1, 1], amb: 1,   expo: 1.12 },
+      { h: 10,   sun: ['#fff0d4', 3.3], sky: ['#cfe5f7', '#a89a80', 1.55], haze: '#c3d6e2', top: '#6fa3d6', low: '#c3d6e2', glow: '#000000', cloud: '#ffffff', day: 1, mirror: [1, 1, 1],       amb: 1,   expo: 1.12 },
+      { h: 16.2, sun: ['#fff0d4', 3.3], sky: ['#cfe5f7', '#a89a80', 1.55], haze: '#c3d6e2', top: '#6fa3d6', low: '#c3d6e2', glow: '#000000', cloud: '#ffffff', day: 1, mirror: [1, 1, 1],       amb: 1,   expo: 1.12 },
+      { h: 17.8, sun: ['#ffd79a', 3.1], sky: ['#cdd8ea', '#a78c68', 1.35], haze: '#dfcdb0', top: '#5f90c8', low: '#ecd0a0', glow: '#a8703a', cloud: '#fff0d8', day: .72, mirror: [1, .94, .84],  amb: .88, expo: 1.12 },
+      { h: 18.7, sun: ['#ffab5e', 2.5], sky: ['#b7bddc', '#8f7258', 1.15], haze: '#dcae84', top: '#4a70ae', low: '#f0b478', glow: '#f08a3c', cloud: '#ffc490', day: .30, mirror: [.94, .80, .68], amb: .68, expo: 1.14 },
+      { h: 19.2, sun: ['#ff7c3c', 1.3], sky: ['#9ba3d0', '#735c55', 1.10], haze: '#c08878', top: '#365292', low: '#e88e66', glow: '#f2682c', cloud: '#ea957c', day: .10, mirror: [.80, .62, .60], amb: .48, expo: 1.18 },
+      { h: 19.5, sun: ['#ff6a30', 0],   sky: ['#7d8abf', '#584c55', 1.08], haze: '#8f7484', top: '#26407e', low: '#b87480', glow: '#d8542c', cloud: '#a86c80', day: 0,   mirror: [.62, .52, .58], amb: .34, expo: 1.22 },
+      { h: 20.1, sun: ['#9db7ea', .22], sky: ['#6074ac', '#3b3844', 1.15], haze: '#46486a', top: '#122450', low: '#4e5280', glow: '#6c3a3c', cloud: '#494a70', day: 0,   mirror: [.36, .38, .50], amb: .20, expo: 1.30 },
+      { h: 21,   sun: ['#a9c0ee', .85], sky: ['#5e6d98', '#33323f', 1.25], haze: '#1a2440', top: '#070d20', low: '#1b2747', glow: '#000000', cloud: '#222c4c', day: 0,   mirror: [.24, .29, .42], amb: .13, expo: 1.42 },
+    ],
+    /* Yonadigan jismlar: at — chiroq boshi (metr, jismning o'zidan), r — yerdagi nur radiusi, k — kuchi, halo — ko'zga ko'rinadigan shu'la kengligi */
+    heads: {
+      lamp: { at: [-2, 8.4, 0], r: 20, k: 1.35, halo: 2.7 }, kopchiroq: { at: [-2.72, 10.4, 0], r: 20, k: 1.35, halo: 2.7 }, sohil: { at: [0, 8.9, 2.6], r: 15, k: 1.1, halo: 2.4 },
+      globe: { at: [0, 3.7, 0], r: 10, k: .9, halo: 2.6 }, uchgul: { at: [0, 3.9, 0], r: 10, k: .9, halo: 2.6 }, shar: { at: [0, 1.2, 0], r: 6, k: .7, halo: 1.3 }, sharcha: { at: [0, .94, 0], r: 5, k: .6, halo: 1.0 }, ball: { at: [0, 0, 0], r: 8, k: .8, halo: 1.6 },
+    },
+    warm: '#ffb868', head: '#fff2dc', rear: '#ff2a18',
+    /* Yodgorlik va jamoat binolarining bezak yorug'i: [rang, kuchi, radiusi — joy radiusiga nisbatan]. Yozilmagani default bilan yoritiladi */
+    flood: { default: ['#ffc27a', .55, 1.25], stadion: ['#dfe8ff', .5, .9], temur: ['#ffc27a', .3, 1.1], bozor: ['#ffd9a8', .4, 1], manguberdi: ['#ffcf90', .8, 1], koprik: ['#ffc27a', .15, 1], avesto: ['#ffd49a', .95, 1.2], haykal: ['#ffd08c', 2.0, 1.3], xorazmiy: ['#ffd49a', .9, 1.2], vokzal: ['#ffdcae', .8, 1.2], tibbiyot: ['#e4ecff', .6, 1.2], itpark: ['#cfe0ff', .6, 1.2] },
+  },
   /* Grafika rejimlari. pixels — kadrdagi piksellar chegarasi, range — soya radiusi, live — mashina va qahramon
      soyasi har kadrda, npc — [mashina, piyoda, mashina radiusi, piyoda radiusi], lod — daraxt soddalashadigan masofa, tex — katta teksturalar o'lchami, hud — xarita Hz */
   // ratio — ekran zichligining chegarasi, fine — yerdagi dog'lar, fur — bargli daraxtlar [radius, soni], grass — maysa [radius, oraliq]
