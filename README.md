@@ -16,6 +16,7 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | F | mashina eshigini ochib o'tirish / tushish |
 | M | katta xarita, yo'l ko'rsatkich |
 | G | grafika rejimi: Yengil / Tez / O'rtacha / Chiroyli |
+| Esc | menyu, o'yin to'xtab turadi |
 | H | yordamni yashirish |
 
 ### Telefonda
@@ -28,8 +29,13 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 | Gaz, Tormoz, Drift | mashinada chiqadi, Tormoz to'xtagach orqaga yuradi |
 | BYDga (Damasga) o'tirish / Tushish | mashina yonida chiqadi |
 | Kichik xarita | bosilsa, katta xarita va yo'l ko'rsatkich |
+| ☰ (o'ng yuqorida) | menyu, o'yin to'xtab turadi |
 
 Android'da o'yin to'liq ekranga o'tib, yonboshlatiladi. iPhone'da brauzer bunga ruxsat bermaydi, telefonni o'zingiz yonboshlating.
+
+## Menyu
+
+Bosh menyu rasmli: fonda Urganch siluetlari, o'ngda o'yin qahramoni, chapda ro'yxat. Hammasi sahifa ichidagi SVG, alohida rasm yuklanmaydi. Bandlar sichqoncha, barmoq yoki strelkalar va Enter bilan tanlanadi, Esc orqaga qaytaradi. Menyu ochiq turganda shahar chizilmaydi, batareya va protsessor bo'sh turadi.
 
 ## Grafika rejimlari
 
@@ -89,3 +95,7 @@ Haykal (qoya bilan 25 m), gilam naqshli sahn, yoy xiyobonlar, kesilgan butalar, 
 ## Xarita ma'lumoti
 
 © [OpenStreetMap](https://www.openstreetmap.org/copyright) hissadorlari, [Overture Maps](https://overturemaps.org/) orqali, ODbL litsenziyasi. Bino balandliklarining ko'pi va fasadlar taxminiy.
+
+## Shriftlar
+
+Menyuda [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy) (Astigmatic, Apache License 2.0) shriftining kerakli harflari ishlatilgan. Logotipdagi "Urganch" yozuvi [New Rocker](https://fonts.google.com/specimen/New+Rocker) (Pablo Impallari, Brenda Gallo, Rodrigo Fuenzalida, SIL Open Font License 1.1) harflaridan chizilgan.
