@@ -127,7 +127,7 @@ Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada y
 
 Brauzer ovozga birinchi bosishdan keyin ruxsat beradi, shuning uchun menyuni bir marta bosguncha o'yin jim turadi. Menyudagi "Ovoz" bandida o'yin ovozi va menyu musiqasi alohida sozlanadi, tanlov saqlanadi. O'yin to'xtab turganda, oyna yashirilganda va O bosilganda ovoz ham to'xtaydi.
 
-Kod `index.html` ichida, "14. ovoz" bo'limida, ikki qismdan iborat:
+Kod `src/js/24-ovoz.js` da, ikki qismdan iborat:
 
 - `tovush` motor, signal, starter, shamol va menyu kuyini hisoblab yasaydi. Kuy shu o'yin uchun yozilgan. Damasda uch silindrli motor va besh pog'onali uzatma, BYDda yumshoqroq motor va elektr yurgizgich ohangi eshitiladi.
 - `ovoz` ularni o'yinga bog'laydi: motor aylanishi tezlik va gazga, shina chiyillashi yon sirpanishga, zarba kuchi to'qnashuvga qarab o'zgaradi. Atrofdagi eng yaqin 3–8 ta mashina (rejimga qarab) alohida eshitiladi, yo'lini to'sib tursangiz, signal chaladi. Tunnelda aks-sado bor.
