@@ -1,0 +1,189 @@
+import * as THREE from 'three';
+
+/* ════════════════════════════════════════════════════════════════════
+   1. CITY_CONFIG — shahar konfiguratsiyasi
+   Maydon 1000×1000 birlik, markaz (0,0), Y yuqoriga, −Z shimol, +X sharq.
+   1 metr = 0.36 birlik, ya'ni maydon haqiqiy 2778 × 2778 m ga teng.
+   ════════════════════════════════════════════════════════════════════ */
+const MAP = JSON.parse(document.getElementById('map-data').textContent);
+const M = 0.36;
+const DEG = Math.PI / 180;
+
+const CITY_CONFIG = {
+  size: 1000,
+  half: 500,
+  metre: M,
+  origin: { lon: 60.62815, lat: 41.5477 },
+
+  // MAP.roads dagi sinf raqami → ko'rinish. sw = trotuar eni (m), line = chiziq turi
+  roadClasses: [
+    { key: 'primary',     sw: 3.2, curb: 0.35, line: true,  mini: '#f6b73c', mw: 5 },
+    { key: 'secondary',   sw: 2.6, curb: 0.35, line: true,  mini: '#f4d58a', mw: 4 },
+    { key: 'tertiary',    sw: 2.2, curb: 0.30, line: true,  mini: '#dfe6e8', mw: 3.4 },
+    { key: 'residential', sw: 1.2, curb: 0.25, line: false, mini: '#aebcc3', mw: 2.2 },
+    { key: 'living',      sw: 0.9, curb: 0,    line: false, mini: '#93a4ad', mw: 1.8 },
+    { key: 'service',     sw: 0,   curb: 0,    line: false, mini: '#7f929c', mw: 1.3 },
+    { key: 'pedestrian',  path: true },
+    { key: 'footway',     path: true },
+    { key: 'rail',        rail: true },
+    { key: 'crosswalk',   zebra: true },
+  ],
+
+  mainRoads: ["Al-Xorazmiy ko'chasi", "Islom Karimov ko'chasi", "Xonqa ko'chasi", "Al-Beruniy ko'chasi",
+    "Yog'du ko'chasi", "Yoshlik ko'chasi", "Pahlavon Maxmud ko'chasi", "Abulg'ozi Bahodirxon ko'chasi"],
+
+  // Aylanma maydonlar (haqiqiy xaritadagi halqalar)
+  roundabouts: [
+    { name: 'Manguberdi maydoni halqasi', x: 101, z: -111, r: 16 },
+    { name: 'Vokzal maydoni favvorasi',   x: 123, z: 413,  r: 5 },
+  ],
+
+  // Г shaklidagi sanagichli svetoforlar: chorraha markazi, r — shu doiradagi tugunlar bitta chorraha, [katta, kesuvchi] ko'cha yashili (s);
+  // to'rtta son bo'lsa, har tomonga navbat bilan alohida yashil yonadi (qiyshiq chorrahada chapga burilganlar qarshi oqimni to'smaydi)
+  signals: [
+    { x: -225,   z: -376.6, r: 5,   green: [20, 14], clear: 15 },   // Yog'du × O'zbekiston (Xalq Banki)
+    { x: 111.9,  z: 207.2,  r: 4,   green: [12, 12, 10, 10] },      // Al-Xorazmiy × Xonqa
+    { x: 117.9,  z: 341.6,  r: 5,   green: [22, 18] },              // Al-Xorazmiy × Yoshlik
+    { x: 95.2,   z: -265.1, r: 4,   green: [22, 16] },              // Al-Xorazmiy × Pahlavon Mahmud
+    { x: 91.5,   z: -383.3, r: 4,   green: [24, 14] },              // Al-Xorazmiy × Babajanov
+    { x: 103.2,  z: 1.6,    r: 4,   green: [24, 14] },              // Al-Xorazmiy × kanal bo'yi
+    { x: -331,   z: -110.4, r: 8,   green: [20, 20] },              // Islom Karimov × Yog'du
+    { x: -60.4,  z: -158.4, r: 5.5, green: [22, 14] },              // Islom Karimov, Ma'mun universiteti yonida
+    { x: 251.8,  z: -165.9, r: 6.5, green: [22, 16] },              // Islom Karimov × G'afur G'ulom
+    { x: -208.4, z: -423.8, r: 4,   green: [18, 18] },              // Yog'du × Pahlavon Mahmud
+    { x: -4,     z: -306.5, r: 3,   green: [20, 14] },              // Pahlavon Mahmud × Sheroziy
+    { x: -377,   z: 109.8,  r: 5.5, green: [22, 18] },              // Xonqa × Yangiariq
+    { x: 449.1,  z: 346.3,  r: 5,   green: [20, 18] },              // Xonqa × Abulg'ozi Bahodirxon
+    { x: 459.2,  z: -170.5, r: 8.5, green: [20, 18] },              // Al-Beruniy × Abulg'ozi Bahodirxon
+    { x: 455.2,  z: -309.5, r: 5,   green: [20, 16] },              // Mustaqillik × Abulg'ozi Bahodirxon
+    { x: 369.5,  z: -429.9, r: 5,   green: [20, 16] },              // Pahlavon Mahmud × Abulg'ozi Bahodirxon
+  ],
+
+  // Kamera (metr, daraja): [turganda, tez harakatda]. Mashinada masofa orqa bamperdan o'lchanadi
+  camera: { car: [3.8, 4.2], carFov: [57, 63], walk: [3.1, 3.9], walkFov: [54, 61], eye: 1.46, side: .44, pitch: .19 },
+
+  // Shovot kanali ustidagi piyodalar ko'priklari: xaritadagi yo'lakning ikki uchi (shimol, janub)
+  footbridges: [{ a: [-57.8, 41.2], b: [-57.2, 71.1] }, { a: [201.3, 56.5], b: [202.5, 95.1] }],
+
+  greenZones: [
+    { name: "Avesto bog'i",        x: -4,   z: 20 },
+    { name: "Jaloliddin bog'i",    x: 175,  z: 122 },
+    { name: 'Kanal sohili bog\'i', x: -179, z: 84 },
+    { name: "Amir Temur bog'i",    x: -348, z: -407 },
+    { name: "Yoshlar ko'li",       x: -443, z: -185 },
+  ],
+
+  // rot = binoning uzun o'qi burchagi (daraja, three.js rotation.y)
+  landmarks: [
+    { id: 'xorazmiy',   name: 'Al-Xorazmiy haykali',           x: 70.6,   z: -110.1, rot: 91,  r: 17 },
+    { id: 'manguberdi', name: 'Jaloliddin Manguberdi maydoni', x: 100.4,  z: -111,   rot: 180, r: 26 },
+    { id: 'avesto',     name: 'Avesto yodgorligi',             x: 57.2,   z: 23.9,   rot: 180, r: 24 },
+    { id: 'muzey',      name: 'Avesto muzeyi',                 x: 8.6,    z: 23.8,   rot: 89,  r: 20, key: 'avestoMuzey' },
+    { id: 'koprik',     name: "Yangiariq ko'prigi",              x: -318.8, z: 416.0,  rot: 0, r: 26 },
+    { id: 'vokzal',     name: "Urganch temir yo'l vokzali",    x: 121.4,  z: 437.0,  rot: 175, r: 34, key: 'vokzal' },
+    { id: 'teatr',      name: 'Ogahiy teatri',                 x: 143.0,  z: -126.4, rot: 93,  r: 18, key: 'teatr' },
+    { id: 'hokimiyat',  name: 'Xorazm viloyati hokimligi',     x: 58.7,   z: -65.5,  rot: 92,  r: 22, key: 'hokimiyat' },
+    { id: 'palace',     name: 'Khorezm Palace mehmonxonasi',   x: 186.4,  z: -129.4, rot: 2,   r: 24, key: 'palace' },
+    { id: 'tomaris',    name: "To'maris Nur savdo markazi",    x: -82.1,  z: -189.3, rot: 1,   r: 22, key: 'tomaris' },
+    { id: 'bozor',      name: 'Markaziy dehqon bozori',        x: -204.2, z: -242.5, rot: 110, r: 44, key: 'bozorC' },
+    { id: 'masjid',     name: 'Oxunbobo jome masjidi',         x: 406.3,  z: -324.7, rot: 43,  r: 26, key: 'masjid' },
+    { id: 'charxpalak', name: "Yoshlar ko'li charxpalagi",     x: -430,   z: -167,   rot: 20,  r: 30 },
+    { id: 'temur',      name: "Amir Temur bog'i",              x: -251.2, z: -415.9, rot: 102, r: 32 },
+    { id: 'xalqbank',   name: 'Xalq Banki',                    x: -199.1, z: -400.7, rot: 235, r: 14 },
+    { id: 'hamkor',     name: 'Hamkorbank',                    x: -242.7, z: -372.9, rot: 55,  r: 13 },
+    { id: 'ranch',      name: 'RANCH texnologiya universiteti', x: -226.1, z: 224.7, rot: 0, r: 26 },
+    { id: 'itpark',     name: 'IT Park Xorazm',                x: -183.6, z: -429.4, rot: 280, r: 17 },
+    { id: 'mamun',      name: "Ma'mun universiteti",          x: -123.3, z: -138.3, rot: 196, r: 14 },
+    { id: 'mbog',       name: "Manguberdi nomidagi bog'",     x: 130.3,  z: 128.4,  rot: 270, r: 17 },
+    { id: 'haykal',     name: 'Manguberdi haykali',            x: 200.1,  z: 127.1,  rot: 270, r: 14 },
+  ],
+
+  // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)
+  custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7], [-123.3, -138.3], [42.7, -109.6]],
+
+  // Navigator: yo'l sinflari narxi (kichigi afzal), burilishlar jarimasi (birlikda), yo'ldan chiqish chegarasi
+  // [mashina, piyoda], o'rtacha tezlik m/s [mashina, piyoda]
+  nav: { color: '#a63dff', cost: [1, 1.04, 1.12, 1.45, 1.9, 2.7], left: 16, right: 7, light: 7, turnBack: 46, off: [6.5, 7.5], pace: [13, 7], edge: 494 },
+
+  // Al-Xorazmiy ko'chasi tunneli: o'q chizig'i, yarim eni va yopiq qismi
+  tunnel: { ax: 96.52, az: -221, bx: 102.09, bz: -36, hw: 4.1, depth: 6 * M, roof0: -173.5, roof1: -81 },
+
+  // Yangiariq ko'chasining temir yo'l ustidan o'tuvchi ko'prigi: axis — o'q chizig'i, z0…z1 — uchlari, up…down — baland tekis qismi,
+  // span — ochiq oraliq (qolgani devorli ko'tarma), piers — ustun qatorlari, join — yon yo'llar qo'shiladigan joy.
+  // Metrda: road — qatnov qismi, wall — beton to'siq orti, edge — chet
+  overpass: { name: "Yangiariq ko'chasi", axis: [[-318.6, 346.3], [-316.1, 364.3], [-316.2, 387.1], [-316.4, 390.7], [-319.4, 423.4], [-321.5, 451.3], [-325.3, 498.3]],
+    z0: 350, z1: 480, up: 412, down: 430, height: 7.6 * M, span: [392.5, 437], piers: [400.5, 410.4, 423, 430.7], join: [-324.8, 492], road: 6.7, wall: 7.1, edge: 8.6 },
+
+  // Manguberdi maydoni: markazi — haykal, o'lchamlar metrda (x sharqqa, z janubga), rot — maydonning burilishi.
+  // heading — ot qaragan tomon, dome — oq gumbazli bino, fence — ko'cha o'rtasidagi sharli panjara (x0, x1, z0, z1 birlikda)
+  square: { x: 100.4, z: -111, rot: 1.2, heading: 118, carpet: [-29.5, 26.5, -112, -40], dome: { x: 137, z: -98.3, r: 22, h: 15.5 }, kiosks: { x: -80, z: [-78, -56, -34] }, fence: [77.5, 118.5, -164.3, -159.4] },
+
+  spawn: { player: { x: 86, z: 7, yaw: 284 }, byd: { x: 79.6, z: 3.52, yaw: 91 }, damas: { x: 70.5, z: 3.86, yaw: 91 } },
+  /* Grafika rejimlari. pixels — kadrdagi piksellar chegarasi, range — soya radiusi, live — mashina va qahramon
+     soyasi har kadrda, npc — [mashina, piyoda, mashina radiusi, piyoda radiusi], lod — daraxt soddalashadigan masofa, tex — katta teksturalar o'lchami, hud — xarita Hz */
+  // ratio — ekran zichligining chegarasi, fine — yerdagi dog'lar, fur — bargli daraxtlar [radius, soni], grass — maysa [radius, oraliq]
+  quality: {
+    yengil:   { label: 'Yengil',    pixels: 0.73e6, ratio: 1.5, fine: false, fur: [0, 0], grass: [0, 1], aa: false, env: false, cast: false, shadow: 512, range: 48, soft: false, live: false, view: 230, fog: 0.0074, lod: 90, tex: .5, hud: 15, npc: [150, 250, 85, 50] },
+    tez:      { label: 'Tez',       pixels: 0.92e6, ratio: 1.5, fine: true, fur: [18, 22], grass: [5, .30], aa: false, env: false, cast: true, shadow: 1024, range: 48, soft: false, live: false, view: 260, fog: 0.0066, lod: 130, tex: .5, hud: 20, npc: [185, 310, 92, 56] },
+    orta:     { label: "O'rtacha",  pixels: 1.5e6, ratio: 1.5, fine: true, fur: [40, 110], grass: [9, .27],  aa: true,  env: true,  cast: true, shadow: 1536, range: 60, soft: false, live: true,  view: 340, fog: 0.0053, lod: 170, tex: .75, hud: 30, npc: [230, 400, 105, 65] },
+    chiroyli: { label: 'Chiroyli',  pixels: 4.5e6, ratio: 2, fine: true, fur: [60, 220], grass: [13, .24],  aa: true,  env: true,  cast: true, shadow: 2048, range: 64, soft: true,  live: true,  view: 400, fog: 0.0046, lod: 230, tex: 1, hud: 60, npc: [300, 560, 120, 78] },
+  },
+  /* Telefonda farqi: ekran mayda va zich, videokarta esa qirralarni deyarli tekinga silliqlaydi */
+  phone: {
+    yengil:   { pixels: 0.95e6, ratio: 1.75, aa: true, fine: true, fur: [16, 20], view: 250, fog: 0.0066 },
+    tez:      { pixels: 1.55e6, ratio: 2.1, aa: true, shadow: 1536, view: 310, fog: 0.0055, fur: [32, 64], grass: [7, .25], tex: .75, npc: [185, 310, 100, 60] },
+    orta:     { pixels: 2.0e6, ratio: 2.4, fur: [40, 110] },
+    chiroyli: { pixels: 2.7e6, ratio: 3, shadow: 2048, soft: false },
+  },
+  // Qahramon, m/s: Shift bosib turilsa, rush soniyada run dan sprint ga yetadi. jump — sakrash tezligi (balandligi jump²/2/gravity)
+  /* Mushtlashish: len — zarba davomiyligi (s), hit — tegadigan lahza, near — zarba masofasi (m), power — raqibdan ketadigan kuch (erkakda 5) */
+  blows: [{ name: 'chap', len: .36, hit: .13, near: .80, power: 1 }, { name: "o'ng", len: .42, hit: .16, near: .80, power: 1.4 }, { name: 'tepki', len: .66, hit: .25, near: .94, power: 2, heavy: true }],
+  walker: { walk: 2.9, run: 6.8, sprint: 10.5, rush: .9, jump: 5.3, gravity: 14 },
+
+  /* door — old eshik: hinge — ilgak [x, z], angle — ochilish burchagi, stand — eshik yonida turadigan joy, gap — ochiq eshik oldi,
+     grip — tutqich [x, y, z]. Hammasi mashina markazidan, metrda; o'ng tomon oynadagi aksi */
+  // Birliklar: m, m/s, m/s². off/r — to'qnashuv doiralari, base — g'ildiraklar orasi, lean — burilishda og'ish
+  vehicles: {
+    byd:   { name: 'BYD', accel: 7.4, vmax: 49, grip: 9.4, base: 2.765, wheelR: .365, r: .92, off: 1.46, halfW: .95, halfL: 2.39, lean: .0070, gauge: 180, eye: 1.68, glow: .7, seat: { x: .39, y: .65, z: -.02, legs: [-1.80, .77] }, door: { hinge: [.90, .93], angle: 62, stand: [1.46, -.70], gap: [1.18, -.10], grip: [.95, .965, .02] }, icon: '#ff5a3c' },
+    damas: { name: 'Damas', accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, glow: .12, seat: { x: .33, y: .72, z: .36 }, door: { hinge: [.665, 1.215], angle: 64, stand: [1.22, -.16], gap: [.98, .36], grip: [.71, 1.05, .25] }, icon: '#dfe8ec' },
+  },
+
+  /* Harakat. Massivlar yo'l turi bo'yicha (roadClasses tartibida). speed — m/s, *Weight — qayerda ko'proq bo'lishi.
+     Kuzov metrda: df/dr — old va orqa yuz qavariqligi, edge — [z, balandlik] oyna osti chizig'i, cab — salon (zA/zC oyna tagi, z0/z1 tepasi,
+     wr tom yarim eni, bF/bR oyna qavariqligi), win — yon oynalar (0 old ustun, 1 orqa ustun), drive — o'yinchi haydaganda [tezlanish, eng yuqori tezlik, ushlash], rim — [spitsa soni, juftlik, rang], ax — g'ildirak o'qlari.
+     Chiroq, panjara va yozuvlar CAR_ART da chizilgan; bitta rang ko'p takrorlansa, ko'chada ko'proq uchraydi */
+  traffic: {
+    lod: [34, 22],                                  // shu masofadan narida mashina va odam soddaroq chiziladi
+    speed: [13.5, 12.5, 11, 8.5, 6, 4.5], carWeight: [2.4, 2.0, 1.5, .5, .12, .02], turnWeight: [1.5, 1.4, 1.1, .5, .16, .03],
+    walkWeight: [2.4, 2.2, 1.7, .8, .35, .1, 1.4, .6, 0, 1.4],
+    models: [
+      { name: 'Nexia', art: 'nexia', weight: 22, drive: [5.0, 46, 8.6], L: 4.52, W: 1.66, H: 1.39, df: .30, dr: .20, ax: [1.42, -1.10], R: .29, edge: [[2.26, .77], [1.9, .82], [1.02, .93], [0, .94], [-1.42, .97], [-2.26, .95]], cab: { zA: 1.02, z0: .32, z1: -.92, zC: -1.44, wr: .56, bF: .18, bR: .12 },
+        win: [[.03, .40], [.43, .71], [.745, .92]], rim: [0, 0, '#b9bfc3'], grip: '#17191c', mirror: { color: '#17191c' }, colors: ['#f0efe6', '#f0efe6', '#f4f5f3', '#b4babf', '#b4babf'] },
+      { name: 'Cobalt', art: 'cobalt', weight: 30, drive: [5.4, 47, 8.8], L: 4.48, W: 1.74, H: 1.51, df: .42, dr: .24, ax: [1.41, -1.21], R: .31, edge: [[2.24, .85], [1.95, .91], [1.5, .97], [1.12, 1.0], [0, .985], [-1.6, 1.07], [-2.24, 1.07]], cab: { zA: 1.14, z0: .30, z1: -1.06, zC: -1.62, wr: .58, bF: .22, bR: .10 },
+        win: [[.03, .41], [.44, .84]], pillar: true, rim: [5, .17], colors: ['#f6f7f5', '#f6f7f5', '#f6f7f5', '#4b5157'] },
+      { name: 'Gentra', art: 'gentra', weight: 26, drive: [5.7, 48, 9.0], L: 4.52, W: 1.73, H: 1.45, df: .42, dr: .26, ax: [1.39, -1.21], R: .30, edge: [[2.26, .80], [1.95, .85], [1.45, .92], [1.14, .96], [0, .97], [-1.5, 1.03], [-2.26, 1.01]], cab: { zA: 1.14, z0: .30, z1: -1.02, zC: -1.62, wr: .57, bF: .22, bR: .12 },
+        win: [[.03, .39], [.42, .74], [.77, .91]], rim: [6, 0, '#cfd4d7'], sunroof: true, colors: ['#0b0c0e', '#0b0c0e', '#f4f5f3', '#8f959a'] },
+      { name: 'Malibu', art: 'malibu', weight: 9, drive: [8.0, 55, 9.8], L: 4.93, W: 1.85, H: 1.46, df: .50, dr: .34, ax: [1.50, -1.33], R: .335, edge: [[2.47, .81], [2.1, .885], [1.6, .96], [1.3, 1.0], [0, 1.0], [-1.9, 1.08], [-2.47, 1.06]], cab: { zA: 1.30, z0: .38, z1: -1.06, zC: -1.96, wr: .60, bF: .26, bR: .14 },
+        win: [[.03, .40], [.425, .71], [.725, .86]], chrome: true, rim: [5, .16, '#d3d8db'], sunroof: true, colors: ['#08090b', '#08090b', '#08090b', '#f4f5f3'] },
+      { name: 'Matiz', art: 'matiz', weight: 16, drive: [4.3, 40, 8.0], L: 3.50, W: 1.50, H: 1.49, df: .40, dr: .22, ax: [1.12, -1.22], R: .265, crown: .08, edge: [[1.75, .795], [1.70, .82], [1.4, .915], [1.0, 1.0], [0, 1.0], [-1.3, 1.04], [-1.75, 1.03]], cab: { zA: 1.0, z0: .28, z1: -1.28, zC: -1.58, wr: .53, bF: .22, bR: .05 },
+        win: [[.04, .39], [.42, .78]], rim: [6, .15], grip: '#17191c', mirror: { color: '#cfd5d9' }, colors: ['#6d0f2a', '#6d0f2a', '#6d0f2a', '#f4f5f3', '#b9bfc3'] },
+      { name: 'Tico', art: 'tico', weight: 9, drive: [4.2, 38, 7.8], L: 3.34, W: 1.40, H: 1.40, df: .17, dr: .13, ax: [1.10, -1.23], R: .255, f: [.02, 0, 0, .06, .08, .11], edge: [[1.67, .77], [1.3, .84], [.98, .90], [0, .90], [-1.67, .93]], cab: { zA: .98, z0: .40, z1: -1.28, zC: -1.54, wr: .54, bF: .12, bR: .02 },
+        win: [[.04, .41], [.445, .82]], rim: [8, 0, '#c9ced1'], grip: '#17191c', mirror: { color: '#17191c' }, colors: ['#2f5c59', '#2f5c59', '#2f5c59', '#f4f5f3', '#7c2023'] },
+      { name: 'Avtobus', weight: 8, drive: [2.6, 25, 6.4], bus: true, L: 10.2, W: 2.48, ax: [2.55, -2.55], colors: ['#ffffff'] },
+    ],
+    busSigns: ['SHIFOXONA', 'VOKZAL', 'DEHQON BOZORI', 'MARKAZ'],      // avtobus peshonasidagi yozuvlar (4 tagacha)
+    clothes: ['#e8e6e0', '#e8e6e0', '#22262c', '#2d3e57', '#3d6b8c', '#7c2d33', '#b5473c', '#d08a3c', '#4c6b4a', '#8b8f94', '#c9b591', '#5d4a7a', '#c56a86', '#2f7f86'],
+    pants: ['#1d2026', '#1d2026', '#2b3a55', '#34486a', '#4a4d52', '#6b5d4a', '#8a7f6b'], hair: ['#1a1613', '#1a1613', '#241c17', '#0f1114', '#8f8a84'],
+    scarf: ['#c9ced4', '#b04a5a', '#3b6ea5', '#d8b25a', '#4f8a6c', '#7a5a93', '#e7e1d6', '#1f2228'],
+    // Odam ko'p to'planadigan joylar
+    crowds: [
+      { x: 99, z: -138, r: 12.5, weight: 190 }, { x: 100.4, z: -111, r: 13, weight: 90 }, { x: 80.4, z: -109.9, r: 4.8, weight: 70 }, { x: 74.3, z: -110.1, r: .9, weight: 14, up: true }, { x: 57, z: 24, r: 11, weight: 110 }, { x: -204, z: -242, r: 42, weight: 700 }, { x: 123, z: 415, r: 15, weight: 260 },
+      { x: 134, z: -126, r: 10, weight: 80 }, { x: -82, z: -174, r: 13, weight: 160 }, { x: 66, z: -65, r: 9, weight: 60 }, { x: 406, z: -302, r: 16, weight: 120 }, { x: -412, z: -160, r: 18, weight: 120 }, { x: -238, z: -416, r: 15, weight: 420 }, { x: 57, z: 12.5, r: 6, weight: 130 }, { x: -82, z: -171, r: 7, weight: 200 }, { x: -276, z: -409, r: 14, weight: 160 }, { x: -311, z: -402, r: 16, weight: 90 }, { x: -231, z: -368, r: 5, weight: 60 }, { x: -211, z: -408, r: 4, weight: 50 }, { x: -226.1, z: 238.96, r: 2.35, weight: 95, up: true }, { x: -236.5, z: 239.2, r: 2.4, weight: 80 }, { x: -219.4, z: 239.6, r: 1.7, weight: 60 },
+      { x: -188.8, z: -428.5, r: 1, weight: 28, up: true }, { x: -195, z: -427.4, r: 1.7, weight: 24 }, { x: 119.6, z: 125, r: 1.1, weight: 40 }, { x: 119.6, z: 131.8, r: 1.1, weight: 40 }, { x: 193.3, z: 127.1, r: 1.3, weight: 40, up: true },
+    ],
+  },
+
+  // Har bir bino / to'siq / daraxt uchun AABB (minX…maxZ) + aniq burilgan quti. Yuklanishda to'ladi.
+  colliders: [],
+};
+

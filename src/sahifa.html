@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2f45">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if(matchMedia("(hover:none) and (pointer:coarse)").matches)document.documentElement.classList.add("touch")</script>
+<title>Urganch — ochiq dunyo</title>
+<meta name="claude:search" content="Urganch shahri markazining 3D ochiq dunyo o'yini (GTA uslubida, 1-bosqich). Kepka va oynali ko'zoynakdagi qahramon haqiqiy xarita asosidagi ko'chalarda piyoda yuradi, BYD Song Plus va Damas haydaydi, Shovot kanali, Avesto bog'i, Manguberdi maydoni va vokzalni ko'radi. Three.js open-world driving prototype with minimap, tunnel and low-poly city.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Russo+One&display=swap">
+<style>
+@@uslub.css@@
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}
+</script>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Urganch 3D shahri"></canvas>
+
+<!-- Telefon boshqaruvi: faqat sensorli ekranda ko'rinadi -->
+<div id="pad">
+  <div id="stick"><i></i></div>
+  <button id="horn" data-hold="signal">Signal</button>
+  <button id="hand" data-hold="hand">Drift</button>
+  <button id="brake" class="pedal" data-hold="brake">Tormoz</button>
+  <button id="gas" class="pedal" data-hold="gas">Gaz</button>
+  <button id="jump" class="act">Sakrash</button>
+  <button id="dash" class="act">Yugurish</button>
+  <button id="sit" class="act">O'tirish</button>
+  <button id="urish" class="act">Urish</button>
+  <button id="ride" hidden></button>
+</div>
+
+<div class="hud" id="help">
+  <kbd>W A S D</kbd><p>yurish / haydash</p>
+  <kbd>Shift</kbd><p>tez yugurish (bosib turing)</p>
+  <kbd>Probel</kbd><p>sakrash / qo'l tormozi (drift)</p>
+  <kbd>C</kbd><p>yerga o'tirish / turish</p>
+  <kbd>Q</kbd><p>urish (yoki sichqoncha chap tugmasi)</p>
+  <kbd>F</kbd><p>mashinaga chiqish / tushish, olib qo'yish</p>
+  <kbd>E</kbd><p>mashina signali</p>
+  <kbd>M</kbd><p>xarita, yo'l ko'rsatkich</p>
+  <kbd>G</kbd><p>grafika: <span id="fps"></span></p>
+  <kbd>O</kbd><p>ovozni o'chirish / yoqish</p>
+  <kbd>Esc</kbd><p>menyu, pauza</p>
+  <kbd>H</kbd><p>yordamni yashirish</p>
+</div>
+<div class="hud" id="hint" role="status"></div>
+<div class="hud" id="place"></div>
+<div class="hud" id="mini"><canvas width="464" height="336"></canvas><div id="jon" hidden><i></i></div><div id="street"></div></div>
+<div id="zarb"></div><div id="yiqildi" aria-live="polite">Yiqildingiz</div>
+<div class="hud" id="speed"><b>0</b><span>km/h</span><div id="bar"><i></i></div></div>
+<div class="hud" id="nav" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></i><div><b></b><p></p></div><small></small></div>
+<div id="big"><canvas width="1" height="1" aria-label="Shahar xaritasi: joyni bossangiz, yo'l chiziladi"></canvas><button id="closeMap">Yopish</button>
+  <div id="zoom"><button id="zin" aria-label="Kattalashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Kichraytirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zme" aria-label="Turgan joyim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 20l7-4 7 4z"/></svg></button></div>
+  <div id="trip"><div><b id="tripName"></b><span id="tripInfo"></span></div><button id="tripOff">O'chirish</button><button id="tripGo">Boshlash</button></div></div>
+<div id="tools"><button id="pauza" aria-label="Menyu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="gfx" aria-label="Grafika rejimi"></button><button id="full" aria-label="To'liq ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+
+<div id="lost" role="alert" hidden><p>Videokarta to'xtab qoldi</p><p id="lostText"></p><button id="reload" hidden>Sahifani yangilash</button><small id="lostInfo"></small></div>
+
+<div id="menu">
+  @@rasm/fon.svg@@
+  @@rasm/samolyot.svg@@
+  @@rasm/qahramon.svg@@
+  <p id="slow" hidden>Brauzeringizda videokartadan foydalanish o'chiq, shuning uchun o'yin juda sekin ishlaydi. Chrome'da Sozlamalar → Tizim bo'limida «Grafik tezlashtirish»ni (graphics acceleration) yoqing va brauzerni qayta oching.</p>
+  <div id="kol">
+    <h1 aria-label="Urganch — ochiq dunyo">@@rasm/logotip.svg@@</h1>
+    <nav id="royxat" aria-label="Bosh menyu"><button id="go" class="tanla" disabled>Yuklanmoqda</button><button data-oyna="boshqaruv">Boshqaruv</button><button data-oyna="grafika">Grafika</button><button data-oyna="ovoz">Ovoz</button><button data-oyna="haqida">Haqida</button></nav>
+  </div>
+  <section class="oyna" id="boshqaruv" aria-labelledby="h-b" hidden><h2 id="h-b">Boshqaruv</h2>
+    <div id="keys">
+      <kbd>W A S D</kbd><span>yurish / haydash</span><kbd>Sichqoncha</kbd><span>kamera</span>
+      <kbd>Shift</kbd><span>tez yugurish</span><kbd>Probel</kbd><span>sakrash / qo'l tormozi</span>
+      <kbd>C</kbd><span>o'tirish / turish</span><kbd>F</kbd><span>mashinaga o'tirish / tushish, haydovchini tushirib olish</span>
+      <kbd>Q</kbd><span>urish, yoki sichqonchaning chap tugmasi</span>
+      <kbd>E</kbd><span>mashina signali</span><kbd>O</kbd><span>ovozni o'chirish / yoqish</span>
+      <kbd>M</kbd><span>xarita: joyni belgilang, yo'l chiziladi</span><kbd>Esc</kbd><span>shu menyuga qaytish</span>
+    </div>
+    <div id="touch">
+      <b>Ekranning chapi</b><span>yurish va rul. Tezroq yurish uchun «Yugurish»ni yoqing</span>
+      <b>Ekranning o'ngi</b><span>kamerani burish</span>
+      <b>Urish</b><span>ketma-ket bossangiz: chap, o'ng, tepki</span>
+      <b>Mashina yonida</b><span>«… olish» tugmasi haydovchini tushiradi</span>
+      <b>Kichik xarita</b><span>bosing, joyni belgilang — yo'l chizib beradi</span>
+      <b>Menyu</b><span>o'ng yuqoridagi tugma: o'yin to'xtab turadi</span>
+    </div><button class="ort">Orqaga</button></section>
+  <section class="oyna" id="grafika" aria-labelledby="quality-h" hidden><h2 id="quality-h">Grafika</h2>
+    <div id="quality" role="radiogroup" aria-labelledby="quality-h"><button role="radio" data-q="yengil"><b>Yengil</b><span>kuchsiz telefon va kompyuter uchun, soyasiz</span></button><button role="radio" data-q="tez"><b>Tez</b><span>soya, bargli daraxt, maysa: telefonga mos</span></button><button role="radio" data-q="orta"><b>O'rtacha</b><span>silliq qirralar, uzoqroq ko'rinish</span></button><button role="radio" data-q="chiroyli"><b>Chiroyli</b><span>eng tiniq rasm, kuchli videokarta kerak</span></button></div>
+    <button class="ort">Orqaga</button></section>
+  <section class="oyna" id="ovoz" aria-labelledby="h-o" hidden><h2 id="h-o">Ovoz</h2>
+    <div id="ovozlar"><label for="ovoz-oyin">O'yin ovozi</label><input type="range" id="ovoz-oyin" min="0" max="100" step="5"><output for="ovoz-oyin"></output><label for="ovoz-musiqa">Menyu musiqasi</label><input type="range" id="ovoz-musiqa" min="0" max="100" step="5"><output for="ovoz-musiqa"></output><button id="jim"></button></div>
+    <button class="ort">Orqaga</button></section>
+  <section class="oyna" id="haqida" aria-labelledby="h-h" hidden><h2 id="h-h">Haqida</h2>
+    <p>Urganch markazining 2,8 × 2,8 km qismi. Ko'chalar, binolar, Shovot kanali va maydon ostidagi tunnel haqiqiy xaritadagi joyida turadi.</p>
+    <p>Xarita ma'lumoti: © OpenStreetMap hissadorlari, Overture Maps (ODbL).</p><button class="ort">Orqaga</button></section>
+  <p id="load" role="status"><span>Shahar qurilmoqda…</span><i></i></p>
+  <p id="osm">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, Overture Maps</p>
+</div>
+
+<!-- Haqiqiy xaritadan olingan ma'lumot. Koordinatalar: butun son = birlik × 10. -->
+<script type="application/json" id="map-data">@@malumot/xarita.json@@</script>
+<!-- Ovozlar: CC0 yozuvlar (Kenney, OpenGameArt, Freesound), mp3 -->
+<script type="text/plain" id="osmon">@@rasm/osmon.webp@@</script>
+<script type="application/json" id="ovoz-data">@@malumot/ovozlar.json@@</script>
+
+<script type="module">
+@@js@@
+</script>
+<script>
+// Xato bo'lsa menyuda sababi yoziladi va birinchi band sahifani qayta yuklaydi
+function menuFail(text) {
+  var go = document.getElementById('go'), load = document.getElementById('load');
+  load.hidden = false; load.className = 'xato'; load.firstElementChild.textContent = text;
+  go.disabled = false; go.textContent = 'Qayta yuklash'; go.onclick = function () { location.reload(); };
+}
+// Three.js CDN ochilmasa (internet yo'q) foydalanuvchi sababini ko'rsin
+setTimeout(function () {
+  if (!window.URGANCH && document.getElementById('go').disabled && document.getElementById('load').textContent.indexOf('Shahar') === 0) menuFail('Three.js yuklanmadi: internetni tekshiring');
+}, 15000);
+</script>
+</body>
+</html>

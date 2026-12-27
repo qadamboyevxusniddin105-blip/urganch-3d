@@ -1,6 +1,6 @@
 # Urganch: ochiq dunyo
 
-Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js, bitta `index.html`, yig'ish bosqichi yo'q.
+Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js, o'yin bitta `index.html` faylda. Kodi `src/` papkasida mavzular bo'yicha ajratilgan.
 
 ## Ishga tushirish
 
@@ -39,6 +39,36 @@ Urganch markazining (2,8 × 2,8 km) brauzerda ishlaydigan 3D prototipi. Three.js
 
 Android'da o'yin to'liq ekranga o'tib, yonboshlatiladi. iPhone'da brauzer bunga ruxsat bermaydi, telefonni o'zingiz yonboshlating.
 
+## Kodni o'zgartirish
+
+`index.html` qo'lda tahrirlanmaydi, u `src/` dan yig'iladi. Node.js 20 yoki yangirog'i kerak, `npm install` kerak emas:
+
+```
+node yig.mjs            # yig'ish
+node yig.mjs --kuzat    # src/ o'zgarsa, o'zi qayta yig'adi
+node yig.mjs --tekshir  # index.html src/ ga mosligini tekshirish
+```
+
+Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.html` esa joyida qoladi. Sayt yangilanishi uchun `src/` dagi o'zgarish bilan birga yangi `index.html` ham push qilinadi.
+
+| Fayl | Ichida nima bor |
+|---|---|
+| `src/sahifa.html`, `src/uslub.css` | sahifa, tugmalar, menyu va ularning ko'rinishi |
+| `src/js/01-sozlamalar.js` | hamma raqamlar: tezlik, kamera, grafika rejimlari, mashinalar, zarbalar |
+| `02-yordamchi`, `03-sahna`, `04-toqnashuv` | umumiy funksiyalar, yorug'lik va osmon, to'qnashuv |
+| `05-barg-maysa`, `06-nusxalar` | barg va maysa, takroriy jismlarni birdan chizish, fasad shaderi |
+| `07-yollar`, `08-binolar`, `09-joylar` | yo'l va svetoforlar, oddiy binolar, taniqli joylar |
+| `10-boshqaruv` | klaviatura, sichqoncha, telefon tugmalari |
+| `11-qahramon-modeli`, `12-qahramon` | qahramonning ko'rinishi; yurish, urish, mashinaga chiqish |
+| `13-mashina-modellari`, `14-mashina` | BYD va Damas; haydash fizikasi |
+| `15-markaz` … `20-koprik` | suratga qarab qurilgan joylar: markaz, kanal, maydon, vokzal, Al-Xorazmiy, ko'prik |
+| `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
+| `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
+| `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
+| `src/malumot/`, `src/rasm/` | xarita va ovoz ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
+
+`src/js/` dagi fayllar raqami bo'yicha ketma-ket ulanib, bitta umumiy modul bo'ladi. Shuning uchun ular orasida `import` va `export` yo'q, tartib esa muhim: yangi fayl qo'shsangiz, raqamini to'g'ri tanlang.
+
 ## Menyu
 
 Bosh menyu rasmli: fonda Urganch siluetlari, o'ngda o'yin qahramoni, chapda ro'yxat. Hammasi sahifa ichidagi SVG, alohida rasm yuklanmaydi. Bandlar sichqoncha, barmoq yoki strelkalar va Enter bilan tanlanadi, Esc orqaga qaytaradi. Menyu ochiq turganda shahar chizilmaydi, batareya va protsessor bo'sh turadi.
@@ -58,7 +88,7 @@ Ko'rinishni nima yasaydi:
 
 Brauzerda videokarta to'xtab qolsa (WebGL context lost), o'yin xabar chiqaradi, "Yengil" rejimga o'tadi va grafika qaytgach shu joydan davom etadi.
 
-Rejimlar sozlamasi `index.html` ichida, `CITY_CONFIG.quality` bo'limida.
+Rejimlar sozlamasi `src/js/01-sozlamalar.js` da, `CITY_CONFIG.quality` bo'limida.
 
 ## Xarita va yo'l ko'rsatkich
 
