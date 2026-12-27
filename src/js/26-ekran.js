@@ -17,6 +17,7 @@ const hud = (() => {
     const span = pts => { const b = [1e9, 1e9, -1e9, -1e9]; for (const [x, z] of pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], z); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], z); } return b; };
     const fill = (rings, k) => { if (out(span(rings[0]))) return; c.fillStyle = k; c.beginPath(); rings.forEach(r => { trace(r); c.closePath(); }); c.fill('evenodd'); };
     const line = (pts, w, k) => { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); trace(pts); c.stroke(); }, road = (r, w, k) => { if (!out(r.box ??= span(r.pts))) line(r.pts, w, k); };
+    for (const F of CITY_CONFIG.fences) fill([fenceRing(F)], F.id === 'temur' ? '#3d7350' : '#2c5a50');
     for (const p of MAP.greens) fill([unpack(p, 1)], p[0] === 2 ? '#3f7d5c' : '#3d7350');
     for (const w of MAP.water) fill(w.slice(1).map(r => unpack(r)), '#3aa6cf');
     for (const r of ROADS) if (r.type.path) road(r, .7, '#5e7f77');
@@ -29,6 +30,7 @@ const hud = (() => {
     for (let k = 5; k >= 0; k--) for (const r of ROADS) if (r.cls === k) road(r, r.type.mw, r.type.mini);
     for (const b of BRIDGES) line([-1, 1].map(q => [b.x + b.s * b.e * q * M, b.z + b.c * b.e * q * M]), 2.4, '#eef2f0');
     { const P = []; for (let i = 0; i <= 26; i++) P.push(OTP.axisAt(lerp(OTP.z0, OTP.z1, i / 26))); c.lineCap = 'butt'; line(P, 6.4, '#eef2f0'); line(P, 4.9, CITY_CONFIG.roadClasses[1].mini); c.lineCap = 'round'; }
+    for (const F of CITY_CONFIG.fences) for (const r of F.runs) line(r, 1, '#b9d8c4');
     c.setLineDash([3, 3]); line([[TUN.ax, TUN.az], [TUN.bx, TUN.bz]], 5, '#f6b73c'); c.setLineDash([]);
   }
   function drawBase() {

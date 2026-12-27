@@ -296,6 +296,8 @@ function buildRoadNetwork() {
   occupancy.fill([[84, -152], [118, -152], [120, -108], [101, -88], [82, -108]]);
   occupancy.fill([[90, 402], [150, 402], [152, 432], [88, 430]]);
 
+  // Panjara bilan o'ralgan hududlarning yeri: sahn, maysa va yo'laklar shuning ustiga tushadi
+  const yard = new FlatLayer(2.6); for (const F of CITY_CONFIG.fences) yard.poly(fenceRing(F));
   // Amir Temur bog'i oldidagi favvora maydoni va Xalq Banki yonidagi maysa (Yandex xaritasidagi shaklda)
   plaza.poly(temurPlaza);
   park.poly([[-253.6, -411], [-249.4, -409.6], [-244.6, -404.3], [-239.5, -399.9], [-233.6, -394.6], [-229, -385], [-231.5, -380], [-252, -384.5], [-253.6, -388]]);
@@ -353,6 +355,7 @@ function buildRoadNetwork() {
   });
 
   soil.addTo(-20, '#cbb994', T.soil);
+  yard.addTo(-19.5, '#86a350', T.grass);
   plaza.addTo(-19, '#d9d0bf', T.pave);
   park.addTo(-18, '#86a350', T.grass);
   lawn.addTo(-17, '#7fa04c', T.grass);
@@ -369,7 +372,7 @@ function buildRoadNetwork() {
   curb.addTo(-12, '#e9e6dc', null, 330);
   road.addTo(-11, '#5d6064', T.asphalt);
   paint.addTo(-10, '#f3f1e8', null, 330);
-  for (const [l, k] of [[plaza, 3], [park, 2], [lawn, 1], [pitch, 3], [rail, 3], [walk, 3], [path, 3], [gisht, 3], [tosh, 3], [terra, 3], [gilam, 3], [beds, 1], [gravel, 3], [prom, 3], [curb, 3], [road, 3]]) meadow.paint(l, k);
+  for (const [l, k] of [[yard, 2], [plaza, 3], [park, 2], [lawn, 1], [pitch, 3], [rail, 3], [walk, 3], [path, 3], [gisht, 3], [tosh, 3], [terra, 3], [gilam, 3], [beds, 1], [gravel, 3], [prom, 3], [curb, 3], [road, 3]]) meadow.paint(l, k);
   return T;
 }
 

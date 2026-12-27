@@ -35,6 +35,9 @@ const unpack = (arr, from = 0) => {          // [x*10,z*10,…] → [[x,z],…]
   return out;
 };
 
+/* Panjarali hududning yopiq chegarasi */
+const fenceRing = F => F.runs.flatMap((r, i) => [...r, ...F.joins[i]]);
+
 const canvasOf = (w, h = w) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d', { willReadFrequently: true }); return c; };
 /* Tekstura oddiy piksel massividan yuklanadi: videokarta to'xtab qayta yonsa, brauzer canvas'larni
    tozalab yuboradi, massiv esa qoladi va tekstura o'zi tiklanadi */

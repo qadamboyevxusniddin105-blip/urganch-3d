@@ -424,6 +424,20 @@ const CITY_CONFIG = {
     damas: { name: 'Damas', accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, glow: .12, seat: { x: .33, y: .72, z: .36 }, door: { hinge: [.665, 1.215], angle: 64, stand: [1.22, -.16], gap: [.98, .36], grip: [.71, 1.05, .25] }, icon: '#dfe8ec' },
   },
 
+  /* Panjara bilan o'ralgan hududlar (dunyo birligida, bir yo'nalishda). runs — panjara bo'laklari, joins[i] — i-bo'lakdan keyingisigacha
+     bino yoki darvoza turgan joy: u yerda panjara yo'q, hudud chegarasi shu nuqtalardan o'tadi. Yo'l kesgan joyni 20g-panjara o'zi ochadi */
+  fences: [
+    { id: 'temur', style: 'temur', runs: [
+      [[-251.1, -424.1], [-250.1, -428.4], [-248.3, -433], [-246.7, -437.3], [-301.1, -468.2], [-318.9, -478.5], [-333, -487.2], [-366.3, -505.3], [-409.3, -528.7], [-422.4, -505.6], [-456.6, -444.9], [-462.6, -434.3], [-472.2, -417.3], [-452.9, -404.5], [-431.1, -391.3], [-417.7, -377.8], [-389.1, -347.4], [-374.6, -331.3], [-368, -325.3], [-366.3, -323.3], [-349.3, -317.5], [-326, -308.2], [-319.3, -310.6], [-297.7, -301.7]],
+      [[-267.6, -333.9], [-264.9, -338.2], [-266, -343.9], [-260.5, -365.3], [-255.7, -383.4], [-243.4, -381.05], [-244, -385.6], [-240.8, -392.5], [-239.6, -396.5], [-240, -399.7]]],
+      joins: [[[-277.4, -338.9]], [[-245, -403.7], [-248.5, -407.3], [-251.9, -412.5], [-252.2, -419]]] },
+    { id: 'urdu', style: 'urdu', runs: [
+      [[-690.87, -378.76], [-696.7, -362.7], [-698, -358.6], [-700, -352.1], [-707.8, -321.9], [-709.2, -306.8], [-709.3, -292.3], [-707.7, -281.5], [-704, -264.6], [-664.8, -253.7], [-663.5, -259.8], [-638.3, -253.3], [-637.6, -256.1]],
+      [[-633.3, -273], [-627.4, -291.4], [-622.1, -289.9], [-621.9, -296.5], [-612.1, -329], [-611.5, -334.4], [-604.8, -337.1], [-564.7, -361.2], [-569.9, -378.9], [-557.5, -401.2], [-609.6, -430.9]],
+      [[-614.8, -426.4], [-619.7, -420.9], [-631.1, -425], [-671.9, -439.5], [-688.73, -386.38]]],
+      joins: [[], [], []] },
+  ],
+
   /* Harakat. Massivlar yo'l turi bo'yicha (roadClasses tartibida). speed — m/s, *Weight — qayerda ko'proq bo'lishi.
      Kuzov metrda: df/dr — old va orqa yuz qavariqligi, edge — [z, balandlik] oyna osti chizig'i, cab — salon (zA/zC oyna tagi, z0/z1 tepasi,
      wr tom yarim eni, bF/bR oyna qavariqligi), win — yon oynalar (0 old ustun, 1 orqa ustun), drive — o'yinchi haydaganda [tezlanish, eng yuqori tezlik, ushlash], rim — [spitsa soni, juftlik, rang], ax — g'ildirak o'qlari.
@@ -502,6 +516,9 @@ const unpack = (arr, from = 0) => {          // [x*10,z*10,…] → [[x,z],…]
   for (let i = from; i < arr.length; i += 2) out.push([arr[i] / 10, arr[i + 1] / 10]);
   return out;
 };
+
+/* Panjarali hududning yopiq chegarasi */
+const fenceRing = F => F.runs.flatMap((r, i) => [...r, ...F.joins[i]]);
 
 const canvasOf = (w, h = w) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d', { willReadFrequently: true }); return c; };
 /* Tekstura oddiy piksel massividan yuklanadi: videokarta to'xtab qayta yonsa, brauzer canvas'larni
@@ -1416,6 +1433,8 @@ function buildRoadNetwork() {
   occupancy.fill([[84, -152], [118, -152], [120, -108], [101, -88], [82, -108]]);
   occupancy.fill([[90, 402], [150, 402], [152, 432], [88, 430]]);
 
+  // Panjara bilan o'ralgan hududlarning yeri: sahn, maysa va yo'laklar shuning ustiga tushadi
+  const yard = new FlatLayer(2.6); for (const F of CITY_CONFIG.fences) yard.poly(fenceRing(F));
   // Amir Temur bog'i oldidagi favvora maydoni va Xalq Banki yonidagi maysa (Yandex xaritasidagi shaklda)
   plaza.poly(temurPlaza);
   park.poly([[-253.6, -411], [-249.4, -409.6], [-244.6, -404.3], [-239.5, -399.9], [-233.6, -394.6], [-229, -385], [-231.5, -380], [-252, -384.5], [-253.6, -388]]);
@@ -1473,6 +1492,7 @@ function buildRoadNetwork() {
   });
 
   soil.addTo(-20, '#cbb994', T.soil);
+  yard.addTo(-19.5, '#86a350', T.grass);
   plaza.addTo(-19, '#d9d0bf', T.pave);
   park.addTo(-18, '#86a350', T.grass);
   lawn.addTo(-17, '#7fa04c', T.grass);
@@ -1489,7 +1509,7 @@ function buildRoadNetwork() {
   curb.addTo(-12, '#e9e6dc', null, 330);
   road.addTo(-11, '#5d6064', T.asphalt);
   paint.addTo(-10, '#f3f1e8', null, 330);
-  for (const [l, k] of [[plaza, 3], [park, 2], [lawn, 1], [pitch, 3], [rail, 3], [walk, 3], [path, 3], [gisht, 3], [tosh, 3], [terra, 3], [gilam, 3], [beds, 1], [gravel, 3], [prom, 3], [curb, 3], [road, 3]]) meadow.paint(l, k);
+  for (const [l, k] of [[yard, 2], [plaza, 3], [park, 2], [lawn, 1], [pitch, 3], [rail, 3], [walk, 3], [path, 3], [gisht, 3], [tosh, 3], [terra, 3], [gilam, 3], [beds, 1], [gravel, 3], [prom, 3], [curb, 3], [road, 3]]) meadow.paint(l, k);
   return T;
 }
 
@@ -1822,7 +1842,7 @@ function buildBlocks() {
 }
 function raiseBlocks(r0, r1, p0, p1) {
   // UrDU hududidagi korpuslar: do'kon va koshin naqshi chiqmasin (06-nusxalar dagi fasad shaderi seed > .55 da qo'shadi)
-  const r = MAP.rects, campus = front('urdu', [[-352, -76], [62, -76], [62, -110], [135, -110], [135, 45], [-352, 45]]), plain = (x, z) => r0 && insideRing(campus, x, z) ? .5 : 1;
+  const r = MAP.rects, campus = fenceRing(CITY_CONFIG.fences.find(F => F.id === 'urdu')), plain = (x, z) => r0 && insideRing(campus, x, z) ? .5 : 1;
   for (let i = r0; i < r1; i += 7) {
     const x = r[i] / 10, z = r[i + 1] / 10, w = r[i + 2] / 10, d = r[i + 3] / 10, rot = r[i + 4] * DEG;
     if (CITY_CONFIG.custom.some(q => Math.hypot(q[0] - x, q[1] - z) < .5)) { rng(); rng(); rng(); }     // tasodifiy sonlar tartibi buzilmasin, shahar o'zgarmaydi
@@ -1913,7 +1933,7 @@ const XOR = (() => {
 const temurPlaza = [[-246.6, -435.7], [-242.1, -434.6], [-218.2, -421.8], [-219.6, -415.9], [-222.8, -410.5], [-225.7, -402.4], [-227.6, -396.9], [-233.6, -394.6], [-239.5, -399.9], [-244.6, -404.3], [-249.4, -409.6], [-253, -414.8], [-253.4, -420.2], [-251.0, -427.3]];
 /* Tasodifiy daraxt tushmaydigan joylar: alohida bezatilgan */
 const stripOf = (pts, w) => { const l = [], r = []; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / L * w, z = (b[0] - a[0]) / L * w; l.push([p[0] + x, p[1] + z]); r.unshift([p[0] - x, p[1] - z]); }); return [...l, ...r]; };
-const clearings = [OTP.ring(OTP.z0 - 3, OTP.z1 + 5, 4.9), stripOf(LANES.find(r => r.of && r.cls === 3 && r.pts.length > 5).pts, 2.2), ...OTP_WALLS.map(w => stripOf(w.pts, 1.2)), [[-374, 427], [-343, 429.5], [-338, 427], [-329, 429], [-342, 441], [-374, 441]], ...CITY_CONFIG.signals.map(q => round(q.x, q.z, q.clear ?? q.r + 6, 24)), ...SIGNALS.flatMap(J => J.arms.map(({ r, at, s }) => stripOf([0, (s + 8) / 2, s + 8].map(d => [at(d).x, at(d).z]), (r.w / 2 + 3.4) * M))), [[46, -138], [56, -138], [68, -120], [80, -118], [80, -103], [77, -99], [72, -87], [51, -87], [46, -95]], SQ.sector(0, 67, -96, 96, 40), ...[[-68, 64, -116, 3], [-92, -66, -84, 0]].map(([a, b, c, d]) => [SQ.toWorld(a, c), SQ.toWorld(b, c), SQ.toWorld(b, d), SQ.toWorld(a, d)]), round(CITY_CONFIG.square.dome.x, CITY_CONFIG.square.dome.z, (CITY_CONFIG.square.dome.r + 6) * M, 32), temurPlaza, round(-253, -415.5, 9), round(-266, -431, 5), round(-264.2, -423.4, 3.4), round(-259, -424, 4.4), round(-315, -377.5, 7),
+const clearings = [...CITY_CONFIG.fences.flatMap(F => F.runs.map(r => stripOf(r, 1.1 * M))), OTP.ring(OTP.z0 - 3, OTP.z1 + 5, 4.9), stripOf(LANES.find(r => r.of && r.cls === 3 && r.pts.length > 5).pts, 2.2), ...OTP_WALLS.map(w => stripOf(w.pts, 1.2)), [[-374, 427], [-343, 429.5], [-338, 427], [-329, 429], [-342, 441], [-374, 441]], ...CITY_CONFIG.signals.map(q => round(q.x, q.z, q.clear ?? q.r + 6, 24)), ...SIGNALS.flatMap(J => J.arms.map(({ r, at, s }) => stripOf([0, (s + 8) / 2, s + 8].map(d => [at(d).x, at(d).z]), (r.w / 2 + 3.4) * M))), [[46, -138], [56, -138], [68, -120], [80, -118], [80, -103], [77, -99], [72, -87], [51, -87], [46, -95]], SQ.sector(0, 67, -96, 96, 40), ...[[-68, 64, -116, 3], [-92, -66, -84, 0]].map(([a, b, c, d]) => [SQ.toWorld(a, c), SQ.toWorld(b, c), SQ.toWorld(b, d), SQ.toWorld(a, d)]), round(CITY_CONFIG.square.dome.x, CITY_CONFIG.square.dome.z, (CITY_CONFIG.square.dome.r + 6) * M, 32), temurPlaza, round(-253, -415.5, 9), round(-266, -431, 5), round(-264.2, -423.4, 3.4), round(-259, -424, 4.4), round(-315, -377.5, 7),
   round(57.2, 23.9, 7, 16), front('avesto', [[-19, 0], [19, 0], [19, 50], [-19, 50]]), front('avesto', [[-13, -62], [13, -62], [13, 0], [-13, 0]]), front('tomaris', [[-37, -37], [37, -37], [37, 63], [-37, 63]]),
   front('ranch', [[-62, -64], [61, -64], [61, 54], [-62, 54]]), front('ranch', [[-46, -92], [13, -92], [13, -64], [-46, -64]]),
   front('itpark', [[-50, -25], [-28.7, -2], [28.5, -2], [48, -28], [61, -20], [4.3, 47], [-63, -20]]), round(130.3, 128.4, 14, 20), round(200.1, 127.1, 10.2, 20), front('mbog', [[-15, -30], [13.6, -30], [10.4, -172], [-18, -172]]), front('mbog', [[-25, 5], [25, 5], [25, 48], [-25, 48]]),
@@ -5298,10 +5318,7 @@ function buildUrdu() {
       // Belgi: ochiq kitob
       for (const [col, o] of layers.slice(1)) { c.fillStyle = col; const k = o * w / 4096, p = (...q) => { c.beginPath(); q.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](X(a) - k, Y(b) + k)); c.closePath(); c.fill(); }; p([-9.4, 5.72], [-8.05, 5.86], [-8.05, 5.98], [-9.4, 5.84]); p([-9.4, 5.92], [-9, 5.97], [-9, 6.42], [-9.4, 6.32]); p([-8.92, 5.98], [-8.52, 6.04], [-8.52, 6.64], [-8.92, 6.5]); p([-8.44, 6.05], [-8.05, 6.1], [-8.05, 6.89], [-8.44, 6.72]); }
     }, low ? 2048 : 4096);
-    for (const q of [[-9.2, -7.4], [9.2, -7.4], [-13.4, 1], [13.4, 1]]) lamp(g, ...q); for (const [x, z] of [[-10.6, -6], [10.6, -6], [-12.4, -3], [12.4, -3]]) bush(g, 'archa', x, z, 1.7, 5.2, '#4a6b36');
-    // Ikki yonidagi panjara devor
-    const f = new Sheet(), kf = wallKit(g, f, cell); for (const q of [-1, 1]) for (let i = 0; i < 9; i++) { const a = q * (E + i * 3), b = a + q * 3, [x0, x1] = a < b ? [a, b] : [b, a]; if (onAsphalt(...g.world(b, 0), .6 * M)) break; kf.bx('#d9dcdb', b - .16, b + .16, 0, 2, -.16, .16); kf.box('S', x0, x1, 0, .45, -.1, .1); kf.bx('#dfe3e4', x0, x1, .4, .5, -.12, .12); for (const y of [.75, 1.72]) kf.bx('#41525a', x0, x1, y, y + .05, -.03, .03); for (let j = 1; j < (low ? 7 : 13); j++) { const x = lerp(x0, x1, j / (low ? 7 : 13)); kf.bx('#41525a', x - .016, x + .016, .5, 1.86, -.016, .016); } kf.thin(x0, x1, -.12, .12, 2); }
-    f.mesh(g, mat()); }
+    for (const q of [[-9.2, -7.4], [9.2, -7.4], [-13.4, 1], [13.4, 1]]) lamp(g, ...q); for (const [x, z] of [[-10.6, -6], [10.6, -6], [-12.4, -3], [12.4, -3]]) bush(g, 'archa', x, z, 1.7, 5.2, '#4a6b36'); }
 }
 /* ════════════════════════════════════════════════════════════════════
    8l. Darital savdo markazi va yonidagi EVOS — uchta surat va xaritadagi iz bo'yicha
@@ -5573,6 +5590,90 @@ function buildUrduYangi() {
 
   S.mesh(s, new THREE.MeshLambertMaterial({ map, vertexColors: true, color: new THREE.Color(1.12, 1.12, 1.12), side: THREE.DoubleSide, emissive: '#747982', emissiveIntensity: .34 }));
   gl.mesh(s, glossy({ roughness: .12, metalness: .1, side: THREE.DoubleSide, emissive: '#0a3c86', emissiveIntensity: .35, map: cellTexture(256, 256, 4.32, 6.3, (g, w, h) => { const r = makeRng(107); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = r() * 26; g.fillStyle = `rgb(${14 + k},${84 + k},${186 + k})`; g.fillRect(i * w / 4, j * h / 4, w / 4, h / 4); g.fillStyle = 'rgba(190,220,250,.12)'; g.fillRect(i * w / 4, j * h / 4, w / 4, h / 10); } g.fillStyle = '#12202f'; for (let i = 0; i < 4; i++) { g.fillRect(i * w / 4, 0, 5, h); g.fillRect(0, i * h / 4, w, 3.6); } }) }, .15));
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   8k. Panjara — Amir Temur bog'i va UrDU hududini o'rab turadi.
+   Chizig'i CITY_CONFIG.fences da (dunyo birligida). Yo'l yoki yo'lak kesib o'tgan joyda
+   o'zi uziladi: ikki ustun va ichkariga ochilgan tabaqalar qoladi. Qolgan o'lchamlar metrda
+   ════════════════════════════════════════════════════════════════════ */
+const FENCE_STYLES = {
+  // Bog' darvozasidagi kabi: qizg'ish tosh ustun, uchi nayzali qora temir
+  temur: {
+    step: 4.8, h: 2.55, plinth: .4, wide: .34, cell: [2.4, 2.2], stone: '#a5775f', cap: '#8a604c', base: '#96705c', post: .56, top: 2.7, gate: .86, gateTop: 3.3, lamp: true,
+    draw(g, w, h) {
+      const u = w / 2.4, Y = y => h - y * u; g.fillStyle = '#16181b';
+      for (let i = 0; i < 16; i++) { const x = (i + .5) * .15 * u, t = i % 2 ? 2.1 : 1.98; g.fillRect(x - .016 * u, Y(t - .12), .032 * u, h); g.beginPath(); g.moveTo(x - .036 * u, Y(t - .12)); g.lineTo(x, Y(t)); g.lineTo(x + .036 * u, Y(t - .12)); g.fill(); }
+      for (const y of [.1, 1.42, 1.72]) g.fillRect(0, Y(y + .05), w, .05 * u);
+      g.strokeStyle = '#16181b'; g.lineWidth = .026 * u; for (let i = 0; i < 8; i++) { g.beginPath(); g.arc((i + .5) * .3 * u, Y(1.595), .1 * u, 0, 7); g.stroke(); }
+    },
+  },
+  // Universitet darvozasi yonidagi kabi: oq ustun, oq poydevor, to'q kulrang tik simlar
+  urdu: {
+    step: 3, h: 1.9, plinth: .48, wide: .2, cell: [1.5, 1.42], stone: '#d9dcdb', cap: '#c3c8c9', base: '#dfe3e4', post: .32, top: 2, gate: .5, gateTop: 2.6, lamp: false,
+    draw(g, w, h) { const u = w / 1.5, Y = y => h - y * u; g.fillStyle = '#41525a'; for (let i = 0; i < 12; i++) g.fillRect((i + .5) * .125 * u - .015 * u, Y(1.4), .03 * u, h); for (const y of [.24, 1.21]) g.fillRect(0, Y(y + .06), w, .06 * u); },
+  },
+};
+
+/* Panjaraning yopiq bo'laklari [x0, z0, x1, z1]: navigator ular orqali yo'l ko'rsatmaydi */
+const fenceWalls = [];
+const fenced = (x0, z0, x1, z1) => fenceWalls.some(([a, b, c, d]) => {
+  if (Math.max(a, c) < Math.min(x0, x1) || Math.min(a, c) > Math.max(x0, x1) || Math.max(b, d) < Math.min(z0, z1) || Math.min(b, d) > Math.max(z0, z1)) return false;
+  const s = (x, z) => (c - a) * (z - b) - (d - b) * (x - a) > 0, t = (x, z) => (x1 - x0) * (z - z0) - (z1 - z0) * (x - x0) > 0; return s(x0, z0) !== s(x1, z1) && t(a, b) !== t(c, d);
+});
+
+function buildPanjara() {
+  const low = quality.tex < 1, C = 60, FAR = low ? 260 : 380;
+  const cars = ROADS.filter(r => r.cls < 6), feet = ROADS.filter(r => r.cls === 6 || r.cls === 7);
+  for (const F of CITY_CONFIG.fences) {
+    const S = FENCE_STYLES[F.style], [cw, ch] = S.cell, ring = fenceRing(F), bits = new Map();
+    const iron = new THREE.MeshLambertMaterial({ map: cellTexture(low ? 128 : 256, Math.round((low ? 128 : 256) * ch / cw), cw, ch, S.draw), transparent: true, alphaTest: .06, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide, emissive: S.lamp ? '#000000' : '#2b353a' });
+    const stone = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const bit = (x, z) => { const i = Math.floor(x / C), j = Math.floor(z / C), k = i + ',' + j; let b = bits.get(k); if (!b) bits.set(k, b = { s: new Site((i + .5) * C, (j + .5) * C, 0), net: new Sheet(), solid: new Sheet(), x: (i + .5) * C, z: (j + .5) * C }); return b; };
+    const loc = (b, [x, z]) => [(x - b.x) / M, (z - b.z) / M];
+    /* Ustun: u — panjara yo'nalishi, w — yarim eni */
+    const post = (p, u, w, y1, cap, big) => {
+      const b = bit(...p), [x, z] = loc(b, p), P = (a, c, y, e = w) => [x + (u[0] * a - u[1] * c) * e, y, z + (u[1] * a + u[0] * c) * e], O = [0, 0], Q = b.solid, ends = [[1, -1], [1, 1], [-1, 1], [-1, -1]];
+      const tube = (e, a, c, col) => { Q.color(col); ends.forEach((q, i) => { const n = ends[(i + 3) % 4]; Q.quad(P(...q, a, e), P(...n, a, e), P(...n, c, e), P(...q, c, e), O, O, O, O); }); };
+      const lid = (e, y, col) => { Q.color(col).quad(P(-1, 1, y, e), P(1, 1, y, e), P(1, -1, y, e), P(-1, -1, y, e), O, O, O, O); };
+      tube(w, 0, y1, S.stone); tube(w + .07, y1, y1 + .12, cap); lid(w + .07, y1 + .12, cap); if (big) { tube(w * .62, y1 + .12, y1 + .24, S.stone); lid(w * .62, y1 + .24, S.stone); if (S.lamp) b.s.put('ball', x, y1 + .46, z, .46, .46, .46, '#f7f7f1', { mat: 'glow', shadow: false }); }
+    };
+    const net = (p, q, y0, u1) => { const b = bit((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), A = loc(b, p), B = loc(b, q); b.net.quad([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y0 + ch, B[1]], [A[0], y0 + ch, A[1]], [0, 0], [u1, 0], [u1, ch], [0, ch]); };
+    const base = (p, q, u) => { const b = bit((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), A = loc(b, p), B = loc(b, q), n = [-u[1] * S.wide / 2, u[0] * S.wide / 2], O = [0, 0], y = S.plinth, k = (P, s, h) => [P[0] + n[0] * s, h, P[1] + n[1] * s]; b.solid.color(S.base).to(n[0], 0, n[1]).quad(k(A, 1, 0), k(B, 1, 0), k(B, 1, y), k(A, 1, y), O, O, O, O).to(-n[0], 0, -n[1]).quad(k(A, -1, 0), k(B, -1, 0), k(B, -1, y), k(A, -1, y), O, O, O, O).to(0, 1, 0).quad(k(A, 1, y), k(B, 1, y), k(B, -1, y), k(A, -1, y), O, O, O, O).to(); };
+
+    for (const run of F.runs) {
+      const at = [0]; for (let i = 1; i < run.length; i++) at.push(at[i - 1] + Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]));
+      const total = at.at(-1), leg = s => { let i = 0; while (i < run.length - 2 && s > at[i + 1]) i++; return i; }, dir = i => { const l = at[i + 1] - at[i]; return [(run[i + 1][0] - run[i][0]) / l, (run[i + 1][1] - run[i][1]) / l]; };
+      const point = (s, i = leg(s)) => { const u = dir(i); return [run[i][0] + u[0] * (s - at[i]), run[i][1] + u[1] * (s - at[i])]; };
+      // Ochiq joylar: panjara chizig'ini kesgan yo'l va yo'laklar
+      const gaps = []; for (const [list, half] of [[cars, r => r.w / 2 + (r.type.sw ? r.type.sw + .9 : .8)], [feet, () => 2.05]]) for (const r of list) for (let k = 0; k < r.pts.length - 1; k++) for (let i = 0; i < run.length - 1; i++) {
+        const [a, b] = [run[i], run[i + 1]], [c, d] = [r.pts[k], r.pts[k + 1]], ex = b[0] - a[0], ez = b[1] - a[1], fx = d[0] - c[0], fz = d[1] - c[1], D = ex * fz - ez * fx; if (Math.abs(D) < 1e-6) continue;
+        const t = ((c[0] - a[0]) * fz - (c[1] - a[1]) * fx) / D, w = ((c[0] - a[0]) * ez - (c[1] - a[1]) * ex) / D; if (t < 0 || t > 1 || w < 0 || w > 1) continue;
+        const s = at[i] + t * (at[i + 1] - at[i]), h = half(r) * M / Math.max(.5, Math.abs(D) / Math.hypot(ex, ez) / Math.hypot(fx, fz)); gaps.push([s - h, s + h]);
+      }
+      gaps.sort((a, b) => a[0] - b[0]); const cuts = []; for (const g of gaps) { const l = cuts.at(-1); if (l && g[0] < l[1] + 2.4 * M) l[1] = Math.max(l[1], g[1]); else cuts.push([...g]); }
+      // Darvozalar
+      for (const [a, b] of cuts) {
+        const A = point(Math.max(0, a)), B = point(Math.min(total, b)), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], q = insideRing(ring, (A[0] + B[0]) / 2 - u[1] * 1.2, (A[1] + B[1]) / 2 + u[0] * 1.2) ? 1 : -1, n = [-u[1] * q, u[0] * q];
+        for (const [P, s] of [[A, 1], [B, -1]]) { post(P, u, S.gate / 2, S.gateTop, S.cap, true); addCollider(...P, S.gate * M, S.gate * M, -Math.atan2(u[1], u[0]), -.1, S.gateTop * M, 'thin'); const w = Math.min(l / 2 - .1, 3 * M), e = (S.gate / 2) * M, p = [P[0] + n[0] * e, P[1] + n[1] * e]; net(p, [p[0] + n[0] * w - u[0] * s * w * .12, p[1] + n[1] * w - u[1] * s * w * .12], .12, Math.max(1, Math.round(w / M / cw)) * cw); }
+      }
+      // To'g'ri bo'laklar: burchak va darvoza orasida
+      let from = 0; for (const [a, b] of [...cuts, [total, total]]) {
+        for (let i = 0; i < run.length - 1; i++) {
+          const s0 = Math.max(from, at[i]), s1 = Math.min(a, at[i + 1]); if (s1 - s0 < .25 * M) continue;
+          const u = dir(i), n = Math.max(1, Math.round((s1 - s0) / M / S.step)), P = k => point(s0 + (s1 - s0) * k / n, i), rot = -Math.atan2(u[1], u[0]), W = (s1 - s0) / n;
+          for (let k = 0; k < n; k++) { net(P(k), P(k + 1), S.plinth - .04, Math.max(1, Math.round(W / M / cw)) * cw); if (k || i && s0 === at[i] || !i && !from) post(P(k), u, S.post / 2, S.top, S.cap); }
+          fenceWalls.push([...P(0), ...P(n)]);
+          if (s1 === total) post(P(n), u, S.post / 2, S.top, S.cap);
+          for (let k = 0; k < n; k += 5) { const e = Math.min(n, k + 5), A = P(k), B = P(e); base(A, B, u); addCollider((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, W * (e - k), S.wide * M, rot, -.1, S.h * M, 'thin'); }
+        }
+        from = b;
+      }
+    }
+    for (const b of bits.values()) for (const [sheet, mat, name] of [[b.solid, stone, 'panjara-ustun'], [b.net, iron, 'panjara']]) {
+      if (!sheet.p.length) continue; const m = sheet.mesh(b.s, mat); m.name = name; m.castShadow = sheet === b.solid; m.matrixAutoUpdate = false; m.updateMatrix(); m.geometry.computeBoundingSphere(); cullables.push({ mesh: m, x: b.x, z: b.z, far: FAR });
+    }
+  }
 }
 /* ════════════════════════════════════════════════════════════════════
    13b. trafficAI — haydovchili mashinalar va piyodalar
@@ -6665,6 +6766,7 @@ const metres = u => { const m = u / M; return m >= 995 ? (m / 1000).toFixed(1).r
 const nav = (() => {
   const N = CITY_CONFIG.nav, COLOR = N.color, me = () => (driving ? car : player);
   let graph = null, goal = null, path = null, at = 0, lost = 0, wait = 0, mode = false, step = null, version = 0;
+  const seat = {};
 
   /* ── Graf: yopiq (ichida to'siq bor) va shahar bilan bog'lanmagan yo'llar chiqarib tashlanadi ── */
   function prepare() {
@@ -6691,9 +6793,9 @@ const nav = (() => {
   const side = l => (l.high ? (OTP.wall + OTP.edge) / 2 - .12 : l.car && l.cls < 4 ? l.w / 2 + Math.max(l.sw, 1) * .5 : 0) * M;
   const footLine = (l, d, k = l.foot[d]) => { const o = side(l) * k; return traffic.shifted(l, d, o, o ? Math.min(l.len * .3, (d > 0 ? l.a : l.b).prad) : 0, o ? Math.min(l.len * .3, (d > 0 ? l.b : l.a).prad) : 0); };
   /* Eng yaqin yo'l: orada bino yoki suv bo'lmagani afzal. yaw berilsa, mashina qarab turgan yo'nalishdagisi yaxshiroq */
-  function nearest(list, x, z, yaw, y) {           // y berilsa, ko'prik usti va tagi ajratiladi: deck — oyoq ostidagi ko'prik balandligi yoki 0
+  function nearest(list, x, z, yaw, y, wide) {           // y berilsa, ko'prik usti va tagi ajratiladi: deck — oyoq ostidagi ko'prik balandligi yoki 0
     const over = y === undefined ? null : OTP.at(x, z), deck = y === undefined ? null : over && y > over.h - .9 * M ? Math.max(over.h, .01) : 0;
-    const top = []; let limit = 1e9;
+    const top = [], most = wide ? 60 : 7; let limit = 1e9;
     for (const l of list) {
       let best = limit, hit = null;
       for (let i = 1; i < l.pts.length; i++) {
@@ -6703,9 +6805,11 @@ const nav = (() => {
         if (deck !== null && (l.high ? !deck && OTP.h(pz) > .35 : deck > .35)) d += 9;
         if (d < best) { best = d; hit = { l, x: px, z: pz, d }; }
       }
-      if (hit) { top.push(hit); top.sort((a, b) => a.d - b.d); if (top.length > 7) top.pop(); limit = Math.min(top[0].d * 1.6 + 6, top.length > 6 ? top[6].d : 1e9); }
+      if (hit) { top.push(hit); top.sort((a, b) => a.d - b.d); if (top.length > most) top.pop(); limit = Math.min(wide ? top[0].d + 80 : top[0].d * 1.6 + 6, top.length >= most ? top[most - 1].d : 1e9); }
     }
-    for (const h of top) h.wall = h.d > .3 && walled(h.x, h.z, x, z); return top.find(h => !h.wall && h.d < top[0].d * 1.6 + 6) ?? top[0];
+    const near = top.filter(h => !fenced(h.x, h.z, x, z));      // panjara ortidagi yo'l to'g'ri kelmaydi: kerak bo'lsa uzoqroqdan qidiriladi
+    if (!near.length) { if (!wide) return nearest(list, x, z, yaw, y, true); top[0].wall = true; return top[0]; }
+    for (const h of near) h.wall = h.d > .3 && walled(h.x, h.z, x, z); return near.find(h => !h.wall && (wide || h.d < top[0].d * 1.6 + 6)) ?? near[0];
   }
   function walled(x0, z0, x1, z1) { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .5), sea = !graph.wet(x0, z0); for (let i = 1; i < n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, i / n); if (solidAt(x, .45, z) || sea && i % 3 === 0 && graph.wet(x, z)) return true; } return solidAt(x1, .45, z1); }
   const project = (t, x, z, from = 0, to = 1e9) => {      // izdagi eng yaqin nuqta: [masofa, s]
@@ -6774,7 +6878,7 @@ const nav = (() => {
     let parts = []; if (end.direct) parts = [cut(end.direct[0].t, end.direct[0].s, end.direct[1].s)];
     else { parts.unshift(cut(end.e.t, 0, end.e.s)); for (let n = end.n, i = 0; n && i < 4000; i++) { const p = prev[n.id]; parts.unshift(p.first ? cut(p.first.t, p.first.s, p.first.t.len) : whole(line(p.l, p.d))); n = p.from; } }
     const pts = []; for (const q of parts.flat()) if (!pts.length || Math.hypot(q[0] - pts.at(-1)[0], q[1] - pts.at(-1)[1]) > .03) pts.push(q); 
-    for (let k = 0; k < 3; k++) for (let i = 1; i < pts.length - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], u = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]); if (Math.min(u, v) < 3 && ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (u * v || 1) < -.1) pts.splice(i--, 1); }
+    for (let k = 0; k < 3; k++) for (let i = 1; i < pts.length - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], u = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]); if (Math.min(u, v) < 3 && ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (u * v || 1) < -.1 && !fenced(...a, ...c)) pts.splice(i--, 1); }
     if (pts.length < 2) pts.push([pts[0][0] + .05, pts[0][1]]);
     return { t: track(pts), steps: [], leg: Math.hypot(G.x - pts.at(-1)[0], G.z - pts.at(-1)[1]), wall: !!B.wall };
   }
@@ -6826,8 +6930,8 @@ const nav = (() => {
       if (!goal) return; const o = me(), x = o.pos.x, z = o.pos.z, far = Math.hypot(goal.x - x, goal.z - z); wait -= dt;
       if (mode !== driving) route();
       if (path) {
-        const [d, s] = project(path.t, x, z, at - 3, at + 14); if (d < N.off[driving ? 0 : 1]) at = Math.max(at - 6, s);
-        lost = d > N.off[driving ? 0 : 1] || driving && car.vf > 2 && s < at - .5 ? lost + dt : 0; const start = at < .5 && d > 3;      // yo'l boshiga yetguncha qayta tuzilmaydi
+        const off = N.off[driving ? 0 : 1], [d, s] = project(path.t, x, z, at - 3, at + 14), spot = p => (traffic.onTrack(path.t, p, seat), seat), behind = p => fenced(x, z, spot(p).x, spot(p).z), cut = behind(s); if (d < off && !cut) at = Math.max(at - 6, s);
+        lost = d > off || cut && (behind(at) || Math.hypot(spot(at).x - x, spot(at).z - z) > 4) || driving && car.vf > 2 && s < at - .5 ? lost + dt : 0; const start = at < .5 && d > 3;      // yo'l boshiga yetguncha qayta tuzilmaydi
         if (lost > (start ? 4 : .9) && wait < 0) route();
       }
       const T = path?.t, rest = T ? T.len - at : far, leg = path?.leg ?? 0;
@@ -7158,6 +7262,7 @@ const hud = (() => {
     const span = pts => { const b = [1e9, 1e9, -1e9, -1e9]; for (const [x, z] of pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], z); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], z); } return b; };
     const fill = (rings, k) => { if (out(span(rings[0]))) return; c.fillStyle = k; c.beginPath(); rings.forEach(r => { trace(r); c.closePath(); }); c.fill('evenodd'); };
     const line = (pts, w, k) => { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); trace(pts); c.stroke(); }, road = (r, w, k) => { if (!out(r.box ??= span(r.pts))) line(r.pts, w, k); };
+    for (const F of CITY_CONFIG.fences) fill([fenceRing(F)], F.id === 'temur' ? '#3d7350' : '#2c5a50');
     for (const p of MAP.greens) fill([unpack(p, 1)], p[0] === 2 ? '#3f7d5c' : '#3d7350');
     for (const w of MAP.water) fill(w.slice(1).map(r => unpack(r)), '#3aa6cf');
     for (const r of ROADS) if (r.type.path) road(r, .7, '#5e7f77');
@@ -7170,6 +7275,7 @@ const hud = (() => {
     for (let k = 5; k >= 0; k--) for (const r of ROADS) if (r.cls === k) road(r, r.type.mw, r.type.mini);
     for (const b of BRIDGES) line([-1, 1].map(q => [b.x + b.s * b.e * q * M, b.z + b.c * b.e * q * M]), 2.4, '#eef2f0');
     { const P = []; for (let i = 0; i <= 26; i++) P.push(OTP.axisAt(lerp(OTP.z0, OTP.z1, i / 26))); c.lineCap = 'butt'; line(P, 6.4, '#eef2f0'); line(P, 4.9, CITY_CONFIG.roadClasses[1].mini); c.lineCap = 'round'; }
+    for (const F of CITY_CONFIG.fences) for (const r of F.runs) line(r, 1, '#b9d8c4');
     c.setLineDash([3, 3]); line([[TUN.ax, TUN.az], [TUN.bx, TUN.bz]], 5, '#f6b73c'); c.setLineDash([]);
   }
   function drawBase() {
@@ -7490,7 +7596,7 @@ async function boot() {
   const tex = await step("Ko'chalar yotqizilmoqda…", buildRoadNetwork);
   await step('Shovot kanali toʻldirilmoqda…'.replace('ʻ', "'"), () => buildGroundMask([...buildWater(), ...buildTunnel(tex), ...buildOverpass(tex)]));
   await step('Binolar qurilmoqda…', buildBlocks);
-  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); buildUrduYangi(); buildDarital(); });
+  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); buildUrduYangi(); buildDarital(); buildPanjara(); });
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic);
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); hud.drawBase(); nav.ready(); });

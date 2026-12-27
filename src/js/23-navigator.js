@@ -7,6 +7,7 @@ const metres = u => { const m = u / M; return m >= 995 ? (m / 1000).toFixed(1).r
 const nav = (() => {
   const N = CITY_CONFIG.nav, COLOR = N.color, me = () => (driving ? car : player);
   let graph = null, goal = null, path = null, at = 0, lost = 0, wait = 0, mode = false, step = null, version = 0;
+  const seat = {};
 
   /* ── Graf: yopiq (ichida to'siq bor) va shahar bilan bog'lanmagan yo'llar chiqarib tashlanadi ── */
   function prepare() {
@@ -33,9 +34,9 @@ const nav = (() => {
   const side = l => (l.high ? (OTP.wall + OTP.edge) / 2 - .12 : l.car && l.cls < 4 ? l.w / 2 + Math.max(l.sw, 1) * .5 : 0) * M;
   const footLine = (l, d, k = l.foot[d]) => { const o = side(l) * k; return traffic.shifted(l, d, o, o ? Math.min(l.len * .3, (d > 0 ? l.a : l.b).prad) : 0, o ? Math.min(l.len * .3, (d > 0 ? l.b : l.a).prad) : 0); };
   /* Eng yaqin yo'l: orada bino yoki suv bo'lmagani afzal. yaw berilsa, mashina qarab turgan yo'nalishdagisi yaxshiroq */
-  function nearest(list, x, z, yaw, y) {           // y berilsa, ko'prik usti va tagi ajratiladi: deck — oyoq ostidagi ko'prik balandligi yoki 0
+  function nearest(list, x, z, yaw, y, wide) {           // y berilsa, ko'prik usti va tagi ajratiladi: deck — oyoq ostidagi ko'prik balandligi yoki 0
     const over = y === undefined ? null : OTP.at(x, z), deck = y === undefined ? null : over && y > over.h - .9 * M ? Math.max(over.h, .01) : 0;
-    const top = []; let limit = 1e9;
+    const top = [], most = wide ? 60 : 7; let limit = 1e9;
     for (const l of list) {
       let best = limit, hit = null;
       for (let i = 1; i < l.pts.length; i++) {
@@ -45,9 +46,11 @@ const nav = (() => {
         if (deck !== null && (l.high ? !deck && OTP.h(pz) > .35 : deck > .35)) d += 9;
         if (d < best) { best = d; hit = { l, x: px, z: pz, d }; }
       }
-      if (hit) { top.push(hit); top.sort((a, b) => a.d - b.d); if (top.length > 7) top.pop(); limit = Math.min(top[0].d * 1.6 + 6, top.length > 6 ? top[6].d : 1e9); }
+      if (hit) { top.push(hit); top.sort((a, b) => a.d - b.d); if (top.length > most) top.pop(); limit = Math.min(wide ? top[0].d + 80 : top[0].d * 1.6 + 6, top.length >= most ? top[most - 1].d : 1e9); }
     }
-    for (const h of top) h.wall = h.d > .3 && walled(h.x, h.z, x, z); return top.find(h => !h.wall && h.d < top[0].d * 1.6 + 6) ?? top[0];
+    const near = top.filter(h => !fenced(h.x, h.z, x, z));      // panjara ortidagi yo'l to'g'ri kelmaydi: kerak bo'lsa uzoqroqdan qidiriladi
+    if (!near.length) { if (!wide) return nearest(list, x, z, yaw, y, true); top[0].wall = true; return top[0]; }
+    for (const h of near) h.wall = h.d > .3 && walled(h.x, h.z, x, z); return near.find(h => !h.wall && (wide || h.d < top[0].d * 1.6 + 6)) ?? near[0];
   }
   function walled(x0, z0, x1, z1) { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .5), sea = !graph.wet(x0, z0); for (let i = 1; i < n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, i / n); if (solidAt(x, .45, z) || sea && i % 3 === 0 && graph.wet(x, z)) return true; } return solidAt(x1, .45, z1); }
   const project = (t, x, z, from = 0, to = 1e9) => {      // izdagi eng yaqin nuqta: [masofa, s]
@@ -116,7 +119,7 @@ const nav = (() => {
     let parts = []; if (end.direct) parts = [cut(end.direct[0].t, end.direct[0].s, end.direct[1].s)];
     else { parts.unshift(cut(end.e.t, 0, end.e.s)); for (let n = end.n, i = 0; n && i < 4000; i++) { const p = prev[n.id]; parts.unshift(p.first ? cut(p.first.t, p.first.s, p.first.t.len) : whole(line(p.l, p.d))); n = p.from; } }
     const pts = []; for (const q of parts.flat()) if (!pts.length || Math.hypot(q[0] - pts.at(-1)[0], q[1] - pts.at(-1)[1]) > .03) pts.push(q); 
-    for (let k = 0; k < 3; k++) for (let i = 1; i < pts.length - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], u = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]); if (Math.min(u, v) < 3 && ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (u * v || 1) < -.1) pts.splice(i--, 1); }
+    for (let k = 0; k < 3; k++) for (let i = 1; i < pts.length - 1; i++) { const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], u = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]); if (Math.min(u, v) < 3 && ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (u * v || 1) < -.1 && !fenced(...a, ...c)) pts.splice(i--, 1); }
     if (pts.length < 2) pts.push([pts[0][0] + .05, pts[0][1]]);
     return { t: track(pts), steps: [], leg: Math.hypot(G.x - pts.at(-1)[0], G.z - pts.at(-1)[1]), wall: !!B.wall };
   }
@@ -168,8 +171,8 @@ const nav = (() => {
       if (!goal) return; const o = me(), x = o.pos.x, z = o.pos.z, far = Math.hypot(goal.x - x, goal.z - z); wait -= dt;
       if (mode !== driving) route();
       if (path) {
-        const [d, s] = project(path.t, x, z, at - 3, at + 14); if (d < N.off[driving ? 0 : 1]) at = Math.max(at - 6, s);
-        lost = d > N.off[driving ? 0 : 1] || driving && car.vf > 2 && s < at - .5 ? lost + dt : 0; const start = at < .5 && d > 3;      // yo'l boshiga yetguncha qayta tuzilmaydi
+        const off = N.off[driving ? 0 : 1], [d, s] = project(path.t, x, z, at - 3, at + 14), spot = p => (traffic.onTrack(path.t, p, seat), seat), behind = p => fenced(x, z, spot(p).x, spot(p).z), cut = behind(s); if (d < off && !cut) at = Math.max(at - 6, s);
+        lost = d > off || cut && (behind(at) || Math.hypot(spot(at).x - x, spot(at).z - z) > 4) || driving && car.vf > 2 && s < at - .5 ? lost + dt : 0; const start = at < .5 && d > 3;      // yo'l boshiga yetguncha qayta tuzilmaydi
         if (lost > (start ? 4 : .9) && wait < 0) route();
       }
       const T = path?.t, rest = T ? T.len - at : far, leg = path?.leg ?? 0;

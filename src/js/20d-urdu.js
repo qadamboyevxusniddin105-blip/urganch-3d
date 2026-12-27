@@ -141,8 +141,5 @@ function buildUrdu() {
       // Belgi: ochiq kitob
       for (const [col, o] of layers.slice(1)) { c.fillStyle = col; const k = o * w / 4096, p = (...q) => { c.beginPath(); q.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](X(a) - k, Y(b) + k)); c.closePath(); c.fill(); }; p([-9.4, 5.72], [-8.05, 5.86], [-8.05, 5.98], [-9.4, 5.84]); p([-9.4, 5.92], [-9, 5.97], [-9, 6.42], [-9.4, 6.32]); p([-8.92, 5.98], [-8.52, 6.04], [-8.52, 6.64], [-8.92, 6.5]); p([-8.44, 6.05], [-8.05, 6.1], [-8.05, 6.89], [-8.44, 6.72]); }
     }, low ? 2048 : 4096);
-    for (const q of [[-9.2, -7.4], [9.2, -7.4], [-13.4, 1], [13.4, 1]]) lamp(g, ...q); for (const [x, z] of [[-10.6, -6], [10.6, -6], [-12.4, -3], [12.4, -3]]) bush(g, 'archa', x, z, 1.7, 5.2, '#4a6b36');
-    // Ikki yonidagi panjara devor
-    const f = new Sheet(), kf = wallKit(g, f, cell); for (const q of [-1, 1]) for (let i = 0; i < 9; i++) { const a = q * (E + i * 3), b = a + q * 3, [x0, x1] = a < b ? [a, b] : [b, a]; if (onAsphalt(...g.world(b, 0), .6 * M)) break; kf.bx('#d9dcdb', b - .16, b + .16, 0, 2, -.16, .16); kf.box('S', x0, x1, 0, .45, -.1, .1); kf.bx('#dfe3e4', x0, x1, .4, .5, -.12, .12); for (const y of [.75, 1.72]) kf.bx('#41525a', x0, x1, y, y + .05, -.03, .03); for (let j = 1; j < (low ? 7 : 13); j++) { const x = lerp(x0, x1, j / (low ? 7 : 13)); kf.bx('#41525a', x - .016, x + .016, .5, 1.86, -.016, .016); } kf.thin(x0, x1, -.12, .12, 2); }
-    f.mesh(g, mat()); }
+    for (const q of [[-9.2, -7.4], [9.2, -7.4], [-13.4, 1], [13.4, 1]]) lamp(g, ...q); for (const [x, z] of [[-10.6, -6], [10.6, -6], [-12.4, -3], [12.4, -3]]) bush(g, 'archa', x, z, 1.7, 5.2, '#4a6b36'); }
 }

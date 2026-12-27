@@ -167,6 +167,20 @@ const CITY_CONFIG = {
     damas: { name: 'Damas', accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, glow: .12, seat: { x: .33, y: .72, z: .36 }, door: { hinge: [.665, 1.215], angle: 64, stand: [1.22, -.16], gap: [.98, .36], grip: [.71, 1.05, .25] }, icon: '#dfe8ec' },
   },
 
+  /* Panjara bilan o'ralgan hududlar (dunyo birligida, bir yo'nalishda). runs — panjara bo'laklari, joins[i] — i-bo'lakdan keyingisigacha
+     bino yoki darvoza turgan joy: u yerda panjara yo'q, hudud chegarasi shu nuqtalardan o'tadi. Yo'l kesgan joyni 20g-panjara o'zi ochadi */
+  fences: [
+    { id: 'temur', style: 'temur', runs: [
+      [[-251.1, -424.1], [-250.1, -428.4], [-248.3, -433], [-246.7, -437.3], [-301.1, -468.2], [-318.9, -478.5], [-333, -487.2], [-366.3, -505.3], [-409.3, -528.7], [-422.4, -505.6], [-456.6, -444.9], [-462.6, -434.3], [-472.2, -417.3], [-452.9, -404.5], [-431.1, -391.3], [-417.7, -377.8], [-389.1, -347.4], [-374.6, -331.3], [-368, -325.3], [-366.3, -323.3], [-349.3, -317.5], [-326, -308.2], [-319.3, -310.6], [-297.7, -301.7]],
+      [[-267.6, -333.9], [-264.9, -338.2], [-266, -343.9], [-260.5, -365.3], [-255.7, -383.4], [-243.4, -381.05], [-244, -385.6], [-240.8, -392.5], [-239.6, -396.5], [-240, -399.7]]],
+      joins: [[[-277.4, -338.9]], [[-245, -403.7], [-248.5, -407.3], [-251.9, -412.5], [-252.2, -419]]] },
+    { id: 'urdu', style: 'urdu', runs: [
+      [[-690.87, -378.76], [-696.7, -362.7], [-698, -358.6], [-700, -352.1], [-707.8, -321.9], [-709.2, -306.8], [-709.3, -292.3], [-707.7, -281.5], [-704, -264.6], [-664.8, -253.7], [-663.5, -259.8], [-638.3, -253.3], [-637.6, -256.1]],
+      [[-633.3, -273], [-627.4, -291.4], [-622.1, -289.9], [-621.9, -296.5], [-612.1, -329], [-611.5, -334.4], [-604.8, -337.1], [-564.7, -361.2], [-569.9, -378.9], [-557.5, -401.2], [-609.6, -430.9]],
+      [[-614.8, -426.4], [-619.7, -420.9], [-631.1, -425], [-671.9, -439.5], [-688.73, -386.38]]],
+      joins: [[], [], []] },
+  ],
+
   /* Harakat. Massivlar yo'l turi bo'yicha (roadClasses tartibida). speed — m/s, *Weight — qayerda ko'proq bo'lishi.
      Kuzov metrda: df/dr — old va orqa yuz qavariqligi, edge — [z, balandlik] oyna osti chizig'i, cab — salon (zA/zC oyna tagi, z0/z1 tepasi,
      wr tom yarim eni, bF/bR oyna qavariqligi), win — yon oynalar (0 old ustun, 1 orqa ustun), drive — o'yinchi haydaganda [tezlanish, eng yuqori tezlik, ushlash], rim — [spitsa soni, juftlik, rang], ax — g'ildirak o'qlari.

@@ -66,6 +66,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20d-urdu` | Urganch davlat universiteti: bosh bino, sahni va kirish darvozasi |
 | `20e-darital` | Darital savdo markazi va yonidagi EVOS |
 | `20f-urdu-yangi` | Urganch davlat universitetining yangi binosi |
+| `20g-panjara` | Amir Temur bog'i va UrDU hududini o'ragan panjara |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
@@ -183,6 +184,10 @@ O'rni va izi xaritadan, ko'rinishi va balandliklari bitta suratdan hisoblangan: 
 ### Darital va EVOS
 
 Binoning izi xaritadan, old tomoni kunduzgi va tungi ikkita suratdan hisoblangan: jigarrang harfli peshtoq, reklama taxtalari, texnomart burchagi, Safia kafesi, pastki qavatdagi do'konlar, tomdagi ko'k yozuv va oldidagi 25 ta mashinali turargoh. EVOS pavilyonining o'rni ham suratdan chiqarilgan: Daritalning g'arbiy uchi oldida. Reklamalar soddalashtirib chizilgan. Binoning g'arbiy va orqa tomoni suratda ko'rinmaydi, taxminan qilingan. Hammasi `buildDarital()` va `buildEvos()` da, o'lchamlar metrda; turgan mashinalar ro'yxati `CITY_CONFIG.traffic.parked` da.
+
+### Panjaralar
+
+Amir Temur bog'i va UrDU hududi panjara bilan o'ralgan. Chizig'i `01-sozlamalar` dagi `fences` da turadi: `runs` — panjara bo'laklari, `joins` — oradagi darvoza yoki bino chetidan o'tadigan nuqtalar, `style` — ko'rinishi (`temur` yoki `urdu`, o'lchamlari `20g-panjara` da). Yo'l yoki yo'lak kesib o'tgan joyda panjara o'zi ochiladi va darvoza ustunlari qo'yiladi. Navigator panjara orqali yo'l ko'rsatmaydi.
 
 ### G'arbiy mahalla
 
