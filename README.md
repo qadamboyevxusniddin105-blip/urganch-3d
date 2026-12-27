@@ -68,6 +68,10 @@ Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada y
 
 Xalq Banki, Hamkorbank, Amir Temur istirohat bog'ining kirish qismi (darvoza, favvora maydoni, attraksionlar), Avesto yodgorligi, To'maris Nur gipermarketi, RANCH texnologiya universiteti kampusi, Ma'mun universiteti, IT Park binosi hamda Manguberdi nomidagi bog' (ustunli darvoza, yulduz favvora, haykal) suratlarga qarab alohida modellashtirilgan. O'rni xaritadan, balandligi suratdan taxmin qilingan. Kodi `index.html` dagi `buildDowntown()` funksiyasida. Shovot kanali sohili (qiya beton qirg'oq, temir panjara, sharli chiroqlar) va ikki piyodalar ko'prigi ham suratdan olingan: joyi `CITY_CONFIG.footbridges` da, kodi `buildCanal()` da.
 
+### Temir yo'l vokzali va oldidagi maydon
+
+Bino izi xaritadan, ko'rinishi ikki suratdan: ko'k oynali qanotlar, naqshli peshtoq, tomida "VOKZAL" va "URGANCH" harflari. Oldida zinapoya, rampa, oq to'siq, sakkiz qirrali granit favvora, burama archalar, skameykalar va uch sharli chiroqlar bor. O'lchamlar va buyumlar joyi `VOKZAL` ichida, binoning o'zi `buildVokzal()` da. Suratda ko'rinmagan orqa va yon tomonlar taxminan qilingan.
+
 ### Qirg'iz yop
 
 Islom Karimov ko'chasining ikki yo'li orasidagi ariq suratdagidek: oq bordyur ustida sharli past panjara, tuproq nishab,
