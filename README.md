@@ -26,7 +26,8 @@ Urganch markazining (2,8 × 2,8 km) va unga g'arbdan tutash mahallaning (UrDU, D
 
 | Joy | Vazifasi |
 |---|---|
-| Ekranning chapi | joystik: yurish, chetigacha sursangiz yugurish; mashinada rul |
+| Ekranning chapi | joystik: yurish, chetigacha sursangiz yugurish |
+| < > | mashinada chiqadi: chapga va o'ngga burish, barmoqni ko'tarmay biridan ikkinchisiga o'tsa bo'ladi |
 | Yugurish, Sakrash, O'tirish | piyoda yurganda chiqadi, Yugurish bosilsa yoqilib turadi |
 | Ekranning o'ngi | kamerani burish |
 | Gaz, Tormoz, Drift | mashinada chiqadi, Tormoz to'xtagach orqaga yuradi |
@@ -59,7 +60,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `05-barg-maysa`, `06-nusxalar` | barg va maysa, takroriy jismlarni birdan chizish, fasad shaderi |
 | `07-yollar`, `08-binolar`, `09-joylar` | yo'l va svetoforlar, oddiy binolar, taniqli joylar |
 | `10-boshqaruv` | klaviatura, sichqoncha, telefon tugmalari |
-| `11-qahramon-modeli`, `12-qahramon` | qahramonning ko'rinishi; yurish, urish, mashinaga chiqish |
+| `11-qahramon-modeli`, `12-qahramon` | qahramon Sardorning ko'rinishi (ranglari `SARDOR` da); yurish, urish, mashinaga chiqish |
 | `13-mashina-modellari`, `14-mashina` | BYD va Damas; haydash fizikasi |
 | `15-markaz` … `20-koprik` | suratga qarab qurilgan joylar: markaz, kanal, maydon, vokzal, Al-Xorazmiy, ko'prik |
 | `20b-tibbiyot`, `20c-mahalla` | tibbiyot instituti; g'arbiy mahalladagi peshlavhalar, masjid, bozor rastalari |
@@ -76,7 +77,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 
 ## Menyu
 
-Bosh menyu rasmli: fonda Urganch siluetlari, o'ngda o'yin qahramoni, chapda ro'yxat. Hammasi sahifa ichidagi SVG, alohida rasm yuklanmaydi. Bandlar sichqoncha, barmoq yoki strelkalar va Enter bilan tanlanadi, Esc orqaga qaytaradi. Menyu ochiq turganda shahar chizilmaydi, batareya va protsessor bo'sh turadi.
+Bosh menyu rasmli: fonda Urganch siluetlari, o'ngda o'yin qahramoni Sardor, chapda ro'yxat. Hammasi sahifa ichidagi SVG, alohida rasm yuklanmaydi. Bandlar sichqoncha, barmoq yoki strelkalar va Enter bilan tanlanadi, Esc orqaga qaytaradi. Menyu ochiq turganda shahar chizilmaydi, batareya va protsessor bo'sh turadi.
 
 ## Grafika rejimlari
 

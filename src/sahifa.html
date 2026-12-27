@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>if(matchMedia("(hover:none) and (pointer:coarse)").matches)document.documentElement.classList.add("touch")</script>
 <title>Urganch — ochiq dunyo</title>
-<meta name="claude:search" content="Urganch shahri markazining 3D ochiq dunyo o'yini (GTA uslubida, 1-bosqich). Kepka va oynali ko'zoynakdagi qahramon haqiqiy xarita asosidagi ko'chalarda piyoda yuradi, BYD Song Plus va Damas haydaydi, Shovot kanali, Avesto bog'i, Manguberdi maydoni va vokzalni ko'radi. Three.js open-world driving prototype with minimap, tunnel and low-poly city.">
+<meta name="claude:search" content="Urganch shahri markazining 3D ochiq dunyo o'yini (GTA uslubida, 1-bosqich). Feruza kurtkali qahramon Sardor haqiqiy xarita asosidagi ko'chalarda piyoda yuradi, BYD Song Plus va Damas haydaydi, Shovot kanali, Avesto bog'i, Manguberdi maydoni va vokzalni ko'radi. Three.js open-world driving prototype with minimap, tunnel and low-poly city.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Russo+One&family=Roboto+Slab:wght@800&display=swap">
 <style>
@@ -24,6 +24,7 @@
 <!-- Telefon boshqaruvi: faqat sensorli ekranda ko'rinadi -->
 <div id="pad">
   <div id="stick"><i></i></div>
+  <div id="burish"><button id="chap" aria-label="Chapga burish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4L7 12l8.5 8"/></svg></button><button id="ong" aria-label="O'ngga burish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4L17 12l-8.5 8"/></svg></button></div>
   <button id="horn" data-hold="signal">Signal</button>
   <button id="hand" data-hold="hand">Drift</button>
   <button id="brake" class="pedal" data-hold="brake">Tormoz</button>
@@ -81,7 +82,8 @@
       <kbd>M</kbd><span>xarita: joyni belgilang, yo'l chiziladi</span><kbd>Esc</kbd><span>shu menyuga qaytish</span>
     </div>
     <div id="touch">
-      <b>Ekranning chapi</b><span>yurish va rul. Tezroq yurish uchun «Yugurish»ni yoqing</span>
+      <b>Ekranning chapi</b><span>yurish. Tezroq yurish uchun «Yugurish»ni yoqing</span>
+      <b>&lt; &gt;</b><span>mashinani chapga va o'ngga burish</span>
       <b>Ekranning o'ngi</b><span>kamerani burish</span>
       <b>Urish</b><span>ketma-ket bossangiz: chap, o'ng, tepki</span>
       <b>Mashina yonida</b><span>«… olish» tugmasi haydovchini tushiradi</span>

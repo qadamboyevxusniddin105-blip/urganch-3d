@@ -1,32 +1,29 @@
 /* ════════════════════════════════════════════════════════════════════
-   10. Qahramon modeli — kepka + oynali ko'zoynak, naqshli ko'ylak,
-   chiziqli shim. Hammasi three.js geometriyasi, o'lchamlar metrda.
-   +Z — oldinga, −X — qahramonning o'ng tomoni.
+   10. Qahramon modeli — Sardor: orqaga taralgan soch, qisqa soqol, koshin
+   naqshli feruza kurtka, kargo shim, oq krossovka. Hammasi three.js
+   geometriyasi, o'lchamlar metrda. +Z — oldinga, −X — qahramonning o'ng tomoni.
    ════════════════════════════════════════════════════════════════════ */
-function shirtTexture() {                          // to'q ko'k mato ustida "bodom" naqshi
-  const n = 512, c = canvasOf(n), g = c.getContext('2d'), r = makeRng(41);
-  g.fillStyle = '#282d4a'; g.fillRect(0, 0, n, n);
-  g.fillStyle = 'rgba(8,10,26,.35)'; for (let x = 0; x < n; x += 6) g.fillRect(x, 0, 2, n);
-  const drop = s => { g.beginPath(); g.moveTo(0, -s); g.bezierCurveTo(s * .95, -s * .75, s * 1.05, s * .7, s * .1, s * .8); g.bezierCurveTo(-s * .85, s * .8, -s * .95, -s * .25, -s * .15, -s * .3); g.bezierCurveTo(s * .3, -s * .35, s * .3, -s * .85, 0, -s); };
-  const paisley = (x, y, s, a) => {
-    for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) {
-      if (x + ox < -80 || x + ox > n + 80 || y + oy < -80 || y + oy > n + 80) continue;
-      g.save(); g.translate(x + ox, y + oy); g.rotate(a);
-      g.strokeStyle = '#414b88'; g.lineWidth = 3.2; drop(s); g.fillStyle = 'rgba(62,72,140,.28)'; g.fill(); g.stroke();
-      g.lineWidth = 2.2; g.save(); g.translate(s * .06, s * .16); drop(s * .6); g.stroke(); g.fillStyle = '#3d4783'; g.beginPath(); g.arc(0, s * .14, s * .17, 0, 7); g.fill(); g.restore();
-      for (let i = 0; i < 9; i++) { const t = i / 9 * 5.2 - .9; g.beginPath(); g.arc(Math.cos(t) * s * 1.12, Math.sin(t) * s * 1.02, s * .075, 0, 7); g.fill(); }
-      g.restore();
-    }
-  };
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) paisley(i * 128 + (j % 2) * 64 + 30, j * 128 + 60, 34 + r() * 9, r() * 6.3);
-  g.strokeStyle = '#363f76'; g.lineWidth = 2;
-  for (let i = 0; i < 44; i++) { const x = r() * n, y = r() * n, a = r() * 6.3; g.beginPath(); g.arc(x, y, 5 + r() * 8, a, a + 3.6); g.stroke(); }
+const SARDOR = { skin: '#c68d64', teal: '#14828c', deep: '#0d5a66', cream: '#efe2c4', ochre: '#e0a03a', tee: '#b4502f', cargo: '#44474b', hair: '#1b1512' };
+/* Kurtka: u — gavda atrofi (0 — old o'rtasi, .5 — orqa), Y(m) — balandlikning tuvaldagi o'rni */
+function jacketTexture(Y, open) {
+  const W = 1024, H = 512, c = canvasOf(W, H), g = c.getContext('2d'), r = makeRng(41), K = SARDOR;
+  g.fillStyle = K.teal; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) { const x = r() * W, y = r() * H, l = 30 + r() * 90; g.strokeStyle = i % 2 ? 'rgba(4,40,48,.13)' : 'rgba(190,240,240,.07)'; g.lineWidth = 5 + r() * 9; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14 - r() * 28, y + l / 2, x + 10 - r() * 20, y + l); g.stroke(); }
+  // Ko'krak atrofidagi koshin belbog'i: sakkiz qirrali yulduzlar
+  const a = Y(1.215), b = Y(1.125), m = (a + b) / 2, h = b - a, n = 26; g.fillStyle = K.cream; g.fillRect(0, a, W, h); g.fillStyle = K.deep; g.fillRect(0, a + 4, W, 4); g.fillRect(0, b - 8, W, 4);
+  for (let i = 0; i < n; i++) {
+    const x = (i + .5) * W / n, s = h * .23; g.save(); g.translate(x, m); g.fillStyle = K.deep; for (const q of [0, Math.PI / 4]) { g.save(); g.rotate(q); g.fillRect(-s, -s, s * 2, s * 2); g.restore(); }
+    g.fillStyle = K.ochre; g.rotate(Math.PI / 4); g.fillRect(-s * .5, -s * .5, s, s); g.restore(); g.fillStyle = K.tee; g.beginPath(); g.arc(x + W / n / 2, m, h * .07, 0, 7); g.fill();
+  }
+  g.fillStyle = K.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 58px "Russo One", Rubik, sans-serif'; g.fillText('URGANCH', W / 2, Y(1.295), 300);
+  // Ochiq old tomoni: ichidagi futbolka
+  g.fillStyle = K.tee; for (const s of [0, 1]) { g.beginPath(); g.moveTo(s * W, 0); for (let y = 1.48; y > .82; y -= .02) g.lineTo(s * W + (s ? -1 : 1) * open(y) / (2 * Math.PI) * W, Y(y)); g.lineTo(s * W, H); g.fill(); }
+  g.strokeStyle = 'rgba(50,14,6,.28)'; g.lineWidth = 4; for (const s of [0, 1]) for (const y of [.93, 1.02, 1.1]) { g.beginPath(); g.moveTo(s * W, Y(y)); g.lineTo(s * W + (s ? -1 : 1) * 30, Y(y + .03)); g.stroke(); }
   return c;
 }
-function stripeTexture() {
-  const c = canvasOf(256, 64), g = c.getContext('2d'); g.fillStyle = '#191c33'; g.fillRect(0, 0, 256, 64);
-  for (let x = 8; x < 256; x += 32) { g.fillStyle = '#c9c2ae'; g.fillRect(x, 0, 4, 64); g.fillStyle = 'rgba(201,194,174,.25)'; g.fillRect(x - 2, 0, 8, 64); }
-  return c;
+function twillTexture(color, line) {
+  const c = canvasOf(128), g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, 128, 128); g.strokeStyle = line; g.lineWidth = 2;
+  for (let x = -128; x < 128; x += 8) { g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 128, 0); g.stroke(); } return c;
 }
 function softShadow(w, d, power = .62) {
   const c = canvasOf(64), g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 2, 32, 32, 32);
@@ -52,11 +49,10 @@ function surface(nu, nv, fn) {
 }
 
 function buildHero() {
-  const SKIN = '#cc9973', NAVY = '#1c2542', DARK = '#17191d', GOLD = '#dcae4a', SILVER = '#d8dcdf';
-  const shirtCv = shirtTexture(), shirt = clothMaterial(shirtCv, 3, 1, THREE.DoubleSide), sleeve = clothMaterial(shirtCv, 1, 1), pants = clothMaterial(stripeTexture(), 2, 1);
+  const { skin: SKIN, teal: TEAL, deep: DEEP, cream: CREAM, ochre: OCHRE, tee: TEE, cargo: CARGO } = SARDOR, SILVER = '#d8dcdf', DARK = '#17191d';
+  const sleeve = clothMaterial(twillTexture(TEAL, 'rgba(4,40,48,.16)'), 3, 2), pants = clothMaterial(twillTexture(CARGO, 'rgba(12,13,15,.22)'), 3, 2);
   const paint = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const metal = glossy({ vertexColors: true, metalness: .75, roughness: .28 }, .3);
-  const mirror = glossy({ color: '#b4bfc6', metalness: .95, roughness: .12, side: THREE.DoubleSide, envMapIntensity: 2.2 }, .6);
   const group = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
   const mesh = (parent, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   const ball = (rx, ry, rz, x, y, z, color, o = [0, 0, 0]) => ({ geo: new THREE.SphereGeometry(1, 18, 14), m: mat4(x, y, z, rx, ry, rz, ...o), color });
@@ -71,53 +67,59 @@ function buildHero() {
   const blob = softShadow(.95, .80);
   blob.position.set(0, .015, .03); root.add(blob);
 
-  /* Ko'ylak: aylanma profil, etagi yonlarda ko'tarilgan (tashqariga chiqarib kiyilgan) */
-  const prof = [[.200, .79], [.206, .87], [.203, .97], [.203, 1.08], [.213, 1.2], [.218, 1.28], [.215, 1.335], [.202, 1.380], [.172, 1.416], [.124, 1.446], [.066, 1.480]];
+  /* Kurtka: aylanma profil, yelkasi keng, etagi rezinkali; oldi ochiq — orasidan futbolka ko'rinadi */
+  const prof = [[.196, .835], [.214, .860], [.221, .92], [.217, 1.02], [.219, 1.12], [.231, 1.22], [.237, 1.29], [.231, 1.342], [.213, 1.386], [.177, 1.420], [.126, 1.448], [.070, 1.480]];
   const flat = y => (y < 1.3 ? .66 : lerp(.66, .84, clamp((y - 1.3) / .18, 0, 1)));
-  const radius = y => { for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) return lerp(prof[i - 1][0], prof[i][0], (y - prof[i - 1][1]) / (prof[i][1] - prof[i - 1][1])); return .066; };
-  const torso = lathe(prof.map(p => new THREE.Vector2(...p)), 36, .42), tp = torso.attributes.position;
-  for (let i = 0; i < tp.count; i++) {
-    const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i), sn = Math.abs(x) / Math.hypot(x, z), low = clamp((.9 - y) / .11, 0, 1);
-    tp.setXYZ(i, x, y + low * (sn * sn * .075 - .025) - .96, z * flat(y));
-  }
+  const radius = y => { for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) return lerp(prof[i - 1][0], prof[i][0], (y - prof[i - 1][1]) / (prof[i][1] - prof[i - 1][1])); return .070; };
+  const run = [0]; for (let i = 1; i < prof.length; i++) run.push(run[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
+  const along = y => { for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) return lerp(run[i - 1], run[i], clamp((y - prof[i - 1][1]) / (prof[i][1] - prof[i - 1][1]), 0, 1)) / run.at(-1); return 1; };
+  const open = y => lerp(.16, .46, smooth(.86, 1.42, y));                          // kurtka ochiq joyining yarim burchagi
+  const shirt = clothMaterial(jacketTexture(y => (1 - along(y)) * 512, open), 1, 1, THREE.DoubleSide);
+  const torso = lathe(prof.map(p => new THREE.Vector2(...p)), 40, run.at(-1)), tp = torso.attributes.position;
+  for (let i = 0; i < tp.count; i++) tp.setXYZ(i, tp.getX(i), tp.getY(i) - .96, tp.getZ(i) * flat(tp.getY(i)));
   torso.computeVertexNormals(); mesh(chest, torso, shirt);
-  const front = y => radius(y) * flat(y);
+  const onBody = (a, y, out = 0) => { const r = radius(y) + out; return [Math.sin(a) * r, y - .96, Math.cos(a) * (radius(y) * flat(y) + out)]; };
+  const wrap = (a0, a1, y0, y1, out, n = 40) => surface(n, 3, (u, v) => onBody(lerp(a0, a1, u), lerp(y0, y1, v), out + .004 * Math.sin(v * Math.PI)));
+  const edge2 = k => surface(3, 22, (u, v) => { const y = lerp(.842, 1.452, v), a = k * open(y); return onBody(a + k * (u - .35) * .13, y, .003 + .012 * Math.sin(Math.PI * clamp(u * .8 + .2, 0, 1))); });
   mesh(chest, mergeGeo([
-    { geo: surface(1, 16, (u, v) => { const y = lerp(.775, 1.45, v); return [(u - .5) * .036, y - .96, front(Math.max(y, .79)) + .0035]; }), color: '#20264a' },
-    { geo: surface(28, 1, (u, v) => { const a = (u - .5) * 5.75 + Math.PI, r = lerp(.083, .071, v); return [Math.sin(a) * r, lerp(1.462, 1.512, v) - .96 + .008 * Math.cos(a) * -1, Math.cos(a) * r * .98 - .002]; }), color: '#262d55' },
-...[-1, 1].map(k => ({ geo: surface(10, 5, (u, v) => { const a = k * lerp(.07, 1.35, u), y = 1.484 - v * .060 * (u < .3 ? .45 + u * 1.83 : 1.43 - u * 1.43), r = radius(Math.min(y, 1.479)) + .005 + .005 * v; return [Math.sin(a) * r, y - .96, Math.cos(a) * r * flat(y)]; }), color: '#2b3158' })),
-    cyl(.052, .058, .12, 0, .53, -.006, SKIN),
+    { geo: wrap(open(.85) + .02, Math.PI * 2 - open(.85) - .02, .832, .884, .004), color: DEEP },                    // rezinka etak
+    { geo: edge2(1), color: DEEP }, { geo: edge2(-1), color: DEEP },
+    { geo: surface(30, 2, (u, v) => { const a = lerp(.50, Math.PI * 2 - .50, u), r = lerp(.094, .082, v) + .004 * Math.sin(v * Math.PI), front = Math.cos(a); return [Math.sin(a) * r, lerp(1.440, 1.512, v) - .96 - .012 * Math.max(0, front), Math.cos(a) * r * .96 - .004]; }), color: DEEP },
+    { geo: surface(30, 1, (u, v) => { const a = lerp(.46, Math.PI * 2 - .46, u), r = lerp(.0925, .0895, v); return [Math.sin(a) * r, lerp(1.484, 1.494, v) - .96 - .012 * Math.max(0, Math.cos(a)), Math.cos(a) * r * .96 - .004]; }), color: CREAM },
+    { geo: new THREE.TorusGeometry(.072, .0065, 6, 28), m: mat4(0, .502, .006, 1, 1, 1, Math.PI / 2 + .22), color: '#8f3c22' },                       // futbolka yoqasi
+    cyl(.057, .066, .13, 0, .53, -.006, SKIN),
+    ...[-1, 1].map(k => box(.052, .008, .006, ...onBody(k * .98, 1.02, .006), CREAM, [0, k * 1.15, k * .5])),             // yon cho'ntaklar
   ]), paint);
-  mesh(chest, mergeGeo([.85, .97, 1.09, 1.21, 1.33].map(y => cyl(.0085, .0085, .006, 0, y - .96, front(y) + .007, SILVER, [Math.PI / 2, 0, 0]))
-    .concat(ring(.062, .0028, 0, .515, .006, GOLD, [Math.PI / 2 + .25, 0, 0]))), metal);
+  mesh(chest, mergeGeo([-1, 1].map(k => ({ geo: surface(1, 22, (u, v) => { const y = lerp(.85, 1.44, v); return onBody(k * (open(y) - .012 - u * .022), y, .0065); }), color: SILVER }))), metal);
 
   /* Bosh: bitta deformatsiyalangan sfera, soqol va soch vertex-rang bilan */
   const head = group(chest, 0, .688, .004); head.scale.setScalar(1.12);
   const bump = (x, y, cx, cy, w, h) => Math.exp(-(((x - cx) / w) ** 2) - ((y - cy) / h) ** 2);
   const skull = new THREE.SphereGeometry(1, quality.env ? 120 : 84, quality.env ? 90 : 64), sp = skull.attributes.position;
-  for (let i = 0; i < sp.count; i++) {
-    let x = sp.getX(i), y = sp.getY(i), z = sp.getZ(i); const d = Math.max(0, -y), f = smooth(.1, .5, z);
-    x *= 1 + .15 * Math.sin(Math.PI * d) - .10 * d * d; z *= 1 - .10 * d; if (z > 0) z = z * (1 - .10 * (1 - x * x)) + .10 * d * (1 - Math.abs(x)); else z *= 1 + .06 * (y > 0);
+  const shape = (x, y, z) => {
+    const d = Math.max(0, -y), f = smooth(.1, .5, z);
+    x *= 1 + .17 * Math.sin(Math.PI * d) - .05 * d * d; z *= 1 - .10 * d; if (z > 0) z = z * (1 - .10 * (1 - x * x)) + .10 * d * (1 - Math.abs(x)); else z *= 1 + .06 * (y > 0);
     x *= .080; y *= .122; z *= .098; const q = Math.abs(x);
     z += f * (.0050 * bump(q, y, .040, -.030, .020, .018)               // yonoq
       + .0075 * bump(x, y, 0, -.064, .034, .022) + .0080 * bump(x, y, 0, -.102, .022, .015)      // og'iz atrofi, iyak
       - .0075 * bump(q, y, .031, .003, .017, .011) + .0035 * bump(q, y, .030, .024, .024, .008)  // ko'z chuqurligi, qosh usti
       + .0110 * bump(x, y, 0, -.006, .0085, .022) + .0165 * bump(x, y, 0, -.029, .0105, .0105) + .0075 * bump(q, y, .0125, -.033, .0065, .0070)); // burun
-    sp.setXYZ(i, x, y, z);
-  }
+    return [x, y, z];
+  };
+  for (let i = 0; i < sp.count; i++) sp.setXYZ(i, ...shape(sp.getX(i), sp.getY(i), sp.getZ(i)));
   skull.computeVertexNormals();
-  const cSkin = new THREE.Color(SKIN), cBeard = new THREE.Color('#665046'), cHair = new THREE.Color('#1d1917'), cWarm = new THREE.Color('#c07a5c');
+  const cSkin = new THREE.Color(SKIN), cBeard = new THREE.Color('#3a2a22'), cHair = new THREE.Color(SARDOR.hair), cFade = new THREE.Color('#4b372b'), cWarm = new THREE.Color('#b9704f');
   const face = (x, y, z, c) => {
     const q = Math.abs(x), jaw = smooth(-.044, -.074, y) * smooth(-.045, .0, z), lip = bump(x, y, 0, -.0475, .024, .0055) * +(z > .05), side = smooth(.046, .064, q) * smooth(.012, -.03, y) * smooth(-.03, .0, z);
     c.copy(cSkin).lerp(cWarm, .30 * bump(q, y, .044, -.028, .018, .016) + .25 * bump(x, y, 0, -.030, .014, .012))
-      .lerp(cBeard, clamp(Math.max(jaw * .66, lip * .74, side * .50), 0, 1)).lerp(cHair, smooth(.0, -.022, z) * smooth(-.062, -.04, y));
+      .lerp(cBeard, clamp(Math.max(jaw * .82, lip * .86, side * .72), 0, 1)).lerp(cHair, smooth(.0, -.022, z) * smooth(-.062, -.04, y));
   };
   const tube = (pts, r, color, n = 18) => ({ geo: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), n, r, 7), color });
   const eyes = [-1, 1].flatMap(s => [
     ball(.0150, .0070, .0070, s * .031, .0032, .0800, '#f1ede6'), ball(.0062, .0066, .0040, s * .0305, .0032, .0848, '#2b1b13'), ball(.0016, .0016, .0012, s * .0305 + .002, .0054, .0885, '#ffffff'),
     tube([[s * .0155, .0015, .0835], [s * .023, .0078, .0870], [s * .032, .0098, .0866], [s * .041, .0072, .0818], [s * .0475, .0015, .0745]], .0024, '#7d5138'),
     tube([[s * .0165, .0005, .0830], [s * .024, -.0040, .0852], [s * .033, -.0052, .0845], [s * .042, -.0030, .0800], [s * .0475, .0010, .0745]], .0017, '#b27a58'),
-    tube([[s * .0130, .0235, .0880], [s * .022, .0275, .0885], [s * .034, .0290, .0855], [s * .046, .0245, .0775], [s * .0525, .0185, .0705]], .0028, '#1c1614'),
+    tube([[s * .0130, .0235, .0880], [s * .022, .0275, .0885], [s * .034, .0290, .0855], [s * .046, .0245, .0775], [s * .0525, .0185, .0705]], .0036, '#17100d'),
     ball(.012, .026, .018, s * .081, -.006, -.004, SKIN, [0, s * .35, 0]), ball(.006, .015, .010, s * .088, -.005, .000, '#a86f50', [0, s * .35, 0]),
   ]);
   mesh(head, mergeGeo([{ geo: skull, color: face }, ...eyes,
@@ -127,46 +129,40 @@ function buildHero() {
     ball(.0195, .0052, .0060, 0, -.0660, .0795, '#efe9df'),
   ]), paint);
 
-  /* Kepka (ko'zoynak bilan birga — hat guruhi) */
-  const hat = group(head, 0, .006, -.002); hat.rotation.x = -.07;
-  const cap = new THREE.SphereGeometry(1, 36, 16, 0, Math.PI * 2, 0, Math.PI / 2).applyMatrix4(mat4(0, .040, -.004, .0885, .094, .1095));
-  const seams = [0, 1, 2].map(i => ({ geo: new THREE.TorusGeometry(1, .012, 4, 40, Math.PI), m: mat4(0, .040, -.004, .0885, .094, .1095).multiply(mat4(0, 0, 0, 1, 1, 1, 0, i * Math.PI / 3, 0)), color: '#121a32' }));
-  const brim = lift => surface(22, 5, (u, v) => { const a = (u - .5) * 2.5, k = Math.sqrt(Math.max(0, Math.cos(a / 1.25 * Math.PI / 2))), t = v * k; return [Math.sin(a) * (.0885 + t * .016), .046 + lift - t * .024 - Math.sin(a) ** 2 * .016 * t, Math.cos(a) * (.1055 + t * .076)]; });
-  mesh(hat, mergeGeo([{ geo: cap, color: NAVY }, ...seams, ball(.008, .005, .008, 0, .134, -.004, NAVY), { geo: brim(.003), color: '#1a2340' }, { geo: brim(-.002), color: '#10172c' }]), paint);
+  /* Soch: bosh shaklining ustiga qo'yilgan qatlam — yonlari qisqa, tepasi qalin va orqaga taralgan */
+  const mane = new THREE.SphereGeometry(1, quality.env ? 110 : 72, quality.env ? 72 : 48, 0, Math.PI * 2, 0, Math.PI * .8), hp = mane.attributes.position;
+  for (let i = 0; i < hp.count; i++) {
+    const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i), f = z / (Math.hypot(x, z) || 1), line = lerp(lerp(-.52, .0, smooth(-.50, -.10, f)), .55, smooth(.16, .50, f)) + .05 * smooth(.6, 1, f);
+    const k = smooth(line - .02, line + .09, y), top = smooth(.40, .74, y + .10 * Math.max(0, z)), wave = Math.sin(x * 30 + Math.sin(z * 5) * 1.4) * .0019 + Math.sin(x * 67 + z * 3) * .0009;
+    const thick = lerp(.0032, .019 + .012 * smooth(-.1, .75, z) + wave, top), out = lerp(-.012, thick, k), [a, b, c] = shape(x, y, z), nx = x / .08, ny = y / .122, nz = z / .098, l = Math.hypot(nx, ny, nz);
+    hp.setXYZ(i, a + nx / l * out, b + ny / l * out + k * top * .006 * smooth(.1, .7, z), c + nz / l * out);
+  }
+  mane.computeVertexNormals();
+  mesh(head, mergeGeo([{ geo: mane, color: (x, y, z, c) => c.copy(cFade).lerp(cHair, smooth(.012, .062, y + (z < -.03 ? .03 : 0))).multiplyScalar(1 + .55 * Math.max(0, Math.sin(x * 420 + z * 40)) * smooth(.08, .12, y)) }]), paint);
 
-  /* Kepka ustidagi yaxlit oynali ko'zoynak */
-  const lens = (u, v, out = 0) => {
-    const a = (u - .5) * 2.7, w = Math.abs(a) / 1.35, notch = Math.max(0, 1 - Math.abs(a) / .22) ** .7, top = .1075 - w * w * .010, bot = .0585 + w ** 3 * .016 + notch * .020, y = lerp(bot, top, v);
-    const k = Math.sqrt(Math.max(.2, 1 - ((y - .040) / .094) ** 2)); return [Math.sin(a) * (.0885 * k + .0105 + out), y, Math.cos(a) * (.1095 * k + .0125 + out) - .002];
-  };
-  mesh(hat, surface(40, 6, (u, v) => lens(u, v)), mirror);
-  const rim = []; for (let i = 0; i <= 40; i++) rim.push(new THREE.Vector3(...lens(i / 40, 1, .001))); for (let i = 40; i >= 0; i--) rim.push(new THREE.Vector3(...lens(i / 40, 0, .001)));
-  mesh(hat, mergeGeo([{ geo: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true), 150, .0032, 6, true), color: DARK },
-    ...[-1, 1].map(s => ({ geo: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.092, .087, .018], [.095, .078, -.03], [.086, .062, -.075], [.066, .046, -.098]].map(p => new THREE.Vector3(p[0] * s, p[1], p[2]))), 16, .0042, 6), color: DARK }))]), paint);
-
-  /* Qo'llar: yelka → tirsak → kaft. Chapda ikkita kumush, o'ngda bitta tilla uzuk */
+  /* Qo'llar: yelka → tirsak → kaft. Yengi tirsakkacha shimarilgan; chapda soat, o'ngda charm bilaguzuk */
   const limbCloth = (r0, r1, len) => { const pts = []; for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; pts.push(new THREE.Vector2(r1 * Math.sin(a), -len - r1 * .35 * Math.cos(a))); } pts.push(new THREE.Vector2(lerp(r1, r0, .55), -len * .45)); for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(r0 * Math.cos(a), r0 * .8 * Math.sin(a))); } return lathe(pts, 18, .42); };
   const arm = s => {
-    const up = group(chest, s * .186, .360, 0); up.rotation.order = 'YXZ'; mesh(up, limbCloth(.061, .051, .275), sleeve);
-    const fore = group(up, 0, -.275, 0); fore.rotation.order = 'YXZ'; mesh(fore, limbCloth(.053, .040, .235), sleeve);
+    const up = group(chest, s * .194, .360, 0); up.rotation.order = 'YXZ'; mesh(up, limbCloth(.069, .058, .250), sleeve); mesh(up, mergeGeo([cyl(.0605, .0625, .040, 0, -.236, 0, DEEP), cyl(.0628, .0628, .006, 0, -.236, 0, CREAM)]), paint);
+    const fore = group(up, 0, -.275, 0); fore.rotation.order = 'YXZ'; mesh(fore, mergeGeo([{ geo: lathe([[.0001, -.250], [.029, -.248], [.031, -.215], [.037, -.150], [.0455, -.075], [.047, -.030], [.044, .012], [.030, .040], [.0001, .050]].map(q => new THREE.Vector2(...q)), 16, .42), color: SKIN }]), paint);
     const hand = group(fore, 0, -.245, 0), fing = [], f = i => (i - 1.5) * .0185;
     for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .0185, l = [.050, .062, .058, .044][s > 0 ? 3 - i : i]; fing.push({ geo: new THREE.CapsuleGeometry(.0092, l, 3, 8), m: mat4(x, -.093 - l / 2, .004, 1, 1, 1, -.10, 0, x * 2.4), color: SKIN }); }
-    const palm = mesh(hand, mergeGeo([ball(.040, .050, .019, 0, -.052, 0, SKIN), cyl(.026, .030, .05, 0, -.005, 0, SKIN), ...fing, { geo: new THREE.CapsuleGeometry(.0108, .042, 3, 8), m: mat4(-s * .044, -.058, .012, 1, 1, 1, -.25, 0, -s * .62), color: SKIN },
-      cyl(.0435, .0455, .052, 0, .012, 0, '#20264a')]), paint);
-    const fist = mesh(hand, mergeGeo([ball(.041, .040, .030, 0, -.058, .006, SKIN), cyl(.026, .030, .05, 0, -.005, 0, SKIN), cyl(.0435, .0455, .052, 0, .012, 0, '#20264a'), ...[0, 1, 2, 3].flatMap(i => [ball(.0118, .0135, .0205, f(i) * 1.04, -.090, .010, SKIN), ball(.0108, .0190, .0110, f(i) * 1.04, -.074, .031, SKIN)]),
+    const palm = mesh(hand, mergeGeo([ball(.040, .050, .019, 0, -.052, 0, SKIN), cyl(.026, .030, .05, 0, -.005, 0, SKIN), ...fing, { geo: new THREE.CapsuleGeometry(.0108, .042, 3, 8), m: mat4(-s * .044, -.058, .012, 1, 1, 1, -.25, 0, -s * .62), color: SKIN }]), paint);
+    const fist = mesh(hand, mergeGeo([ball(.041, .040, .030, 0, -.058, .006, SKIN), cyl(.026, .030, .05, 0, -.005, 0, SKIN), ...[0, 1, 2, 3].flatMap(i => [ball(.0118, .0135, .0205, f(i) * 1.04, -.090, .010, SKIN), ball(.0108, .0190, .0110, f(i) * 1.04, -.074, .031, SKIN)]),
       { geo: new THREE.CapsuleGeometry(.0112, .034, 3, 8), m: mat4(-s * .012, -.066, .043, 1, 1, 1, 0, 0, 1.25 * s), color: SKIN }]), paint); fist.visible = false;
-    const rings = mesh(hand, mergeGeo(s < 0 ? [ring(.0105, .0036, f(2), -.106, .004, GOLD, [Math.PI / 2, 0, 0])]
-      : [ring(.0105, .0034, f(1), -.106, .004, SILVER, [Math.PI / 2, 0, 0]), ring(.0110, .0044, f(2), -.106, .004, SILVER, [Math.PI / 2, 0, 0]), ring(.034, .0022, 0, -.022, 0, GOLD, [Math.PI / 2, 0, 0])]), metal);
-    return { up, fore, hand, fist(on) { fist.visible = on; palm.visible = rings.visible = !on; } };
+    mesh(hand, mergeGeo(s > 0 ? [cyl(.0335, .0345, .020, 0, .012, 0, DARK), box(.010, .034, .030, .034, .012, 0, SILVER), box(.004, .026, .023, .039, .012, 0, '#0f2f36')] : [cyl(.0335, .0345, .010, 0, .014, 0, '#6b3f22'), cyl(.0335, .0345, .006, 0, .000, 0, OCHRE)]), paint);
+    return { up, fore, hand, fist(on) { fist.visible = on; palm.visible = !on; } };
   };
   const armL = arm(1), armR = arm(-1);
 
   /* Oyoqlar: son → tizza → poyabzal */
-  mesh(body, new THREE.SphereGeometry(1, 24, 16).applyMatrix4(mat4(0, .86, 0, .172, .125, .122)), pants);
+  mesh(body, new THREE.SphereGeometry(1, 24, 16).applyMatrix4(mat4(0, .86, 0, .182, .128, .130)), pants);
   const leg = s => {
-    const thigh = group(body, s * .092, .88, 0); mesh(thigh, limbCloth(.094, .070, .40), pants);
-    const shin = group(thigh, 0, -.40, 0); mesh(shin, limbCloth(.071, .062, .375), pants);
-    const foot = group(shin, 0, -.40, 0); mesh(foot, mergeGeo([ball(.050, .042, .130, 0, -.025, .045, '#24272d'), box(.098, .026, .275, 0, -.062, .045, '#e9e7e1'), ball(.048, .05, .06, 0, -.005, -.03, '#24272d')]), paint);
+    const thigh = group(body, s * .092, .88, 0); mesh(thigh, limbCloth(.103, .080, .40), pants);
+    mesh(thigh, mergeGeo([box(.030, .150, .118, s * .078, -.255, .004, '#3d4044', [0, 0, s * .06]), box(.036, .040, .126, s * .081, -.188, .004, '#34373b', [0, 0, s * .06]), box(.004, .012, .012, s * .1005, -.196, .004, OCHRE, [0, 0, s * .06])]), paint);
+    const shin = group(thigh, 0, -.40, 0); mesh(shin, limbCloth(.080, .064, .365), pants);
+    const foot = group(shin, 0, -.40, 0); const sole = (w, l, h, y, color) => ({ geo: new THREE.CylinderGeometry(1, 1, 1, 26), m: mat4(0, y, .040, w, h, l), color }); mesh(foot, mergeGeo([ball(.053, .052, .134, 0, -.028, .042, '#ece8df'), sole(.057, .142, .022, -.066, '#f4f1ea'), sole(.0575, .1425, .007, -.054, TEE), ball(.050, .060, .060, 0, .000, -.028, '#ece8df'), cyl(.052, .054, .022, 0, .030, -.016, DEEP), box(.030, .040, .012, 0, .000, -.088, TEAL),
+      ...[0, 1, 2, 3].map(i => box(.046 - i * .003, .006, .009, 0, .024 - i * .011, .046 + i * .021, '#c9c4b8', [.5, 0, 0])), ...[-1, 1].map(q => box(.004, .010, .070, q * .0485, -.022, .040, TEAL, [.35, 0, 0]))]), paint);
     return { thigh, shin, foot };
   };
   const legL = leg(1), legR = leg(-1);

@@ -39,15 +39,22 @@ addEventListener('pointermove', e => {
   input.idle = 0;
 });
 
-/* Sensorli boshqaruv: chapda joystik (mashinada rul), o'ngda kamera va pedallar.
+/* Sensorli boshqaruv: chapda joystik (mashinada < > tugmalari), o'ngda kamera va pedallar.
    Har barmoq o'z pointerId'si bilan kuzatiladi, shuning uchun bir vaqtda ishlaydi. */
-const touch = { on: false, x: 0, y: 0, gas: 0, brake: 0, hand: 0, signal: 0, run: false, fast: false, stick: null, look: null };
-const pad = document.getElementById('pad'), stick = document.getElementById('stick');
+const touch = { on: false, x: 0, y: 0, gas: 0, brake: 0, hand: 0, signal: 0, run: false, fast: false, stick: null, look: null, steer: null };
+const pad = document.getElementById('pad'), stick = document.getElementById('stick'), turn = document.getElementById('burish'), [turnL, turnR] = turn.children;
 function releaseStick() {
   Object.assign(touch, { x: 0, y: 0, run: false, stick: null }); stick.className = ''; stick.style.cssText = '';
 }
+/* Burish tugmalari: barmoq bosilgan holda biridan ikkinchisiga surilsa ham ishlaydi */
+function moveSteer(x) {
+  const r = turn.getBoundingClientRect(), d = x === null ? 0 : x < (r.left + r.right) / 2 ? -1 : 1;
+  touch.x = d; turnL.classList.toggle('on', d < 0); turnR.classList.toggle('on', d > 0);
+}
+const onSteer = e => { const r = turn.getBoundingClientRect(); return e.clientX < r.right + 26 && e.clientY > r.top - 8; };      // chetidan sal o'tib bosilsa ham
+function releaseSteer() { touch.steer = null; moveSteer(null); }
 function releasePad() {
-  releaseStick(); touch.look = null; touch.gas = touch.brake = touch.hand = touch.signal = 0;
+  releaseStick(); releaseSteer(); touch.look = null; touch.gas = touch.brake = touch.hand = touch.signal = 0;
   for (const b of pad.querySelectorAll('.on')) b.classList.remove('on');
 }
 function setTouch(on) {
@@ -60,25 +67,27 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(t
 addEventListener('keydown', e => { if (/^(Key|Arrow|Space)/.test(e.code)) setTouch(false); }, true);   // sensorli, tugma bilan — klaviatura
 
 function moveStick(e) {
-  const R = driving ? stick.offsetWidth / 2 - 27 : 58, s = touch.stick; let dx = e.clientX - s.x, dy = driving ? 0 : e.clientY - s.y; const len = Math.hypot(dx, dy), k = Math.min(1, R / (len || 1));
+  const R = 58, s = touch.stick; let dx = e.clientX - s.x, dy = e.clientY - s.y; const len = Math.hypot(dx, dy), k = Math.min(1, R / (len || 1));
   dx *= k; dy *= k; stick.style.setProperty('--kx', `${dx}px`); stick.style.setProperty('--ky', `${dy}px`);
   const a = Math.min(1, len / R), live = a < .12 ? 0 : (a - .12) / .88, n = Math.hypot(dx, dy) || 1;     // o'rtada kichik sokin zona
-  touch.x = dx / n * live; touch.y = dy / n * live; touch.run = !driving && len > R * .97; stick.classList.toggle('run', touch.run);
+  touch.x = dx / n * live; touch.y = dy / n * live; touch.run = len > R * .97; stick.classList.toggle('run', touch.run);
 }
 pad.addEventListener('pointerdown', e => {
-  if (e.target !== pad) return;
+  const arrow = turn.contains(e.target); if (e.target !== pad && !arrow) return;
   pad.setPointerCapture(e.pointerId);
-  if (!touch.stick && e.clientX < innerWidth * .45) {
+  if (arrow || driving && onSteer(e)) { if (touch.steer === null) { touch.steer = e.pointerId; moveSteer(e.clientX); } }
+  else if (!driving && !touch.stick && e.clientX < innerWidth * .45) {
     const w = stick.offsetWidth / 2, h = stick.offsetHeight / 2, x = Math.max(e.clientX, w + 8), y = clamp(e.clientY, h + 8, innerHeight - h - 8);
     touch.stick = { id: e.pointerId, x, y }; stick.style.cssText = `left:${x - w}px;top:${y - h}px;bottom:auto`; stick.classList.add('held'); moveStick(e);
   } else if (!touch.look) touch.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
 });
 pad.addEventListener('pointermove', e => {
   if (e.pointerId === touch.stick?.id) return moveStick(e);
+  if (e.pointerId === touch.steer) return moveSteer(e.clientX);
   const l = touch.look; if (e.pointerId !== l?.id) return;
   input.yaw -= (e.clientX - l.x) * .0056; input.pitch = clamp(input.pitch + (e.clientY - l.y) * .0042, -.32, 1.15); input.idle = 0; l.x = e.clientX; l.y = e.clientY;
 });
-const padUp = e => { if (e.pointerId === touch.stick?.id) releaseStick(); if (e.pointerId === touch.look?.id) touch.look = null; };
+const padUp = e => { if (e.pointerId === touch.stick?.id) releaseStick(); if (e.pointerId === touch.steer) releaseSteer(); if (e.pointerId === touch.look?.id) touch.look = null; };
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, padUp);
 for (const b of pad.querySelectorAll('[data-hold]')) {
   b.addEventListener('pointerdown', () => { touch[b.dataset.hold] = 1; b.classList.add('on'); });

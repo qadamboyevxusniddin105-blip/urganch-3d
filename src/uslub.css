@@ -104,9 +104,11 @@ body.play #place.on{opacity:1}
 #stick.held{opacity:1}
 #stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#ffffffe0;transform:translate(var(--kx,0px),var(--ky,0px))}
 #stick.run{border-color:var(--sun)}#stick.run i{background:var(--sun)}
-.drive #stick{width:164px;height:68px;border-radius:34px}
-.drive #stick::before,.drive #stick::after{content:"";position:absolute;top:50%;margin-top:-8px;border:8px solid transparent}
-.drive #stick::before{left:4px;border-right-color:#fff}.drive #stick::after{right:4px;border-left-color:#fff}
+.drive #stick{display:none}
+/* Mashinada: ikkita katta burish tugmasi */
+#burish{display:none;position:absolute;pointer-events:none;left:var(--sl);bottom:var(--sb);gap:12px}.drive #burish{display:flex}
+#pad #burish button{position:static;width:88px;height:88px;border-radius:22px;pointer-events:auto}
+#burish svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0008)}#burish .on svg{filter:none}
 #pad button{position:absolute;display:grid;place-items:center;border:2px solid #ffffffa6;border-radius:14px;background:#07283ca6;color:var(--paper);font:700 14px/1 Rubik,sans-serif;touch-action:none;text-shadow:0 1px 3px #0009}
 #pad button.on{background:var(--paper);color:var(--ink);text-shadow:none;transform:translateY(2px)}
 #pad .pedal{display:none;align-items:end;padding-bottom:12px;background:repeating-linear-gradient(0deg,#ffffff2e 0 3px,#fff0 3px 11px) 50% 12px/58% calc(100% - 48px) no-repeat,#07283ca6}
@@ -116,7 +118,7 @@ body.play #place.on{opacity:1}
 #pad #brake{right:calc(var(--sr) + 94px);bottom:var(--sb);width:94px;height:84px}
 #pad #hand{display:none;right:calc(var(--sr) + 94px);bottom:calc(var(--sb) + 98px);width:94px;height:50px;border-radius:25px}
 .drive #pad #hand{display:grid}
-#pad #horn{display:none;left:calc(var(--sl) + 6px);bottom:calc(var(--sb) + 86px);width:88px;height:46px;border-radius:23px}.drive #pad #horn{display:grid}
+#pad #horn{display:none;left:var(--sl);bottom:calc(var(--sb) + 102px);width:88px;height:46px;border-radius:23px}.drive #pad #horn{display:grid}
 #pad #ride{right:var(--sr);bottom:calc(var(--sb) + 150px);height:56px;padding:0 24px;border:0;border-radius:30px;background:var(--sun);color:var(--ink);font-size:17px;text-shadow:none;box-shadow:0 6px 20px #0006}
 .drive #pad #ride{bottom:calc(var(--sb) + 136px);height:46px;min-width:80px;padding:0 12px;border:2px solid #ffffffa6;background:#07283ca6;color:var(--paper);font-size:14px;box-shadow:none}
 #pad #ride[hidden]{display:none}
@@ -145,4 +147,5 @@ body.play #place.on{opacity:1}
 @media(orientation:landscape) and (max-height:480px){
   body:not(.drive) #pad #ride{right:calc(var(--sr) + 88px);bottom:calc(var(--sb) + 88px);height:50px}
 }
-@media(max-width:400px){.drive #stick{width:128px;left:14px}}
+@media(max-width:440px){#burish{gap:8px}#pad #burish button{width:66px;height:84px}}
+@media(max-width:385px){#burish{gap:6px}#pad #burish button{width:58px}#burish svg{width:38px}}
