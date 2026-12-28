@@ -34,7 +34,7 @@ function yig() {
   const k = kod(); tekshir(k);
   const qoy = s => s.replace(/@@([\w./-]+)@@/g, (_, yol) => {
     if (yol === 'js') return k.js.slice(0, -1);
-    if (/\.(webp|woff2|png|jpg|mp3)$/.test(yol)) return readFileSync(join(SRC, yol)).toString('base64');
+    if (/\.(webp|woff2|png|jpg|mp3|bin)$/.test(yol)) return readFileSync(join(SRC, yol)).toString('base64');
     const t = matn(yol).slice(0, -1); return extname(yol) === '.json' ? t.replaceAll('</', '<\\/') : qoy(t);
   });
   return qoy(matn('sahifa.html'));

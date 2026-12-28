@@ -74,12 +74,14 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20g-panjara` | Amir Temur bog'i va UrDU hududini o'ragan panjara |
 | `20h-teatr` | Ogahiy nomidagi Xorazm musiqali drama teatri va oldidagi bog' |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
+| `21a-yengil-mashinalar`, `21e-tayyor-model` | Nexia, Gentra, Malibu, Matiz va Tico kuzovlari; tayyor 3D modelni (Cobalt) o'qish va bo'yash |
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
 | `21d-trolleybus`, `22b-trolleybus` | T1 trolleybusi: modeli va surati; yo'nalishi, simlari, bekatlari, shtangalari |
 | `21c-taksi-bezagi`, `24b-taksi` | taksi yozuvi va tomdagi chiroq; buyurtma, yo'l haqi, reyting va hamyon |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
-| `src/malumot/`, `src/rasm/` | xarita va ovoz ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
+| `src/malumot/`, `src/rasm/` | xarita, ovoz va Cobalt modeli ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
+| `asboblar/model-yengil.mjs` | og'ir 3D modelni o'yin uchun yengillashtiradigan asbob, o'yin yig'ilishida kerak emas |
 | `ilova/` | telefon ekraniga o'rnatish uchun belgilar; `muqova.jpg` — havola Telegramda yuborilganda chiqadigan rasm (teglari `src/sahifa.html` boshidagi `og:` qatorlarida) |
 
 `src/js/` dagi fayllar raqami bo'yicha ketma-ket ulanib, bitta umumiy modul bo'ladi. Shuning uchun ular orasida `import` va `export` yo'q, tartib esa muhim: yangi fayl qo'shsangiz, raqamini to'g'ri tanlang.
@@ -158,7 +160,7 @@ Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada y
 
 **Piyodalar qoidasi.** Odamlar faqat trotuar, yo'lak va maydonlarda yuradi. Qarama-qarshi qatnovlar orasidagi ajratgich, aylanma ichi va qatnov qismi ular uchun yopiq. Katta ko'cha faqat svetofordagi zebradan kesib o'tiladi: mashinalarga yashil yonib tursa, odam trotuar chetida ko'chaga qarab kutadi, qizil yonib, o'tib olishga vaqt yetsa, yuradi. Hovli va mahalla ichidagi tor yo'llar svetoforsiz kesiladi. Yo'laklar xaritadan o'zi hisoblanadi (`footGraph()`), zebrasi yo'q svetoforli chorrahaga zebra ham chiziladi. Mashina ustiga kelsa yoki mushtlashish boshlansa, odam qochib yo'lga chiqib ketishi mumkin.
 
-Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalar ham suratlarga qarab yasalgan: shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
+Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalarning Cobaltdan boshqasi suratlarga qarab yasalgan (Cobalt — tayyor model, pastda): shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
 
 21 ta katta chorrahada suratdagidek Г shaklli svetofor turadi: ikki chiroq, orasida sekund sanagichi, kameralar va ustunda kesuvchi ko'chaga qaragan yon chiroq. Ro'yxati `CITY_CONFIG.signals` da: `x`, `z` — markaz, `r` — shu doiradagi tugunlar bitta chorraha, `green` — yashil soniyalari (ikkita son — ikki ko'cha navbat bilan, to'rtta son — har tomon alohida). Ustun, zebra va to'xtash chizig'i o'zi joylashadi; ko'rinishi `gantryModel()` da.
 
@@ -261,6 +263,12 @@ O'yin maydoni ikki to'rtburchakdan iborat, ular `CITY_CONFIG.areas` da. Yangi ma
 ## Xarita ma'lumoti
 
 © [OpenStreetMap](https://www.openstreetmap.org/copyright) hissadorlari, [Overture Maps](https://overturemaps.org/) orqali, ODbL litsenziyasi. Bino balandliklarining ko'pi va fasadlar taxminiy.
+
+## Cobalt modeli
+
+Ko'chadagi Cobalt shu modeldan olingan: ["chevrolet Cobalt ltz"](https://sketchfab.com/3d-models/chevrolet-cobalt-ltz-6bbacfcb4c224acda978f5ee74554b58), muallifi [uzb_rx7](https://sketchfab.com/uzbek_supra), litsenziyasi [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/).
+
+O'zgartirilgan joylari: 1 053 637 uchburchakdan yaqinda ko'rinadigani taxminan 19 mingga, uzoqdagisi 1,6 mingga tushirilgan, ranglari o'yinga moslangan, davlat raqami va shinalari qaytadan yasalgan. Yengillashtirish `asboblar/model-yengil.mjs` bilan qilingan, u [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT) dan foydalanadi.
 
 ## Shriftlar
 

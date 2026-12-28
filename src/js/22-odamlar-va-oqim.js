@@ -129,7 +129,7 @@ function buildTraffic() {
     m.count++; return i;
   }
   const rgb = (a, i, c) => { a.array[i * 3] = c[0]; a.array[i * 3 + 1] = c[1]; a.array[i * 3 + 2] = c[2]; }, lin = h => new THREE.Color(h).toArray(), pal = l => l.map(lin);
-  for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.bus) k.body = instanced(k.skin, k.paint ?? big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); if (k.livery) k.cab2 = instanced(k.livery.all, yellow, MAX[0], { color: false }); }
+  for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.top) k.hd = instanced(k.top, mat, 12, { b: true }); if (k.bus) k.body = instanced(k.skin, k.paint ?? big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); if (k.livery) k.cab2 = instanced(k.livery.all, yellow, MAX[0], { color: false }); }
   const seated = instanced(sitter(), crowd, MAX[0] * 3, { b: true }), folk = [false, true].flatMap(lite => ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k, lite), walkMat, MAX[1], { b: true, walk: true })));
   const shade = (() => { const s = softShadow(1, 1, .6); return instanced(s.geometry, s.material, MAX[0] + MAX[1], { color: false }); })();
   const TOP = pal(T.clothes), PANTS = pal(T.pants), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]], WHITE = lin('#f4f5f3');
@@ -462,7 +462,7 @@ function buildTraffic() {
         let way; if (!D) { way = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.05).rotateY(-Math.PI / 2), hole); way.position.set(-k.W / 2 - .014, 1.42, k.door - .005); way.visible = false; shell.add(way); }      // avtobusning ochiq eshigi
         const column = new THREE.Group(), rudder = new THREE.Group(); column.position.set(seat.x, seat.y + .38, seat.z + .50); column.rotation.x = .72; if (D) shell.add(column); column.add(rudder); rudder.add(new THREE.Mesh(rudderGeo, rudderMat));
         const tail = { material: { set emissiveIntensity(v) { const on = v > 1 ? 1 : 0; if (on !== lit) { lit = on; body.iB.array.set(TAIL[on]); body.iB.needsUpdate = true; } } } };
-        return { tail, rudder, wheel: D && (() => { const m = single(D.wheel, paint, true, true); tinted.push(m); return m; }), axles: D ? [[D.hub, k.ax0], [-D.hub, k.ax0], [D.hub, k.ax1], [-D.hub, k.ax1]] : [],
+        return { tail, rudder, wheel: D && (x => { const m = single(D.wheel, paint, true, true); if (D.turn && x < 0) m.rotation.y = Math.PI; tinted.push(m); return m; }), axles: D ? [[D.hub, k.ax0], [-D.hub, k.ax0], [D.hub, k.ax1], [-D.hub, k.ax1]] : [],
           kit: { doors, swing(dt) { for (const s of [1, -1]) { const d = doors[s]; if (d.open === d.want) continue; d.open = clamp(d.open + Math.sign(d.want - d.open) * dt / (d.want ? .42 : .34), Math.min(d.open, d.want), Math.max(d.open, d.want)); d.node.rotation.y = -s * door.angle * DEG * d.max * smooth(0, 1, d.open); if (way && s < 0) { way.visible = d.open > 0; way.scale.z = .98 * smooth(0, 1, d.open) + .001; } } } } };
       },
     };
@@ -601,15 +601,15 @@ function buildTraffic() {
   /* ── Chizish ro'yxati ── */
   const poled = [];
   function draw(dt = 0) {
-    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.body) k.body.count = 0; if (k.cab2) k.cab2.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
+    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.hd) k.hd.count = 0; if (k.body) k.body.count = 0; if (k.cab2) k.cab2.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
     const cx = camera.position.x, cz = camera.position.z;
     poled.length = 0; for (const n of npc) if (n.live && n.k === tram) poled.push([n, n.x, n.y, n.z, n.s, n.c, n.pitch, seen(n.x, n.z, 5) && Math.hypot(n.x - cx, n.z - cz) < 130]); for (const q of cars) if (q.k === tram) poled.push([q, q.pos.x, q.pos.y, q.pos.z, Math.sin(q.heading), Math.cos(q.heading), q.pitch, true]); t1?.draw(poled, dt);
     for (const n of npc) {
       if (!n.live || !seen(n.x, n.z, n.hl + .6)) continue;
-      const d = Math.hypot(n.x - cx, n.z - cz), k = n.k, s = n.s, c = n.c, m = d < T.lod[0] ? k.mesh : k.far, i = put(m, n.x, n.y, n.z, s, c, M, n.pitch); if (i < 0) continue;
-      rgb(m.instanceColor, i, n.color); rgb(m.iB, i, TAIL[n.brake]); if (k.body) k.body.iB.array[put(k.body, n.x, n.y, n.z, s, c, M, n.pitch) * 3] = n.sign; if (m === k.mesh) put(k.pane, n.x, n.y, n.z, s, c, M, n.pitch); if (n.taxi && d < 110) put(k.cab2, n.x, n.y, n.z, s, c, M, n.pitch);
+      const d = Math.hypot(n.x - cx, n.z - cz), k = n.k, s = n.s, c = n.c; let m = d >= T.lod[0] ? k.far : k.hd && d < T.lod[2] ? k.hd : k.mesh, i = put(m, n.x, n.y, n.z, s, c, M, n.pitch); if (i < 0 && m === k.hd) i = put(m = k.mesh, n.x, n.y, n.z, s, c, M, n.pitch); if (i < 0) continue;
+      rgb(m.instanceColor, i, n.color); rgb(m.iB, i, TAIL[n.brake]); if (k.body) k.body.iB.array[put(k.body, n.x, n.y, n.z, s, c, M, n.pitch) * 3] = n.sign; if (m !== k.far) put(k.pane, n.x, n.y, n.z, s, c, M, n.pitch); if (n.taxi && d < 110) put(k.cab2, n.x, n.y, n.z, s, c, M, n.pitch);
       if (d < 75) { const o = shade.count; put(shade, n.x, n.y + .008, n.z, s, c, k.L * 1.25 * M, n.pitch, k.W * 1.55 * M); shade.instanceMatrix.array[o * 16 + 5] = M; }
-      if (m === k.mesh) { const cp = Math.cos(n.pitch), sp = Math.sin(n.pitch); for (const m of n.crew) { const [x, y, z] = m.s, zz = (z * cp - y * sp) * M, j = put(seated, n.x + c * x * M + s * zz, n.y + (y * cp + z * sp) * M, n.z - s * x * M + c * zz, s, c, M, n.pitch); if (j < 0) break; rgb(seated.instanceColor, j, m.top); rgb(seated.iB, j, m.hair); } }
+      if (m !== k.far) { const cp = Math.cos(n.pitch), sp = Math.sin(n.pitch); for (const m of n.crew) { const [x, y, z] = m.s, zz = (z * cp - y * sp) * M, j = put(seated, n.x + c * x * M + s * zz, n.y + (y * cp + z * sp) * M, n.z - s * x * M + c * zz, s, c, M, n.pitch); if (j < 0) break; rgb(seated.instanceColor, j, m.top); rgb(seated.iB, j, m.hair); } }
     }
     const sit = (o, n, d = 0) => { const cp = Math.cos(n.pitch), sp = Math.sin(n.pitch); for (const m of n.crew) { const [x, y, z] = m.s, zz = (z * cp - y * sp) * M, j = put(seated, o.x + n.c * x * M + n.s * zz, o.y + (y * cp + z * sp) * M, o.z - n.s * x * M + n.c * zz, n.s, n.c, M, n.pitch); if (j < 0) break; rgb(seated.instanceColor, j, m.top); rgb(seated.iB, j, m.hair); } };
     for (const q of cars) if (q.crew?.length) sit(q.pos, { crew: q.crew, pitch: q.pitch, s: Math.sin(q.heading), c: Math.cos(q.heading) });
@@ -624,7 +624,7 @@ function buildTraffic() {
       rgb(f.instanceColor, i, p.top); rgb(f.iB, i, p.low); f.iWalk.array[i * 2] = p.ph; f.iWalk.array[i * 2 + 1] = clamp(p.v / 1.5, 0, 1) * (p.v > 3 ? .85 : p.kind ? .3 : .5);
       if (d < 45) { const o = shade.count; if (put(shade, p.x, p.y + .007, p.z, 0, 1, .82 * M, 0, .95 * M) >= 0) shade.instanceMatrix.array[o * 16 + 5] = M; }
     }
-    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.body) flush(k.body); if (k.cab2) flush(k.cab2); } flush(seated); flush(shade); folk.forEach(flush); acting.forEach(flush); aimMark();
+    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.hd) flush(k.hd); if (k.body) flush(k.body); if (k.cab2) flush(k.cab2); } flush(seated); flush(shade); folk.forEach(flush); acting.forEach(flush); aimMark();
     const st = poles.map(p => light(p.s, now)).join(''); if (st !== lastState && poles.length) { lastState = st; bulbs.forEach(([g, j], i) => rgb(lamp.instanceColor, i, light(g, now) === j ? LAMP[j] : OFF[j])); lamp.instanceColor.needsUpdate = true; }
     for (const d of digits) {                      // sanagich: qizil va yashilda qolgan soniya
       if (Math.abs(d.x - camera.position.x) > 130 || Math.abs(d.z - camera.position.z) > 130) continue;

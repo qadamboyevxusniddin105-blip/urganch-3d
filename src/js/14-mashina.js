@@ -20,7 +20,7 @@ class Car {
     this.shell = new THREE.Group(); this.root.add(this.shell);
     const { tail, wheel, axles, rudder, kit } = (made?.build ?? (kind === 'damas' ? buildDamas : buildByd))(this.shell), wm = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.tail = tail; this.rudder = rudder; this.kit = kit; this.doors = kit.doors;
-    this.wheels = axles.map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, this.spec.wheelR, z); const m = made ? wheel() : new THREE.Mesh(wheel, wm); if (!made) m.castShadow = true; p.add(m); this.root.add(p); return p; });
+    this.wheels = axles.map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, this.spec.wheelR, z); const m = made ? wheel(x) : new THREE.Mesh(wheel, wm); if (!made) m.castShadow = true; p.add(m); this.root.add(p); return p; });
     const under = softShadow(this.spec.halfW * 3, this.spec.halfL * 2.55, .72); under.position.y = .015; this.root.add(under);
     if (place) this.place(place); cars.push(this);
   }

@@ -24,7 +24,7 @@ const taxiSign = (y = 0, z = 0) => { const w = .31, h = .17, t = .085, q = .05, 
     [...box(1, [[w, 0, F], [w, 0, B], [w - .02, h, B + q], [w - .02, h, F - q]]), 'yon'], [...box(1, [[-w, 0, B], [-w, 0, F], [-w + .02, h, F - q], [-w + .02, h, B + q]]), 'yon'], [...box(1, [[-w + .02, h, F - q], [w - .02, h, F - q], [w - .02, h, B + q], [-w + .02, h, B + q]]), 'yon']]; };
 /* Bitta NPC modeli uchun: all — butun mashina, shell — eshiksiz qismi, doors — old eshiklarniki (ilgak atrofida) */
 function taxiLivery(k) {
-  const w = k.W / 2 + .010, { zA, zC, z0, z1 } = k.cab, zF = zA - .09, zB = lerp(zA, zC, k.win[0][1] + .02), rear = k.ax1 + k.R + .07, y0 = .43, y1 = .74, mid = [y0 + .06, y1 - .06];
+  const w = k.W / 2 + .010, { z0, z1 } = k.cab, { zF, zB } = carShape(k), rear = k.ax1 + k.R + .07, y0 = .43, y1 = .74, mid = [y0 + .06, y1 - .06];
   const strip = (s, a, b, [lo, hi], art) => { const [p, r] = s > 0 ? [a, b] : [b, a]; return [[s * w, lo, p], [s * w, lo, r], [s * w, hi, r], [s * w, hi, p], art]; };
   const door = s => strip(s, zF - .05, zB + .04, [y0, y1], 'yozuv'), back = s => strip(s, zB - .05, rear, mid, 'katak'), top = taxiSign(k.H - .015, lerp(z0, z1, .38)), shell = [back(1), back(-1), ...top];
   return { all: taxiQuads([door(1), door(-1), ...shell]), shell: taxiQuads(shell), doors: Object.fromEntries([1, -1].map(s => [s, taxiQuads([door(s)]).translate(-s * (k.W / 2 - .02), 0, -zF)])) };
