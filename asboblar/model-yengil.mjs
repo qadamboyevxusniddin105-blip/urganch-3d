@@ -11,7 +11,7 @@ import { resolve } from 'node:path';
 const [, , NOM, PAPKA, SIQUVCHI] = process.argv, NATIJA = new URL(`../src/malumot/${NOM}.bin`, import.meta.url), { MeshoptSimplifier: S } = await import(pathToFileURL(resolve(SIQUVCHI)).href); await S.ready;
 
 /* ── Bo'yoq turlari: o'yindagi rangi src/js/21a-yengil-mashinalar.js da ── */
-const T = { kuzov: 0, plastik: 1, panjara: 2, xrom: 3, oyna: 4, belgi: 5, fara: 6, linza: 7, stop: 8, stopoq: 9, shina: 10, disk: 11, salon: 12, orindiq: 13, stopdon: 14, ostki: 15, peshoyna: 16, burilish: 17 }, MODEL = (await import(`./modellar/${NOM}.mjs`)).default(T);
+const T = { kuzov: 0, plastik: 1, panjara: 2, xrom: 3, oyna: 4, belgi: 5, fara: 6, linza: 7, stop: 8, stopoq: 9, shina: 10, disk: 11, salon: 12, orindiq: 13, stopdon: 14, ostki: 15, peshoyna: 16, burilish: 17, charm: 18 }, MODEL = (await import(`./modellar/${NOM}.mjs`)).default(T);
 
 /* ── glTF ── */
 const g = JSON.parse(readFileSync(`${PAPKA}/scene.gltf`, 'utf8')), B = readFileSync(`${PAPKA}/scene.bin`), AR = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
@@ -172,6 +172,18 @@ function tasma(o) {
   for (const [t, [a, b, c, d]] of MODEL.naqsh ?? []) { const A = zich([a, b], .12), n = A.length - 1; yol(t, A.map((p, i) => [[d[0] + (c[0] - d[0]) * i / n, d[1] + (c[1] - d[1]) * i / n], p]), .003); }
   return r;
 }
+/* Uch o'lchamli choklar: papkada choklar.json bo'lsa (modellar/choklarni-yop.py yozadi), har chiziq siqilgan yuzaning eng yaqin joyiga yotqiziladi */
+const CHOK3 = existsSync(`${PAPKA}/choklar.json`) ? [...JSON.parse(readFileSync(`${PAPKA}/choklar.json`)), ...MODEL.chok3 ?? []] : null;
+function chok3(o, eni = .0055, balandlik = .0018) {
+  const ayir = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], kop3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nq = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], bir = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, r = { p: [], n: [], c: [], i: [] }, U = [];
+  for (let t = 0; t < o.i.length; t += 3) { if (o.c[o.i[t]] !== T.kuzov) continue; const [a, b, c] = [0, 1, 2].map(e => [0, 1, 2].map(k => o.p[o.i[t + e] * 3 + k])), u = ayir(b, a), v = ayir(c, a), n = kop3(u, v); if (Math.hypot(...n) > 1e-9) U.push({ a, u, v, n: bir(n), q: [0, 1, 2].map(k => [Math.min(a[k], b[k], c[k]) - .03, Math.max(a[k], b[k], c[k]) + .03]) }); }
+  const yuzada = p => { let m = null; for (const { a, u, v, n, q } of U) { if (q.some(([x, y], k) => p[k] < x || p[k] > y)) continue; const w = ayir(p, a), h = nq(w, n), f = [w[0] - n[0] * h, w[1] - n[1] * h, w[2] - n[2] * h], uu = nq(u, u), uv = nq(u, v), vv = nq(v, v), d = uu * vv - uv * uv, s = (nq(f, u) * vv - nq(f, v) * uv) / d, t = (nq(f, v) * uu - nq(f, u) * uv) / d; if (s < -.02 || t < -.02 || s + t > 1.02 || Math.abs(h) > .03) continue; if (!m || Math.abs(h) < Math.abs(m.h)) m = { h, n, p: [p[0] - n[0] * h, p[1] - n[1] * h, p[2] - n[2] * h] }; } return m; };
+  for (const L of CHOK3) {
+    const Q = L.flatMap((a, i) => { const b = L[i + 1]; if (!b) return [a]; const n = Math.ceil(Math.hypot(...ayir(b, a)) / .07); return Array.from({ length: n }, (_, k) => a.map((v, c) => v + (b[c] - v) * k / n)); }), H = Q.map(yuzada); let old = -1;
+    Q.forEach((_, i) => { const h = H[i]; if (!h) { old = -1; return; } const y = bir(ayir(Q[Math.min(Q.length - 1, i + 1)], Q[Math.max(0, i - 1)])), e = bir(kop3(y, h.n)), at = r.c.length; for (const s of [1, -1]) { r.p.push(...h.p.map((v, k) => v + e[k] * s * eni / 2 + h.n[k] * balandlik)); r.n.push(...h.n); r.c.push(T.panjara); } if (old >= 0) r.i.push(old, at, old + 1, old + 1, at, at + 1); old = at; });
+  }
+  return r;
+}
 const birga = (...l) => { const r = { p: [], n: [], c: [], i: [] }; for (const o of l) { const e = r.c.length; r.p.push(...o.p); r.n.push(...o.n); r.c.push(...o.c); for (const i of o.i) r.i.push(i + e); } return r; };
 const barcha = [...Array(nt).keys()], suril = (o, d) => { const s = d[0] > 0 ? -1 : 1; for (let i = 0; i < o.p.length; i++) { const f = i % 3 === 1 ? 1 : s; o.p[i] = (o.p[i] - d[i % 3]) * f; o.n[i] *= f; } return o; };      // g'ildirak markazga keladi, tashqari yuzi doim -X da (chap g'ildirakdan olingani yarim aylanadi)
 const kuz = barcha.filter(t => guruh[t] !== 3 && guruh[t] !== 4 && tash.korindi(t, 8)), CH = { batafsil: { disk: [1100, .002] }, orta: { disk: [300, .006] }, uzoq: { disk: [16, .02] }, ...MODEL.byudjet.chark }, gil = barcha.filter(t => guruh[t] === 3 && chark.korindi(t)), osh = barcha.filter(t => guruh[t] === 4 && tash.korindi(t) && !tash.ters(t));
@@ -189,6 +201,8 @@ const tT = { ters: tash.ters }, tG = { ters: chark.ters, chek: CH.chek ?? .1 }, 
 };
 
 if (MODEL.chok || MODEL.naqsh) { const t = tasma(birga(bolak.kuzov, bolak.eshik1, bolak.eshik2)); console.log('tasma', t.i.length / 3); bolak.kuzov = birga(bolak.kuzov, t); if (MODEL.naqsh) { MODEL.chok = null; bolak.orta = birga(bolak.orta, tasma(bolak.orta)); } }
+
+if (CHOK3) { const t = chok3(birga(bolak.kuzov, bolak.eshik1, bolak.eshik2)); console.log('chok', t.i.length / 3); bolak.kuzov = birga(bolak.kuzov, t); }
 
 /* ── Yozish: nuqta 1 mm aniqlikda, normal 2 bayt (sakkizyoq), indeks "eng katta raqamdan farq" ko'rinishida ── */
 function tartib(o) { const at = new Map(), r = { p: [], n: [], c: [], i: [] }; for (const i of o.i) { let v = at.get(i); if (v === undefined) { v = r.c.length; at.set(i, v); r.p.push(o.p[i * 3], o.p[i * 3 + 1], o.p[i * 3 + 2]); r.n.push(o.n[i * 3], o.n[i * 3 + 1], o.n[i * 3 + 2]); r.c.push(o.c[i]); } r.i.push(v); } return r; }

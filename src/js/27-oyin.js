@@ -194,7 +194,7 @@ async function boot() {
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic); t1 = buildTrolley();
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); nur.ready(); hud.drawBase(); nav.ready(); });
   const { spawn } = CITY_CONFIG, back = resumeSpot();
-  car = traffic.mine('BYD', back?.car ? back : spawn.byd); traffic.mine('Damas', spawn.damas); traffic.mine('Tracker', spawn.tracker); traffic.mine('Cobalt', spawn.taksi, { name: 'Taksi', icon: '#ffcc00' }); player = new Player(spawn.player); player.animate(1, 0); input.yaw = spawn.player.yaw * DEG;
+  car = traffic.mine('BYD', back?.car ? back : spawn.byd); traffic.mine('Damas', spawn.damas); traffic.mine('Tracker', spawn.tracker); traffic.mine('Lixiang', spawn.lixiang); traffic.mine('Cobalt', spawn.taksi, { name: 'Taksi', icon: '#ffcc00' }); player = new Player(spawn.player); player.animate(1, 0); input.yaw = spawn.player.yaw * DEG;
   if (back) { const [x, z] = back.car ? car.world(car.spec.halfW + .8, 0) : [back.x, back.z]; player.pos.set(x, 0, z); input.yaw = back.yaw * DEG; }
   for (const r of [player.root, ...cars.map(q => q.root)]) r.traverse(o => { if (o.castShadow) { o.userData.live = true; o.castShadow = quality.live; } });
   markOpaque(scene); vaqt.ready(); updateCamera(0); updateShadow(); traffic.update(0);

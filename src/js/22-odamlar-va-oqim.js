@@ -473,7 +473,7 @@ function buildTraffic() {
     q.root.traverse(o => { if (o.userData.live) o.castShadow = quality.live; }); q.dress(n.color, n.sign, n.taxi); q.taxi = n.taxi; q.rod = n.rod; q.pos.copy(n.pos); q.vel.x = q.vel.z = 0; q.heading = n.heading; for (const s of [1, -1]) { q.doors[s].open = q.doors[s].want = 0; q.doors[s].node.rotation.y = 0; }
     Object.assign(q, { stolen: true, k, crew: n.crew.slice(), steer: 0, yawRate: 0, pitch: n.pitch, lean: 0, squat: 0, shake: 0, vf: 0, slip: 0, pedal: 0, acc: 0, ay: 0, leanV: 0, squatV: 0, hands: 0, drift: 0, shutAt: 0 }); q.sync(); n.live = false; return q;
   }
-  /* O'yinchining start joyidagi o'z mashinalari: BYD, Damas, Tracker va taksi. Rangi — modelning birinchi rangi, taksi doim oq */
+  /* O'yinchining start joyidagi o'z mashinalari: BYD, Damas, Tracker, Lixiang va taksi. Rangi — modelning birinchi rangi, taksi doim oq */
   function mine(name, place, spec) {
     const k = kinds.find(o => o.name === name), kit = kitOf(k), taxi = spec?.name === 'Taksi', q = new Car({ spec: { ...k.spec, ...spec }, build: kit.build }, null); q.k = k; q.crew = []; q.taxi = taxi; kit.dress(taxi ? WHITE : k.colors[0], 0, taxi); q.place(place); return q;
   }

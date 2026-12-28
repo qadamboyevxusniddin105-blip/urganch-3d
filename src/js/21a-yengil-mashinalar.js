@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════════════
    13b-1. Yengil mashinalar. Hammasi foydalanuvchi bergan tayyor 3D modellardan, mualliflari:
    Cobalt, Nexia, Gentra — uzb_rx7; Malibu — Glory Hunter; Matiz — Serial Designation N-0X0010010; Tico — Jamshidbek;
-   Damas — own.guest (hammasi CC BY 4.0); BYD — Ddiaz Design (CC BY-NC-SA 4.0: faqat notijorat);
+   Damas — own.guest (hammasi CC BY 4.0); Lixiang — Marlinjinx (CC BY 4.0); BYD — Ddiaz Design (CC BY-NC-SA 4.0: faqat notijorat);
    Tracker — SketchUp modeli, faylida muallifi va litsenziyasi yozilmagan. Havolalari README.md da.
    O'yin uchun asboblar/model-yengil.mjs yengillashtirgan va src/malumot/<nom>.bin ga yozgan. Old +Z, metrda, yer y = 0
    ════════════════════════════════════════════════════════════════════ */
@@ -15,7 +15,7 @@ function carPlates(models) {
 }
 
 /* Bo'yoq turlari, tartibi asbobdagidek: [rang, yaltiroqlik]; 0 — mashina rangi, 1 — xira, 2 — yaltiroq, 3 — yonadigan chiroq */
-const READY_PAINT = [null, ['#101214', 1], ['#0a0b0c', 1], ['#aeb6ba', 2], ['#0d1317', 2], ['#b9831f', 2], ['#8b9499', 2], ['#dfe6ea', 3], ['#b8141e', 3], ['#d6dadc', 1], ['#17191b', 1], ['#a9b0b4', 2], ['#2a2d31', 1], ['#4a4f56', 1], ['#7a0d14', 1], ['#0a0b0c', 1], ['#0d1317', 2], ['#c4691a', 2]];
+const READY_PAINT = [null, ['#101214', 1], ['#0a0b0c', 1], ['#aeb6ba', 2], ['#0d1317', 2], ['#b9831f', 2], ['#8b9499', 2], ['#dfe6ea', 3], ['#b8141e', 3], ['#d6dadc', 1], ['#17191b', 1], ['#a9b0b4', 2], ['#2a2d31', 1], ['#4a4f56', 1], ['#7a0d14', 1], ['#0a0b0c', 1], ['#0d1317', 2], ['#c4691a', 2], ['#6b452c', 1]];
 const readyModels = new Map();
 function readyModel(name) {
   if (readyModels.has(name)) return readyModels.get(name);

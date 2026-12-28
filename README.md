@@ -137,7 +137,7 @@ Qahramon yuradi, yuguradi (Shift bilan taxminan 38 km/h), sakraydi (0,95 m) va c
 
 F bosilganda qahramon eshik oldiga boradi, uni ochib o'tiradi, eshik o'zi yopiladi. Haydovchi tomoni to'silgan bo'lsa, o'ng eshikdan foydalanadi. Eshikka yetguncha F yana bosilsa, bekor bo'ladi. Eshikning oshiq-moshig'i, ochilish burchagi va turish joyi `CITY_CONFIG.vehicles` dagi `door` da.
 
-O'yinchining uchta mashinasi bor: qora BYD Song Plus (asosiysi, xorijda Seal U nomi bilan sotiladi), oq Damas va oq Tracker. Haydovchisi rulda ko'rinadi. Tezligi va boshqaruvi `CITY_CONFIG.traffic.models` dagi `BYD`, `Damas` va `Tracker` qatorida (`drive`, `own`), turadigan joyi `CITY_CONFIG.spawn` da.
+O'yinchining to'rtta mashinasi bor: qora BYD Song Plus (asosiysi, xorijda Seal U nomi bilan sotiladi), oq Damas, oq Tracker va qora Lixiang L9. Haydovchisi rulda ko'rinadi. Tezligi va boshqaruvi `CITY_CONFIG.traffic.models` dagi `BYD`, `Damas`, `Tracker` va `Lixiang` qatorida (`drive`, `own`), turadigan joyi `CITY_CONFIG.spawn` da.
 
 **Haydash fizikasi.** Mashinani shinalar buradi: old va orqa o'q sirg'anish burchagiga qarab alohida yon kuch beradi. Shundan quyidagilar o'zi kelib chiqadi:
 
@@ -167,7 +167,7 @@ Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar 
 
 ## Mashina olish va mushtlashish
 
-**Mashina olish.** Ko'chadagi o'n bitta modelning hammasini (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico, Damas, Tracker, BYD, avtobus, trolleybus) olsa bo'ladi. Yaqin borib F (telefonda «…ni olish») bosilsa, haydovchi to'xtaydi, qahramon eshik oldiga aylanib boradi, uni ochib, haydovchini yoqasidan tortib tushiradi va o'zi o'tiradi. Eshikkacha qayta bosilsa, bekor bo'ladi. Yo'lovchilar narigi eshikdan chiqib qochadi, avtobusdagilar joyida qoladi. Eshik oldi devor yoki boshqa mashina bilan to'silgan bo'lsa, «joy tor» deydi. Har modelning tezlanishi, eng katta tezligi, burilishi, motor ovozi va signali o'ziniki (`CITY_CONFIG` ichidagi model qatorida `drive`). Tashlab ketilgan mashina 75 birlikdan uzoqda va ko'rinmay qolsa, yo'qoladi.
+**Mashina olish.** Ko'chadagi o'n ikkita modelning hammasini (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico, Damas, Tracker, BYD, Lixiang, avtobus, trolleybus) olsa bo'ladi. Yaqin borib F (telefonda «…ni olish») bosilsa, haydovchi to'xtaydi, qahramon eshik oldiga aylanib boradi, uni ochib, haydovchini yoqasidan tortib tushiradi va o'zi o'tiradi. Eshikkacha qayta bosilsa, bekor bo'ladi. Yo'lovchilar narigi eshikdan chiqib qochadi, avtobusdagilar joyida qoladi. Eshik oldi devor yoki boshqa mashina bilan to'silgan bo'lsa, «joy tor» deydi. Har modelning tezlanishi, eng katta tezligi, burilishi, motor ovozi va signali o'ziniki (`CITY_CONFIG` ichidagi model qatorida `drive`). Tashlab ketilgan mashina 75 birlikdan uzoqda va ko'rinmay qolsa, yo'qoladi.
 
 **Mushtlashish.** Zarbalar `CITY_CONFIG.blows` da: davomiyligi, tegadigan lahzasi, masofasi va kuchi. Qahramon eng yaqin odamga o'zi buriladi, raqib tepasidagi belgi yashildan qizilga o'tib boradi. Odamlar chekinadi, yiqiladi, turib qochadi; erkaklarning yarmi qaytarib uradi, bir vaqtda ko'pi bilan uchtasi. Atrofdagilar qochadi. Kichik xarita ostidagi qizil chiziq qahramonning joni: 6 soniya tegilmasa, tiklanadi. Tugasa, «Yiqildingiz» chiqadi va qahramon shu joyda qayta turadi. O'yinda qon va o'lim yo'q, bolalarga zarba tegmaydi.
 
@@ -175,7 +175,7 @@ Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar 
 
 Avtobus va trolleybusdan boshqa istalgan mashinada T (telefonda «Taksi») bosilsa, liniyaga chiqiladi. Buyurtma kartasida mijozning joyi, manzil, masofalar va narx turadi, o'ylashga 16 soniya beriladi. Qabul qilingach, navigator mijozga olib boradi. Mijoz trotuarda kutadi, 15 metrcha yaqinida to'xtasangiz, o'zi kelib old o'ng eshikdan minadi. Manzilda to'xtasangiz, tushadi va haqini to'laydi.
 
-- **Narx:** (6 000 + 2 200 so'm × km) × tarif. Start ×1 (Damas, Nexia, Matiz, Tico), Komfort ×1,3 (Cobalt, Gentra, Tracker, o'yin boshidagi taksi), Biznes ×1,8 (BYD, Malibu). Ba'zan «Talab yuqori» chiqib, narx yana 1,5 barobar oshadi.
+- **Narx:** (6 000 + 2 200 so'm × km) × tarif. Start ×1 (Damas, Nexia, Matiz, Tico), Komfort ×1,3 (Cobalt, Gentra, Tracker, o'yin boshidagi taksi), Biznes ×1,8 (BYD, Lixiang, Malibu). Ba'zan «Talab yuqori» chiqib, narx yana 1,5 barobar oshadi.
 - **Yulduzcha:** 5 tadan boshlanadi, har qattiq zarba bittasini, o'rtachasi yarmini, kechikish 1–2 tasini oladi. 5 yulduz bilan tez yetkazilsa, 20% choychaqa bor.
 - **Bekor qilish:** T ikki marta bosiladi. Mijoz mashinada bo'lsa yoki uni 25 soniyadan ko'p tashlab ketsangiz, reytingga 1 yulduz yoziladi.
 - **Hamyon** va reyting brauzerda saqlanadi (`localStorage`, `urganch-hamyon`).
@@ -291,12 +291,13 @@ Yengil mashinalarning hammasi tayyor 3D modellardan olingan:
 | Tico | [Tico car](https://sketchfab.com/3d-models/tico-car-d9c29cddd29847b49682be539fa79cfc) | [Jamshidbek](https://sketchfab.com/Jamshidbek) | 89 506 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | Damas | [Chevrolet Damas](https://sketchfab.com/3d-models/chevrolet-damas-70f8556e4b3840e7b975f0e000b54757) | [own.guest](https://sketchfab.com/own.guest) | 134 620 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | BYD | [2024 BYD Seal U](https://sketchfab.com/3d-models/2024-byd-seal-u-dda5d96fa79e42c290a279168126f247) | [Ddiaz Design](https://sketchfab.com/ddiaz-design) | 178 061 | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| Lixiang | [Lixiang L9](https://sketchfab.com/3d-models/lixiang-l9-b41869017aa4455788afdcf99bec5f30) | [Marlinjinx](https://sketchfab.com/maruksavi) | 564 255 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
 Malibu faylida muallif `slavanik24250794` deb yozilgan.
 
 Tracker (`src/malumot/tracker.bin`) — "Chevrolet Tracker 2" nomli fayldan. U SketchUp modeli bo'lib, ImageToStl orqali o'girilgan, ichida muallif va litsenziya yozilmagan. Asl sahifasi topilsa, shu jadvalga yozish kerak; muallifi qarshi bo'lsa yoki litsenziyasi ruxsat bermasa, model olib tashlanadi. Asl faylda 1 507 518 uchburchak bor, yarmi takror.
 
-O'zgartirilgan joylari: uchburchaklari kamaytirilgan (yonginangizda 15–24 ming, ko'chada 4–8 ming, uzoqda 1–2 ming), ranglari o'yinga moslangan, davlat raqami va shinalari qaytadan yasalgan. Tico'ning eshigi kesib ajratilgan, unga o'rindiq va panel qo'shilgan; BYD eshigi ham kesilgan; Damasga to'q sariq chiziq, Gentra panjarasiga ikki xrom chiziq tortilgan. Yengillashtirish `asboblar/model-yengil.mjs` bilan qilingan, u [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT) dan foydalanadi.
+O'zgartirilgan joylari: uchburchaklari kamaytirilgan (yonginangizda 15–29 ming, ko'chada 4–8 ming, uzoqda 1–2 ming), ranglari o'yinga moslangan, davlat raqami va shinalari qaytadan yasalgan. Tico'ning eshigi kesib ajratilgan, unga o'rindiq va panel qo'shilgan; BYD va Lixiang eshigi ham kesilgan; Lixiang kuzovidagi 5 mm tirqishlar yopilib, o'rniga chiziq tortilgan (`asboblar/modellar/choklarni-yop.py`); Damasga to'q sariq chiziq, Gentra panjarasiga ikki xrom chiziq tortilgan. Yengillashtirish `asboblar/model-yengil.mjs` bilan qilingan, u [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT) dan foydalanadi.
 
 **Diqqat:** BYD modeli (`src/malumot/byd.bin`) faqat notijorat maqsadda ishlatiladi va o'zgartirilgan nusxasi ham shu CC BY-NC-SA 4.0 litsenziyasida qoladi. O'yindan pul ishlanadigan bo'lsa (reklama, sotish), bu modelni almashtirish kerak.
 
