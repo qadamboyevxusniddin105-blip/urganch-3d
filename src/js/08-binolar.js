@@ -60,7 +60,8 @@ function addBlock(x, z, w, d, rot, h, style, solid = true, hidden = false, plain
 
 function buildBlocks() {
   raiseBlocks(0, OLD.rects, 0, OLD.polys);
-  occupancy.young = true; withDice(31, () => raiseBlocks(OLD.rects, MAP.rects.length, OLD.polys, MAP.polys.length)); occupancy.young = false;
+  occupancy.young = 1; withDice(31, () => raiseBlocks(OLD.rects, MID.rects, OLD.polys, MID.polys));
+  occupancy.young = 2; withDice(34, () => raiseBlocks(MID.rects, MAP.rects.length, MID.polys, MAP.polys.length)); occupancy.young = 0;
 }
 function raiseBlocks(r0, r1, p0, p1) {
   // UrDU hududidagi korpuslar: do'kon va koshin naqshi chiqmasin (06-nusxalar dagi fasad shaderi seed > .55 da qo'shadi)
@@ -80,7 +81,7 @@ function raiseBlocks(r0, r1, p0, p1) {
 
 /* O'yin maydonidan tashqaridagi dekorativ mahallalar — ufq bo'sh ko'rinmasin */
 function buildOutskirts() {
-  const [c0, c1, c2, c3] = MAP.yangi.cov, real = (x, z) => x > c0 && x < c1 && z > c2 && z < c3, spots = [[0, 0], [-3.4, 2], [3.4, 2], [-3.4, -2], [3.4, -2]];      // cov — haqiqiy binolari bor yangi hudud
+  const real = (x, z) => [MAP.yangi.cov, MAP.janub.cov].some(([a, b, c, d]) => x > a && x < b && z > c && z < d), spots = [[0, 0], [-3.4, 2], [3.4, 2], [-3.4, -2], [3.4, -2]];      // cov — haqiqiy binolari bor yangi hudud
   const row = (x0, x1, z0, z1, skip) => {
     for (let gx = x0; gx < x1; gx += 15) for (let gz = z0; gz < z1; gz += 11.5) {
       if (skip(gx, gz) || rng() < .34) continue;
@@ -90,7 +91,7 @@ function buildOutskirts() {
     }
   };
   row(-650, 650, -650, 650, (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 512);
-  occupancy.young = true; withDice(32, () => row(-1000, 0, -960, 150, (x, z) => real(x, z) || Math.max(Math.abs(x), Math.abs(z)) < 655)); occupancy.young = false;
+  occupancy.young = 1; withDice(32, () => row(-1000, 0, -960, 150, (x, z) => real(x, z) || Math.max(Math.abs(x), Math.abs(z)) < 655)); occupancy.young = 0;
 }
 
 /* Gujum (sharsimon qayrag'och) — Xorazm belgisi, va terak */
@@ -159,7 +160,7 @@ const clearings = [...CITY_CONFIG.fences.flatMap(F => F.runs.map(r => stripOf(r,
   round(57.2, 23.9, 7, 16), front('avesto', [[-19, 0], [19, 0], [19, 50], [-19, 50]]), front('avesto', [[-13, -62], [13, -62], [13, 0], [-13, 0]]), front('tomaris', [[-37, -37], [37, -37], [37, 63], [-37, 63]]),
   front('ranch', [[-62, -64], [61, -64], [61, 54], [-62, 54]]), front('ranch', [[-46, -92], [13, -92], [13, -64], [-46, -64]]),
   front('itpark', [[-50, -25], [-28.7, -2], [28.5, -2], [48, -28], [61, -20], [4.3, 47], [-63, -20]]), round(130.3, 128.4, 14, 20), round(200.1, 127.1, 10.2, 20), front('mbog', [[-15, -30], [13.6, -30], [10.4, -172], [-18, -172]]), front('mbog', [[-25, 5], [25, 5], [25, 48], [-25, 48]]),
-  [[-60, 12], [67, 12], [67, 77], [-60, 77]].map(q => VOKZAL.world(...q)), front('mamun', [[-17, 6], [16, 6], [16, -9], [42, -9], [42, 20], [-17, 20]]), front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]]), front('urdu', [[-96, -18], [63, -18], [63, 37], [-112, 40], [-112, -1], [-96, -1]]), front('urdudarvoza', [[-16, -16], [16, -16], [16, 8], [-16, 8]]), front('tibbiyot', [[-68, -78], [83, -78], [83, 17], [-28, 17], [-68, 11]]), front('urduyangi', [[-31, -24], [31, -24], [31, 38], [-31, 38]]), front('teatr', [[-37, 0], [38, 0], [38, 27.5], [-37, 27.5]]), front('darital', [[-71, -4], [90, -4], [90, 44], [73, 73], [-40, 73], [-71, 41]]), ...MAP.yangi.tracks.map(t => unpack(t[0], 0)), round(-464, -577, 12, 20), round(-585.6, -269.6, 3, 10)];
+  [[-60, 12], [67, 12], [67, 77], [-60, 77]].map(q => VOKZAL.world(...q)), front('mamun', [[-17, 6], [16, 6], [16, -9], [42, -9], [42, 20], [-17, 20]]), front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]]), front('urdu', [[-96, -18], [63, -18], [63, 37], [-112, 40], [-112, -1], [-96, -1]]), front('urdudarvoza', [[-16, -16], [16, -16], [16, 8], [-16, 8]]), front('tibbiyot', [[-68, -78], [83, -78], [83, 17], [-28, 17], [-68, 11]]), front('urduyangi', [[-31, -24], [31, -24], [31, 38], [-31, 38]]), front('teatr', [[-37, 0], [38, 0], [38, 27.5], [-37, 27.5]]), front('osiyo', [[-31, -26], [31, -26], [31, 11], [-31, 11]]), [[-350, 551.6], [-333.6, 550], [-332.6, 561], [-349, 563]], front('darital', [[-71, -4], [90, -4], [90, 44], [73, 73], [-40, 73], [-71, 41]]), ...MAP.yangi.tracks.map(t => unpack(t[0], 0)), round(-464, -577, 12, 20), round(-585.6, -269.6, 3, 10)];
 const insideRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 function buildTrees() {
   const jag = (g, k) => { const p = g.attributes.position, r = makeRng(3); const m = new Map();
@@ -213,9 +214,10 @@ function buildTrees() {
   } };
   parks(MAP.greens.slice(0, OLD.greens)); rows(ROADS.filter(r => !r.young));
   for (let i = 0; i < 5200; i++) tree((rng() - .5) * 1240, (rng() - .5) * 1240);   // hovlilar
-  occupancy.young = true;
-  withDice(33, () => { parks(MAP.greens.slice(OLD.greens)); rows(ROADS.filter(r => r.young)); for (let i = 0; i < 1100; i++) { const [a, b, c, d] = CITY_CONFIG.areas[1]; tree(lerp(a, b, rng()), lerp(c, d, rng())); } for (let i = 0; i < 3700; i++) { const x = lerp(-1000, -100, rng()), z = lerp(-960, 150, rng()); if (Math.max(Math.abs(x), Math.abs(z)) > 620) tree(x, z, within(x, z, -5)); } });
-  occupancy.young = false; return count;
+  occupancy.young = 1;
+  withDice(33, () => { parks(MAP.greens.slice(OLD.greens, MID.greens)); rows(ROADS.filter(r => r.young === 1)); for (let i = 0; i < 1100; i++) { const [a, b, c, d] = CITY_CONFIG.areas[1]; tree(lerp(a, b, rng()), lerp(c, d, rng())); } for (let i = 0; i < 3700; i++) { const x = lerp(-1000, -100, rng()), z = lerp(-960, 150, rng()); if (Math.max(Math.abs(x), Math.abs(z)) > 620) tree(x, z, within(x, z, -5)); } });
+  occupancy.young = 2; withDice(35, () => { parks(MAP.greens.slice(MID.greens)); rows(ROADS.filter(r => r.young === 2)); });
+  occupancy.young = 0; return count;
 }
 
 function buildLamps() {

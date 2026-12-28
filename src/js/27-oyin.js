@@ -189,7 +189,7 @@ async function boot() {
   const tex = await step("Ko'chalar yotqizilmoqda…", buildRoadNetwork);
   await step('Shovot kanali toʻldirilmoqda…'.replace('ʻ', "'"), () => buildGroundMask([...buildWater(), ...buildTunnel(tex), ...buildOverpass(tex)]));
   await step('Binolar qurilmoqda…', buildBlocks);
-  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); buildUrduYangi(); buildDarital(); buildTeatr(); buildPanjara(); });
+  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); buildUrduYangi(); buildDarital(); buildTeatr(); buildOsiyo(); buildPanjara(); });
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic); t1 = buildTrolley();
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); nur.ready(); hud.drawBase(); nav.ready(); });

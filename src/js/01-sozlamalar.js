@@ -3,19 +3,19 @@ import * as THREE from 'three';
 /* ════════════════════════════════════════════════════════════════════
    1. CITY_CONFIG — shahar konfiguratsiyasi
    Markaz (0,0), Y yuqoriga, −Z shimol, +X sharq. 1 metr = 0.36 birlik.
-   Asosiy maydon 1000×1000 birlik (2778 × 2778 m), g'arbida Marifatchilar mahallasi qo'shilgan (areas).
+   Asosiy maydon 1000×1000 birlik (2778 × 2778 m), g'arbida Marifatchilar mahallasi, janubda Yangiariq ko'chasi davomi qo'shilgan (areas).
    ════════════════════════════════════════════════════════════════════ */
 const MAP = JSON.parse(document.getElementById('map-data').textContent);
-/* MAP.yangi — keyin qo'shilgan mahallalar. Ular umumiy ro'yxatlar oxiriga ulanadi, OLD esa avvalgi shaharning uzunligini saqlaydi:
-   eski qism oldingi tasodifiy sonlar bilan quriladi va o'zgarmaydi, yangisi keyin alohida sonlar bilan */
-const OLD = {};
-for (const k of ['roads', 'greens', 'rects', 'polys', 'jm', 'jn']) { OLD[k] = MAP[k].length; MAP[k] = MAP[k].concat(MAP.yangi[k]); }
+/* MAP.yangi va MAP.janub — keyin qo'shilgan g'arbiy va janubiy mahallalar. Ular umumiy ro'yxatlar oxiriga ulanadi, OLD avvalgi shaharning,
+   MID esa g'arbiy mahalla qo'shilgandagi uzunlikni saqlaydi: har qism o'z tasodifiy sonlari bilan quriladi, yangisi eskisini o'zgartirmaydi */
+const OLD = {}, MID = {};
+for (const k of ['roads', 'greens', 'rects', 'polys', 'jm', 'jn']) { OLD[k] = MAP[k].length; MID[k] = OLD[k] + MAP.yangi[k].length; MAP[k] = MAP[k].concat(MAP.yangi[k], MAP.janub[k]); }
 const M = 0.36;
 const DEG = Math.PI / 180;
 
 const CITY_CONFIG = {
-  // O'yin maydoni — shu to'rtburchaklar birlashmasi: [x0, x1, z0, z1]. Birinchisi markaz, ikkinchisi g'arbiy mahallalar
-  areas: [[-500, 500, -500, 500], [-780, -325, -735, -40]],
+  // O'yin maydoni — shu to'rtburchaklar birlashmasi: [x0, x1, z0, z1]. Markaz, g'arbiy mahallalar, janubdagi Yangiariq ko'chasi
+  areas: [[-500, 500, -500, 500], [-780, -325, -735, -40], [-405, -262, 440, 606]],
   metre: M,
   origin: { lon: 60.62815, lat: 41.5477 },
 
@@ -115,6 +115,7 @@ const CITY_CONFIG = {
     { id: 'stadion',    name: 'Xorazm stadioni',              x: -701.6, z: -722,   rot: 0, r: 34 },
     { id: 'mbog',       name: "Manguberdi nomidagi bog'",     x: 130.3,  z: 128.4,  rot: 270, r: 17 },
     { id: 'haykal',     name: 'Manguberdi haykali',            x: 200.1,  z: 127.1,  rot: 270, r: 14 },
+    { id: 'osiyo',      name: 'Osiyo xalqaro universiteti',   x: -334.2, z: 535.2, rot: 86, r: 16 },
   ],
 
   // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)

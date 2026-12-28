@@ -1,6 +1,6 @@
 # Urganch: ochiq dunyo
 
-Urganch markazining (2,8 × 2,8 km) va unga g'arbdan tutash mahallaning (UrDU, Darital, Dehqon bozori) brauzerda ishlaydigan 3D prototipi. Three.js, o'yin bitta `index.html` faylda. Kodi `src/` papkasida mavzular bo'yicha ajratilgan.
+Urganch markazining (2,8 × 2,8 km) unga g'arbdan tutash mahallaning (UrDU, Darital, Dehqon bozori) va janubdagi Yangiariq ko'chasining (Osiyo xalqaro universiteti) brauzerda ishlaydigan 3D prototipi. Three.js, o'yin bitta `index.html` faylda. Kodi `src/` papkasida mavzular bo'yicha ajratilgan.
 
 ## Ishga tushirish
 
@@ -73,6 +73,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20f-urdu-yangi` | Urganch davlat universitetining yangi binosi |
 | `20g-panjara` | Amir Temur bog'i va UrDU hududini o'ragan panjara |
 | `20h-teatr` | Ogahiy nomidagi Xorazm musiqali drama teatri va oldidagi bog' |
+| `20i-osiyo` | Osiyo xalqaro universiteti va yonidagi gaz yonilg'i shoxobchasi |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `21a-yengil-mashinalar` | to'qqizta yengil mashina: tayyor 3D modellarni o'qish, bo'yash va davlat raqamlari |
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
@@ -252,13 +253,19 @@ Ogahiy nomidagi Xorazm viloyati musiqali drama teatri ikki surat va xaritadagi i
 
 Binoning izi xaritadan, old tomoni kunduzgi va tungi ikkita suratdan hisoblangan: jigarrang harfli peshtoq, reklama taxtalari, texnomart burchagi, Safia kafesi, pastki qavatdagi do'konlar, tomdagi ko'k yozuv va oldidagi 25 ta mashinali turargoh. EVOS pavilyonining o'rni ham suratdan chiqarilgan: Daritalning g'arbiy uchi oldida. Reklamalar soddalashtirib chizilgan. Binoning g'arbiy va orqa tomoni suratda ko'rinmaydi, taxminan qilingan. Hammasi `buildDarital()` va `buildEvos()` da, o'lchamlar metrda; turgan mashinalar ro'yxati `CITY_CONFIG.traffic.parked` da.
 
+### Osiyo xalqaro universiteti
+
+Yangiariq ko'chasidagi besh qavatli bino bitta surat va xaritada belgilangan joy bo'yicha: qanotlarda oq ustun va to'q devor navbatlashadi, o'rtadagi chiqiqda ko'k shisha devor va tirqish derazalar, tomida qalqon belgili ko'k yozuv, kirishda soyabon, o'n pog'onali zinapoya va pandus. Surat faqat old tomonni ko'rsatadi, orqa va yon devorlar shu uslubda taxminan qilingan. Kechqurun oynalari va yozuvi yonadi. Kodi `20i-osiyo` da.
+
 ### Panjaralar
 
 Amir Temur bog'i va UrDU hududi panjara bilan o'ralgan. Chizig'i `01-sozlamalar` dagi `fences` da turadi: `runs` — panjara bo'laklari, `joins` — oradagi darvoza yoki bino chetidan o'tadigan nuqtalar, `style` — ko'rinishi (`temur` yoki `urdu`, o'lchamlari `20g-panjara` da). Yo'l yoki yo'lak kesib o'tgan joyda panjara o'zi ochiladi va darvoza ustunlari qo'yiladi. Navigator panjara orqali yo'l ko'rsatmaydi.
 
-### G'arbiy mahalla
+### G'arbiy va janubiy mahallalar
 
-O'yin maydoni ikki to'rtburchakdan iborat, ular `CITY_CONFIG.areas` da. Yangi mahallaning ko'chalari, uylari, maysalari va ikki stadioni `src/malumot/xarita.json` ichidagi `yangi` bo'limida, eski shahar ma'lumotidan alohida turadi. Ko'cha va binolarning o'rni xaritadan. Peshlavhalar, Ko'zli ota masjidining gumbazi va minorasi, BYD saloni va bozor rastalarining ko'rinishi taxminiy, ular `buildMahalla()` da.
+O'yin maydoni uchta to'rtburchakdan iborat, ular `CITY_CONFIG.areas` da. G'arbiy mahallaning ko'chalari, uylari, maysalari va ikki stadioni `src/malumot/xarita.json` ichidagi `yangi` bo'limida, eski shahar ma'lumotidan alohida turadi. Ko'cha va binolarning o'rni xaritadan. Peshlavhalar, Ko'zli ota masjidining gumbazi va minorasi, BYD saloni va bozor rastalarining ko'rinishi taxminiy, ular `buildMahalla()` da.
+
+Janubdagi bo'lak (Yangiariq ko'prigidan keyin) `janub` bo'limida. Ko'chalari va uch binosi OpenStreetMap/Overture'dan, qolgan yirik binolarning o'rni xarita suratidan o'lchangan. Orasidagi hovlili uylar taxminiy.
 
 ## Xarita ma'lumoti
 

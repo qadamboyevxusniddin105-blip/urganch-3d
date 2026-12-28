@@ -105,8 +105,7 @@ function wallKit(s, S, cell) {
   return k;
 }
 /* W×W/2 metrlik umumiy surat; into(nom, chiz) bo'lak ichida metrda, pastdan yuqoriga chizadi */
-function wallAtlas(cell, base, paint, W = 64) {
-  const px = quality.tex < 1 ? 1536 : 2048;
+function wallAtlas(cell, base, paint, W = 64, px = quality.tex < 1 ? 1536 : 2048) {
   return cellTexture(px, px / 2, W, W / 2, (g, w) => {
     const k = w / W; g.fillStyle = base; g.fillRect(0, 0, w, w / 2);
     paint((n, f) => { const [x, y, cw, ch] = cell[n]; g.save(); g.setTransform(k, 0, 0, k, x * k, (W / 2 - y - ch) * k); g.beginPath(); g.rect(-.2, -.2, cw + .4, ch + .4); g.clip(); f((c, a, b, ww, hh) => { g.fillStyle = c; g.fillRect(a, ch - b - hh, ww, hh); }, cw, ch, g); g.restore(); });

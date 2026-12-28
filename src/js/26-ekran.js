@@ -4,8 +4,8 @@
 const hud = (() => {
   const $ = id => document.getElementById(id);
   const mini = $('mini').querySelector('canvas'), g = mini.getContext('2d', { willReadFrequently: true }), big = $('big').querySelector('canvas'), bg = big.getContext('2d', { willReadFrequently: true });
-  const GROUND = '#23404f', S = quality.tex < 1 ? 1.4 : 2, [HUB, WEST] = CITY_CONFIG.areas, [X0, X1, Z0, Z1] = [WEST[0], HUB[1], WEST[2], HUB[3]], PAD = 45, BW = X1 - X0 + PAD * 2, BH = Z1 - Z0 + PAD * 2, CX = (X0 + X1) / 2, CZ = (Z0 + Z1) / 2, base = canvasOf(BW * S, BH * S);
-  const edge = [[X0, WEST[3]], [HUB[0], WEST[3]], [HUB[0], Z1], [X1, Z1], [X1, HUB[2]], [WEST[1], HUB[2]], [WEST[1], Z0], [X0, Z0]];      // o'yin maydonining cheti
+  const GROUND = '#23404f', S = quality.tex < 1 ? 1.4 : 2, [HUB, WEST, SOUTH] = CITY_CONFIG.areas, [X0, X1, Z0, Z1] = [WEST[0], HUB[1], WEST[2], SOUTH[3]], PAD = 45, BW = X1 - X0 + PAD * 2, BH = Z1 - Z0 + PAD * 2, CX = (X0 + X1) / 2, CZ = (Z0 + Z1) / 2, base = canvasOf(BW * S, BH * S);
+  const edge = [[X0, WEST[3], -1, 1], [HUB[0], WEST[3], -1, 1], [HUB[0], HUB[3], -1, 1], [SOUTH[0], HUB[3], -1, 1], [SOUTH[0], Z1, -1, 1], [SOUTH[1], Z1, 1, 1], [SOUTH[1], HUB[3], 1, 1], [X1, HUB[3], 1, 1], [X1, HUB[2], 1, -1], [WEST[1], HUB[2], 1, -1], [WEST[1], Z0, 1, -1], [X0, Z0, -1, -1]];      // o'yin maydonining cheti va tashqi tomoni
   const speed = $('speed'), num = speed.querySelector('b'), bar = speed.querySelector('i'), street = $('street'), hint = $('hint'), place = $('place');
   const named = ROADS.filter(r => r.name && r.cls < 8);
   let clock = 0, miniClock = 0, lastPlace = '', placeUntil = 0, sayUntil = 0, now = 0;
@@ -121,7 +121,7 @@ const hud = (() => {
     if (!view.dirty) return; view.dirty = false;
     const c = bg, o = driving ? car : player, k = view.k, [ox, oy] = screen(X0 - PAD, Z0 - PAD); c.setTransform(pr, 0, 0, pr, 0, 0); c.fillStyle = GROUND; c.fillRect(0, 0, VW, VH); c.imageSmoothingQuality = 'high';
     if (view.crisp) c.drawImage(sheet, 0, 0, VW, VH); else c.drawImage(base, ox, oy, BW * k, BH * k);
-    { const ring = () => { edge.forEach(([x, z], i) => c[i ? 'lineTo' : 'moveTo'](...screen(x + 12 * (x === X0 || x === HUB[0] ? -1 : 1), z + 12 * (z === Z1 || z === WEST[3] ? 1 : -1)))); c.closePath(); }; c.beginPath(); c.rect(0, 0, VW, VH); ring(); c.fillStyle = '#152a36'; c.fill('evenodd'); c.strokeStyle = '#4b6a7a'; c.lineWidth = 1.5; c.lineJoin = 'miter'; c.beginPath(); ring(); c.stroke(); }      // o'yin shahri chegarasi
+    { const ring = () => { edge.forEach(([x, z, a, b], i) => c[i ? 'lineTo' : 'moveTo'](...screen(x + 12 * a, z + 12 * b))); c.closePath(); }; c.beginPath(); c.rect(0, 0, VW, VH); ring(); c.fillStyle = '#152a36'; c.fill('evenodd'); c.strokeStyle = '#4b6a7a'; c.lineWidth = 1.5; c.lineJoin = 'miter'; c.beginPath(); ring(); c.stroke(); }      // o'yin shahri chegarasi
     c.textBaseline = 'middle'; c.lineJoin = 'round'; const names = [], boxes = ['closeMap', 'zoom', 'trip'].map(id => { const b = $(id).getBoundingClientRect(); return [b.left - 4, b.top - 4, b.right + 4, b.bottom + 4]; }), free = b => boxes.every(q => b[0] > q[2] || b[2] < q[0] || b[1] > q[3] || b[3] < q[1]); spots.length = 0;
     drawRoute(c, screen, 5);
     const px = 13, seen = CITY_CONFIG.landmarks.map(l => [l, ...screen(l.x, l.z)]).filter(([, x, y]) => x > -20 && x < VW + 20 && y > -20 && y < VH + 20); c.font = `700 ${px}px Rubik, sans-serif`;

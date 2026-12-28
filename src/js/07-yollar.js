@@ -82,7 +82,7 @@ class FlatLayer {
 }
 
 /* Band joylar niqobi: daraxt va hovlilar yo'l/bino/suv ustiga tushmasin. Avvalgi shaharning alohida niqobi bor: unda yangi
-   mahallalar ko'rinmaydi, shuning uchun eski daraxt va uylar o'z joyida qoladi. young — yangi mahalla qurilayotgan payt */
+   mahallalar ko'rinmaydi, shuning uchun eski daraxt va uylar o'z joyida qoladi. young — yangi mahalla qurilayotgan payt: 1 — g'arbiy, 2 — janubiy */
 const occupancy = (() => {
   const S = 1.5, layer = (x0, z0, W, H) => {
     const w = W * S, h = H * S, c = canvasOf(w, h), g = c.getContext('2d', { willReadFrequently: true }); let data = null;
@@ -92,19 +92,19 @@ const occupancy = (() => {
     const at = (x, z) => { data ??= g.getImageData(0, 0, w, h).data; const i = Math.round((x - x0) * S), j = Math.round((z - z0) * S); return i >= 0 && j >= 0 && i < w && j < h ? +(data[(j * w + i) * 4] < 40) : -1; };
     return { at, line(pts, t) { path(pts); g.lineWidth = t; g.stroke(); }, fill(pts, grow) { path(pts); g.closePath(); g.fill(); if (grow) { g.lineWidth = grow * 2; g.stroke(); } }, close() { data = null; c.width = c.height = 1; } };
   };
-  const old = layer(-700, -700, 1400, 1400), all = layer(-1010, -970, 1030, 1130);
+  const old = layer(-700, -700, 1400, 1400), west = layer(-1010, -970, 1030, 1130), south = layer(-450, 430, 240, 230), now = (x, z) => (z > 300 ? south : west).at(x, z);
   return {
-    young: false,
-    line(pts, w) { if (!this.young) old.line(pts, w); all.line(pts, w); },
-    fill(pts, grow = 0) { if (!this.young) old.fill(pts, grow); all.fill(pts, grow); },
-    free(x, z) { return (this.young ? all : old).at(x, z) === 1; },
-    taken: (x, z) => all.at(x, z) === 0,           // eski niqobda bo'sh ko'rinsa ham, yangi mahalla egallagan
-    close() { old.close(); all.close(); },
+    young: 0,
+    line(pts, w) { if (!this.young) old.line(pts, w); west.line(pts, w); south.line(pts, w); },
+    fill(pts, grow = 0) { if (!this.young) old.fill(pts, grow); west.fill(pts, grow); south.fill(pts, grow); },
+    free(x, z) { return (this.young ? now : old.at)(x, z) === 1; },
+    taken: (x, z) => now(x, z) === 0,           // eski niqobda bo'sh ko'rinsa ham, yangi mahalla egallagan
+    close() { old.close(); west.close(); south.close(); },
   };
 })();
 
 const ROADS = MAP.roads.map((r, i) => ({
-  young: i >= OLD.roads, cls: r[0], type: CITY_CONFIG.roadClasses[r[0]], oneway: r[1] === 1, w: r[2] / 10, name: MAP.names[r[3]] ?? '', pts: unpack(r, 4),
+  young: +(i >= OLD.roads) + (i >= MID.roads), cls: r[0], type: CITY_CONFIG.roadClasses[r[0]], oneway: r[1] === 1, w: r[2] / 10, name: MAP.names[r[3]] ?? '', pts: unpack(r, 4),
 }));
 
 /* Yo'l sifatida chiziladigan va yuriladigan bo'laklar. Yangiariq ko'chasi 4 polosali: ikki uchi yerda, o'rtasi (high) ko'prikda;
@@ -254,7 +254,7 @@ function buildRoadNetwork() {
       }
     }
   }
-  occupancy.young = false;
+  occupancy.young = 0;
   for (const J of SIGNALS) for (const { r, at, mid } of J.zebras) {      // zebra: 3 m kenglikda, ko'cha bo'ylab
     const { x, z, dx, dz } = at(mid), P = (o, f) => [x - dz * o * M + dx * f, z + dx * o * M + dz * f], n = Math.floor((r.w - .7) / 1.05), o0 = -(n * 1.05 - .55) / 2;
     for (let i = 0; i < n; i++) { const a = o0 + i * 1.05, b = a + .5; paint.quad(P(a, .55), P(b, .55), P(b, -.55), P(a, -.55)); }
@@ -335,6 +335,8 @@ function buildRoadNetwork() {
     for (let i = 0; i < 21; i++) for (const [z0, z1] of [[21.7, 26.7], [30.5, 35.6]]) paint.poly(D(44 + i * 3 - .06, 44 + i * 3 + .06, z0, z1)); }
   // UrDU yangi binosi: kirish sahni, gulzorlar, bog' va hovli tomoni
   { const N = (a, b, c, d) => front('urduyangi', [[a, c], [b, c], [b, d], [a, d]]), beds = [N(-29.4, -8.6, -1.7, 7.2), N(8.6, 29.4, -1.7, 7.2)]; plaza.poly(N(-30.4, 30.4, -2.2, 9), beds); for (const b of beds) lawn.poly(b); plaza.poly(N(-30.4, 30.4, -33, -16.4)); plaza.poly(N(-3, 3, 9, 38)); for (const q of [[-28.6, -3.2], [3.2, 28.6]]) lawn.poly(N(...q, 11.6, 37)); }
+  // Osiyo xalqaro universiteti: old sahn va maysalar, orqa hovli; gaz shoxobchasi maydoni
+  { const N = (a, b, c, d) => front('osiyo', [[a, c], [b, c], [b, d], [a, d]]), beds = [N(12.5, 29.6, 6.2, 9.4), N(-29.6, -17, 6.2, 9.4)]; plaza.poly(N(-30.6, 30.6, -.4, 10.4), beds); for (const b of beds) lawn.poly(b); tosh.poly(N(-30.6, 30.6, -25, -15)); road.poly([[-348.6, 552.6], [-335.4, 551.2], [-334.2, 560.2], [-347.6, 562.4]]); }
   // IT Park oldi; Manguberdi bog'i: favvora maydoni, xiyobon, haykal atrofi
   plaza.poly(front('itpark', [[-28.7, -1], [28.5, -1], [47, -25], [59, -20], [4.3, 45.9], [-61, -19.5], [-49.3, -22]]));
   for (const q of [[[-31.5, 1.2], [-51, -18.6], [-59.5, -20], [-22, 17.6], [-16.8, 22.6], [-15.2, 20.4], [-22, 12]], [[31, 2], [48.6, -21.2], [57.6, -18], [27, 18.6], [20.6, 25], [19.6, 22.6], [20.4, 14.4], [24, 9]]]) lawn.poly(front('itpark', q));
