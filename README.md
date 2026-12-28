@@ -271,7 +271,7 @@ Bu ikki mashina tayyor 3D modellardan olingan, ikkalasining litsenziyasi [CC BY 
 - Cobalt: ["chevrolet Cobalt ltz"](https://sketchfab.com/3d-models/chevrolet-cobalt-ltz-6bbacfcb4c224acda978f5ee74554b58), muallifi [uzb_rx7](https://sketchfab.com/uzbek_supra)
 - Malibu: ["Chevrolet Malibu 2022"](https://sketchfab.com/3d-models/chevrolet-malibu-2022-a155e069dbf84db0b3454ba313d0e79f), muallifi [Glory Hunter](https://sketchfab.com/Glory_Hunter) (faylda `slavanik24250794` deb yozilgan)
 
-O'zgartirilgan joylari: uchburchaklari kamaytirilgan (Cobalt 1 053 637 dan, Malibu 103 800 dan; yaqinda ko'rinadigani 19–22 ming, uzoqdagisi 1,1–1,6 ming), ranglari o'yinga moslangan, davlat raqami va shinalari qaytadan yasalgan. Yengillashtirish `asboblar/model-yengil.mjs` bilan qilingan, u [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT) dan foydalanadi.
+O'zgartirilgan joylari: uchburchaklari kamaytirilgan (Cobalt 1 053 637 dan, Malibu 103 800 dan; yaqinda ko'rinadigani 16–17 ming, uzoqdagisi 1,1–1,6 ming), ranglari o'yinga moslangan, davlat raqami va shinalari qaytadan yasalgan. Yengillashtirish `asboblar/model-yengil.mjs` bilan qilingan, u [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT) dan foydalanadi.
 
 ## Shriftlar
 
