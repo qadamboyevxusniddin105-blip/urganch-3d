@@ -191,7 +191,7 @@ const kuz = barcha.filter(t => guruh[t] !== 3 && guruh[t] !== 4 && tash.korindi(
 function byudjet(list, ulush, ko) {
   const out = birga(...Object.entries(ulush).map(([nomlar, [soni, mayda]]) => { const [bir, p] = nomlar.split('@'), set = new Set(bir.split(' ').map(q => T[q])), r = p && new RegExp(p), o = siq(list.filter(t => set.has(tur[t]) && (!r || r.test(panel[t]))), soni, { ...ko, ko: MODEL.teng && set.has(T.kuzov) ? ['Regularize'] : [], mayda, juft: MODEL.juft?.test(nomlar), w: ko.w ?? (bir === 'oyna' ? 1.4 : p && !/bump/.test(p) ? .9 : .5) }); for (let i = 0; i < o.c.length; i++) if (o.c[i] === T.ostki) o.p[i * 3] *= .965; return o; })); console.log('  jami', out.i.length / 3); return out;
 }
-const tE = e => ({ ters: t => MODEL.tekis && tash.korindi(t) ? tash.ters(t) : eshik[e].ters(t) });      // eshikning yolg'iz o'zi ikki tomondan ko'rinadi: yo'nalishi butun mashinaga qarab olinadi
+const tE = e => ({ ters: t => (MODEL.tekis || MODEL.eshik_tashdan) && tash.korindi(t) ? tash.ters(t) : eshik[e].ters(t) });      // eshikning yolg'iz o'zi ikki tomondan ko'rinadi: yo'nalishi butun mashinaga qarab olinadi
 const tT = { ters: tash.ters }, tG = { ters: chark.ters, chek: CH.chek ?? .1 }, bolak = {
   orta: byudjet(kuz, MODEL.byudjet.orta, tT),
   uzoq: birga(byudjet(barcha.filter(t => guruh[t] !== 3 && guruh[t] !== 4 && tash.korindi(t, 16)), MODEL.byudjet.uzoq, { ...tT, w: .25, chek: .2, yel: .002 }), siq(osh, 24, { w: .1, chek: .5 })), oyna: siq(osh, 60),

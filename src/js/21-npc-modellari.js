@@ -198,17 +198,7 @@ function busMaterials(signs, spec, envMap) {
   return { skin: busSkin(busPaint(signs, spec.axles), envMap), glass: new THREE.MeshLambertMaterial({ color: '#141d22', transparent: true, opacity: .34, depthWrite: false, side: THREE.DoubleSide, envMap, combine: THREE.MixOperation, reflectivity: .45 }) };
 }
 
-/* O'tirgan odam: bosh, soch (yoki do'ppi), ko'ylak, qo'llari rulda. Boshlanish nuqtasi — o'rindiq */
-const SKIN = '#c8946c';
-function sitter() {
-  return tagged([
-    { geo: new THREE.CylinderGeometry(.19, .15, .5, 7), m: mat4(0, .27, -.06, 1, 1, .66), color: '#ffffff', tint: 1 }, bone([0, .5, -.05], [0, .62, -.03], .05, .05, SKIN),
-    { geo: new THREE.SphereGeometry(.108, 8, 6), m: mat4(0, .71, -.02, 1, 1.12, 1), color: SKIN }, { geo: new THREE.SphereGeometry(.119, 8, 4, 0, 6.3, 0, 1.5), m: mat4(0, .735, -.035, 1, 1.05, 1), color: '#ffffff', tint: 2 },
-    ...[-1, 1].flatMap(s => [bone([s * .19, .47, -.05], [s * .23, .27, .16], .055, .045, '#ffffff', { tint: 1 }), bone([s * .23, .27, .16], [s * .13, .42, .40], .045, .036, SKIN), boxAt(.13, .13, .42, s * .1, .06, .2, '#2a3040')]),
-  ]);
-}
-
-/* Lambert + ikki rang: mashina ichidagi odamlar, avtobus, svetofor ustuni */
+/* Lambert + ikki rang: avtobus, svetofor ustuni */
 function crowdMaterial() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {

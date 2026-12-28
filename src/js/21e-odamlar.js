@@ -18,9 +18,10 @@ async function loadFolk() {
 }
 
 /* Yurish vertex shaderda: tirsak → yelka, tizza → son, har biri silliq vaznda (aW: qo'l, bilak, son, boldir ulushi).
-   act — mushtlashish va yiqilish holatlari ham qo'shiladi (iArm, iLeg, iBack) */
+   act — mushtlashish va yiqilish holatlari ham qo'shiladi (iArm, iLeg, iBack); 'seat' — mashina va avtobusda o'tirgan odam:
+   boshlanish nuqtasi o'rindiq yuzasi, iWalk — [tizza bukilishi, haydovchimi (qo'li rulda) yoki yo'lovchi] */
 function folkMaterial(look, act = false) {
-  const m = new THREE.MeshLambertMaterial({ map: folkModels.map, alphaTest: .5, side: THREE.DoubleSide }), [hy, ky, sy, ey, hz, kz, sz, ez] = look.piv;
+  const seat = act === 'seat'; if (seat) act = false; const m = new THREE.MeshLambertMaterial({ map: folkModels.map, alphaTest: .5, side: THREE.DoubleSide }), [hy, ky, sy, ey, hz, kz, sz, ez] = look.piv;
   m.onBeforeCompile = s => {
     nightly(s); s.uniforms.uPy = { value: new THREE.Vector4(hy, ky, sy, ey) }; s.uniforms.uPz = { value: new THREE.Vector4(hz, kz, sz, ez) }; s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
@@ -30,14 +31,14 @@ function folkMaterial(look, act = false) {
       .replace('#include <color_vertex>', 'vColor = aTint > 1.5 ? iB : aTint > .5 ? instanceColor : vec3(1.);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         { bool left = position.x > 0.; float ph = iWalk.x + (left ? 0. : 3.14159), sw = sin(ph) * iWalk.y, run = iWalk.y * iWalk.y;
-          float elbow = -.05 - run * 1.5, shoulder = sw * .8, knee = .04 + max(0., cos(ph)) * iWalk.y * 1.2, hip = -sw;
+          ${seat ? 'float elbow = mix(-.80, -1.0, iWalk.y), shoulder = mix(-.42, -.78, iWalk.y), knee = iWalk.x, hip = -1.75 + .21 * knee;' : 'float elbow = -.05 - run * 1.5, shoulder = sw * .8, knee = .04 + max(0., cos(ph)) * iWalk.y * 1.2, hip = -sw;'}
           ${act ? 'elbow += left ? iArm.z : iArm.w; shoulder += left ? iArm.x : iArm.y; knee += left ? iLeg.z : iLeg.w; hip += left ? iLeg.x : iLeg.y;' : ''}
           if (aW.x > 0.) { transformed = bend(transformed, uPy.w, uPz.w, elbow, aW.y); transformed = bend(transformed, uPy.z, uPz.z, shoulder, aW.x); }
           if (aW.z > 0.) { transformed = bend(transformed, uPy.y, uPz.y, knee, aW.w * aW.z); transformed = bend(transformed, uPy.x, uPz.x, hip, aW.z); }
           ${act ? `float up = max(smoothstep(.86, 1.02, position.y), aW.x) * (1. - aW.z), tw = iBack.y * up, ct = cos(tw), st = sin(tw); transformed = bend(transformed, .95, 0., iBack.x * up, 1.);
           transformed.xz = vec2(transformed.x * ct + transformed.z * st, transformed.z * ct - transformed.x * st);` : ''}
-          transformed.y += abs(cos(iWalk.x)) * .045 * iWalk.y; }`);
+          ${seat ? 'transformed = bend(transformed, uPy.x, uPz.x, -.10, max(smoothstep(.86, 1.02, position.y), aW.x) * (1. - aW.z)); transformed.y -= uPy.x - .09; transformed.z -= uPz.x + .05; if (iWalk.x < .6) transformed.y = max(transformed.y, -.20);' : 'transformed.y += abs(cos(iWalk.x)) * .045 * iWalk.y;'} }`);
   };
-  m.customProgramCacheKey = () => 'odam' + (act ? 'A' : 'W');
+  m.customProgramCacheKey = () => 'odam' + (seat ? 'O' : act ? 'A' : 'W');
   return m;
 }

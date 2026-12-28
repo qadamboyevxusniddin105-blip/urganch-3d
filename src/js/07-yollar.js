@@ -337,6 +337,8 @@ function buildRoadNetwork() {
   { const N = (a, b, c, d) => front('urduyangi', [[a, c], [b, c], [b, d], [a, d]]), beds = [N(-29.4, -8.6, -1.7, 7.2), N(8.6, 29.4, -1.7, 7.2)]; plaza.poly(N(-30.4, 30.4, -2.2, 9), beds); for (const b of beds) lawn.poly(b); plaza.poly(N(-30.4, 30.4, -33, -16.4)); plaza.poly(N(-3, 3, 9, 38)); for (const q of [[-28.6, -3.2], [3.2, 28.6]]) lawn.poly(N(...q, 11.6, 37)); }
   // Osiyo xalqaro universiteti: old sahn va maysalar, orqa hovli; gaz shoxobchasi maydoni
   { const N = (a, b, c, d) => front('osiyo', [[a, c], [b, c], [b, d], [a, d]]), beds = [N(12.5, 29.6, 6.2, 9.4), N(-29.6, -17, 6.2, 9.4)]; plaza.poly(N(-30.6, 30.6, -.4, 10.4), beds); for (const b of beds) lawn.poly(b); tosh.poly(N(-30.6, 30.6, -25, -15)); road.poly([[-348.6, 552.6], [-335.4, 551.2], [-334.2, 560.2], [-347.6, 562.4]]); }
+  // Al-Xorazmiy shohko'chasidagi g'isht rang uylar oldi
+  for (const g of PROSPEKT.yolka) plaza.poly(g); for (const g of PROSPEKT.maysa) lawn.poly(g);
   // IT Park oldi; Manguberdi bog'i: favvora maydoni, xiyobon, haykal atrofi
   plaza.poly(front('itpark', [[-28.7, -1], [28.5, -1], [47, -25], [59, -20], [4.3, 45.9], [-61, -19.5], [-49.3, -22]]));
   for (const q of [[[-31.5, 1.2], [-51, -18.6], [-59.5, -20], [-22, 17.6], [-16.8, 22.6], [-15.2, 20.4], [-22, 12]], [[31, 2], [48.6, -21.2], [57.6, -18], [27, 18.6], [20.6, 25], [19.6, 22.6], [20.4, 14.4], [24, 9]]]) lawn.poly(front('itpark', q));
