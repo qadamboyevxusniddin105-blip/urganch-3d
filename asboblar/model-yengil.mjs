@@ -2,6 +2,7 @@
 // shaklini saqlab bir necha xil aniqlikka siqadi va src/malumot/<nom>.bin ga yozadi. O'yin yig'ilishida kerak emas,
 // faqat model almashganda ishlatiladi. Har modelning o'z sozlamasi asboblar/modellar/<nom>.mjs da:
 //   node asboblar/model-yengil.mjs <nom> <glTF papkasi> <meshoptimizer/meshopt_simplifier.js>
+// silliq: true — nuqta normallari to'g'ri model: qirrasiz nuqtalarda ular saqlanadi, bo'yoqda aks silliq chiqadi
 // Sozlamadagi tekis: true — nuqta normallari buzuq model, teng: true — uchburchaklar bir tekis kattalikda siqiladi (zich to'rli modelda ingichka soyalar qolmaydi)
 // ROYXAT=20 bilan: hech narsa yozmaydi, har qismning 20 ta eng katta bo'lagini qutisi (metrda) va turi bilan ko'rsatadi
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -112,12 +113,12 @@ console.timeEnd('korinish');
    qayta hisoblanadi: katta yuzaning ulushi katta, burchagi "qirra" dan o'tkir joyda qirra saqlanadi ── */
 function siq(list, soni, { w = .5, ters = () => false, ko = [], mayda = 0, chek = .05, yel = .0006, qirra = 52, juft = false } = {}) {
   if (juft) { list = list.filter(t => [0, 1, 2].every(e => V[tri[t * 3 + e] * 3] >= 0)); soni /= 2; }
-  const P = [], Q = [], C = [], I = [], bor = new Map(), uch = new Set();
+  const P = [], Q = [], C = [], I = [], Z = [], bor = new Map(), uch = new Set();
   for (const t of list) {
-    const f = ters(t) ? -1 : 1, g = tekis(t), id = (f > 0 ? [0, 1, 2] : [0, 2, 1]).map(e => { const i = tri[t * 3 + e], p = [V[i * 3], V[i * 3 + 1], V[i * 3 + 2]], key = `${p.map(x => Math.round(x / yel))}|${tur[t]}`; let at = bor.get(key); if (at === undefined) { at = C.length; bor.set(key, at); P.push(...p); Q.push(0, 0, 0); C.push(tur[t]); } const s = MODEL.tekis && N[i * 3] * g[0] + N[i * 3 + 1] * g[1] + N[i * 3 + 2] * g[2] < 0 ? -f : f; for (let k = 0; k < 3; k++) Q[at * 3 + k] += N[i * 3 + k] * s; return at; });
+    const f = ters(t) ? -1 : 1, g = tekis(t), id = (f > 0 ? [0, 1, 2] : [0, 2, 1]).map(e => { const i = tri[t * 3 + e], p = [V[i * 3], V[i * 3 + 1], V[i * 3 + 2]], key = `${p.map(x => Math.round(x / yel))}|${tur[t]}`; let at = bor.get(key); if (at === undefined) { at = C.length; bor.set(key, at); P.push(...p); Q.push(0, 0, 0); Z.push(0); C.push(tur[t]); } const s = MODEL.tekis && N[i * 3] * g[0] + N[i * 3 + 1] * g[1] + N[i * 3 + 2] * g[2] < 0 ? -f : f; for (let k = 0; k < 3; k++) Q[at * 3 + k] += N[i * 3 + k] * s; Z[at]++; return at; });
     if (id[0] === id[1] || id[1] === id[2] || id[0] === id[2]) continue; const key = [...id].sort((a, b) => a - b).join(); if (uch.has(key)) continue; uch.add(key); I.push(...id);
   }
-  for (let i = 0; i < Q.length; i += 3) { const l = Math.hypot(Q[i], Q[i + 1], Q[i + 2]) || 1; Q[i] /= l; Q[i + 1] /= l; Q[i + 2] /= l; }
+  for (let i = 0; i < Q.length; i += 3) { const l = Math.hypot(Q[i], Q[i + 1], Q[i + 2]) || 1; Z[i / 3] = l > .88 * Z[i / 3]; Q[i] /= l; Q[i + 1] /= l; Q[i + 2] /= l; }
   let p = new Float32Array(P), n = new Float32Array(Q); const uz = S.getScale(p, 3); let ix = new Uint32Array(I), xato = 0; if (mayda) ix = S.simplifyPrune(ix, p, 3, mayda / uz); const toza = ix.length / 3;
   if (soni && toza > soni) { const [m, e] = S.simplifyWithUpdate(ix, p, 3, n, 3, [w, w, w], null, soni * 3, chek, ['Permissive', ...ko]); ix = ix.subarray(0, m); xato = e; }
   for (let i = 0; i < p.length; i++) p[i] = Math.round(p[i] * 1000) / 1000;      // faylga 1 mm aniqlikda yoziladi, normal ham shunga mos bo'lsin
@@ -126,10 +127,10 @@ function siq(list, soni, { w = .5, ters = () => false, ko = [], mayda = 0, chek 
     for (let i = 0; i < ix.length; i++) { const a = kim(ix[i]), b = kim(ix[i % 3 === 2 ? i - 2 : i + 1]), k = a < b ? `${a},${b}` : `${b},${a}`; qir.set(k, (qir.get(k) ?? 0) + 1); } for (const [k, n] of qir) if (n === 1) k.split(',').forEach(i => chet.add(+i));
     const chok = i => P[i * 3] === 0 || p[i * 3] < .02 && chet.has(kim(i)), aks = i => chok(i) ? i : i + m, yarim = [], X = Array.from({ length: m }, (_, i) => chok(i) ? 0 : Math.max(0, p[i * 3]));
     for (let i = 0; i < ix.length; i += 3) { const v = [ix[i], ix[i + 1], ix[i + 2]]; if (!v.every(chok)) yarim.push(...v, aks(v[0]), aks(v[2]), aks(v[1])); }
-    X.forEach((x, i) => { p[i * 3] = x; }); const teskari = a => Float32Array.from([...a, ...a.map((x, i) => i % 3 ? x : -x)]); p = teskari(p); n = teskari(n); C.push(...C); ix = new Uint32Array(yarim);
+    X.forEach((x, i) => { p[i * 3] = x; }); const teskari = a => Float32Array.from([...a, ...a.map((x, i) => i % 3 ? x : -x)]); p = teskari(p); n = teskari(n); C.push(...C); Z.push(...Z); ix = new Uint32Array(yarim);
   }
   if (w >= .5 && !C.includes(T.oyna)) ix = qaytaBol(p, C, ix, n);
-  const o = normallar(p, C, ix, qirra, w >= .5 && n), son = {}; for (let i = 0; i < o.i.length; i += 3) { const k = Object.keys(T)[o.c[o.i[i]]]; son[k] = (son[k] ?? 0) + 1; }
+  const o = normallar(p, C, ix, qirra, w >= .5 && n, MODEL.silliq && Z), son = {}; for (let i = 0; i < o.i.length; i += 3) { const k = Object.keys(T)[o.c[o.i[i]]]; son[k] = (son[k] ?? 0) + 1; }
   console.log(`  ${list.length} → ${toza} → ${o.i.length / 3} uchburchak, ${o.c.length} nuqta, xato ${(xato * uz * 1000).toFixed(1)} mm`, JSON.stringify(son)); return o;
 }
 /* Balandligi 5 mm dan kichik (asl yuzadan og'ib qolgan bo'lsa 20 mm dan kichik) uchburchak qo'shnisi bilan qayta bo'linadi: (a b m) + (b a c) → (a m c) + (m b c).
@@ -148,10 +149,12 @@ function qaytaBol(p, C, ix, asl) {
 }
 /* asl — siqishdan qolgan asl normallar: ingichka uchburchak ag'darilib qolgan bo'lsa, yo'nalishi shulardan olinadi.
    Juda ingichkasi (kich) ham qoladi: tashlansa, o'rnida tirqish ko'rinadi. Yuzaga tik turgan ingichka devorcha esa tashlanadi: u faqat qora chiziq bo'lib ko'rinadi */
-function normallar(p, C, ix, qirra, asl) {
+function normallar(p, C, ix, qirra, asl, silliq) {
   const nu = ix.length / 3, F = [], qosh = new Map(), out = { p: [], n: [], c: [], i: [] }, kor = new Map(), cos = Math.cos(qirra * Math.PI / 180), joyi = i => `${Math.round(p[i * 3] * 1e4)},${Math.round(p[i * 3 + 1] * 1e4)},${Math.round(p[i * 3 + 2] * 1e4)}|${C[i]}`;
   for (let t = 0; t < nu; t++) { const [a, b, c] = [ix[t * 3], ix[t * 3 + 1], ix[t * 3 + 2]].map(i => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...m); const r = asl ? [0, 1, 2].map(k => [0, 1, 2].reduce((s, e) => s + asl[ix[t * 3 + e] * 3 + k], 0)) : [0, 0, 0], h = Math.hypot(...r) || 1, kich = asl && l < 1e-7, uzun = Math.max(Math.hypot(...u), Math.hypot(...v), Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2])), d = (m[0] * r[0] + m[1] * r[1] + m[2] * r[2]) / (h * l || 1); if (asl && !kich && h > 1 && Math.abs(d) < .3 && l / uzun < .005) { F.push([m, 0]); continue; } F.push(kich ? [r.map(v => v / h * 1e-7), 1e-7] : d < .45 && h > 1 ? [r.map(v => v / h * l * .2), l * .2] : [m, l]); if (d < 0 && h > 1) [ix[t * 3 + 1], ix[t * 3 + 2]] = [ix[t * 3 + 2], ix[t * 3 + 1]]; if (F[t][1] < 1e-9) continue; for (let e = 0; e < 3; e++) { const k = joyi(ix[t * 3 + e]); (qosh.get(k) ?? qosh.set(k, []).get(k)).push(t); } }
-  for (let t = 0; t < nu; t++) { const [m, l] = F[t]; if (l < 1e-9) continue; for (let e = 0; e < 3; e++) { const i = ix[t * 3 + e], k = joyi(i), s = [0, 0, 0]; for (const o of qosh.get(k)) { const [q, r] = F[o]; if (q[0] * m[0] + q[1] * m[1] + q[2] * m[2] > cos * r * l) for (let c = 0; c < 3; c++) s[c] += q[c]; } const h = Math.hypot(...s) || 1, key = `${k}|${s.map(v => Math.round(v / h * 40))}`; let at = kor.get(key); if (at === undefined) { at = out.c.length; kor.set(key, at); out.p.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); out.n.push(s[0] / h, s[1] / h, s[2] / h); out.c.push(C[i]); } out.i.push(at); } }
+  for (let t = 0; t < nu; t++) { const [m, l] = F[t]; if (l < 1e-9) continue; for (let e = 0; e < 3; e++) { const i = ix[t * 3 + e], k = joyi(i), s = [0, 0, 0]; for (const o of qosh.get(k)) { const [q, r] = F[o]; if (q[0] * m[0] + q[1] * m[1] + q[2] * m[2] > cos * r * l) for (let c = 0; c < 3; c++) s[c] += q[c]; }
+    if (asl && silliq?.[i]) { const a = [0, 1, 2].map(c => asl[i * 3 + c]), H = Math.hypot(...a); if (H > .5 && a[0] * m[0] + a[1] * m[1] + a[2] * m[2] > .5 * H * l) for (let c = 0; c < 3; c++) s[c] = a[c] / H; }      // asl modelda silliq nuqta: uning normali siqilgan yuzanikidan aniqroq
+    const h = Math.hypot(...s) || 1, key = `${k}|${s.map(v => Math.round(v / h * 40))}`; let at = kor.get(key); if (at === undefined) { at = out.c.length; kor.set(key, at); out.p.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); out.n.push(s[0] / h, s[1] / h, s[2] / h); out.c.push(C[i]); } out.i.push(at); } }
   return out;
 }
 /* Shina: aylana kesim, n qirrali; o'qi x bo'ylab, tashqarisi s tomonda */
@@ -174,10 +177,10 @@ const barcha = [...Array(nt).keys()], suril = (o, d) => { const s = d[0] > 0 ? -
 const kuz = barcha.filter(t => guruh[t] !== 3 && guruh[t] !== 4 && tash.korindi(t, 8)), CH = { batafsil: { disk: [1100, .002] }, orta: { disk: [300, .006] }, uzoq: { disk: [16, .02] }, ...MODEL.byudjet.chark }, gil = barcha.filter(t => guruh[t] === 3 && chark.korindi(t)), osh = barcha.filter(t => guruh[t] === 4 && tash.korindi(t) && !tash.ters(t));
 /* Byudjet: { 'tur nomlari@panel': [uchburchak soni, shundan mayda bo'laklar tashlanadi (m)] }; har guruh alohida siqiladi, shunda salon kuzovning ulushini yeb qo'ymaydi */
 function byudjet(list, ulush, ko) {
-  const out = birga(...Object.entries(ulush).map(([nomlar, [soni, mayda]]) => { const [bir, p] = nomlar.split('@'), set = new Set(bir.split(' ').map(q => T[q])), r = p && new RegExp(p), o = siq(list.filter(t => set.has(tur[t]) && (!r || r.test(panel[t]))), soni, { ...ko, ko: MODEL.teng && set.has(T.kuzov) ? ['Regularize'] : [], mayda, juft: MODEL.juft.test(nomlar), w: ko.w ?? (bir === 'oyna' ? 1.4 : p && !/bump/.test(p) ? .9 : .5) }); for (let i = 0; i < o.c.length; i++) if (o.c[i] === T.ostki) o.p[i * 3] *= .965; return o; })); console.log('  jami', out.i.length / 3); return out;
+  const out = birga(...Object.entries(ulush).map(([nomlar, [soni, mayda]]) => { const [bir, p] = nomlar.split('@'), set = new Set(bir.split(' ').map(q => T[q])), r = p && new RegExp(p), o = siq(list.filter(t => set.has(tur[t]) && (!r || r.test(panel[t]))), soni, { ...ko, ko: MODEL.teng && set.has(T.kuzov) ? ['Regularize'] : [], mayda, juft: MODEL.juft?.test(nomlar), w: ko.w ?? (bir === 'oyna' ? 1.4 : p && !/bump/.test(p) ? .9 : .5) }); for (let i = 0; i < o.c.length; i++) if (o.c[i] === T.ostki) o.p[i * 3] *= .965; return o; })); console.log('  jami', out.i.length / 3); return out;
 }
 const tE = e => ({ ters: t => MODEL.tekis && tash.korindi(t) ? tash.ters(t) : eshik[e].ters(t) });      // eshikning yolg'iz o'zi ikki tomondan ko'rinadi: yo'nalishi butun mashinaga qarab olinadi
-const tT = { ters: tash.ters }, tG = { ters: chark.ters, chek: .1 }, bolak = {
+const tT = { ters: tash.ters }, tG = { ters: chark.ters, chek: CH.chek ?? .1 }, bolak = {
   orta: byudjet(kuz, MODEL.byudjet.orta, tT),
   uzoq: birga(byudjet(barcha.filter(t => guruh[t] !== 3 && guruh[t] !== 4 && tash.korindi(t, 16)), MODEL.byudjet.uzoq, { ...tT, w: .25, chek: .2, yel: .002 }), siq(osh, 24, { w: .1, chek: .5 })), oyna: siq(osh, 60),
   kuzov: byudjet(barcha.filter(t => guruh[t] === 0 && (tash.korindi(t, 4) || ichki.korindi(t))), MODEL.byudjet.kuzov, { ters: t => tash.korindi(t) ? tash.ters(t) : ichki.ters(t) }),

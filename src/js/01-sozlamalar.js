@@ -137,7 +137,7 @@ const CITY_CONFIG = {
   // heading — ot qaragan tomon, dome — oq gumbazli bino, fence — ko'cha o'rtasidagi sharli panjara (x0, x1, z0, z1 birlikda)
   square: { x: 100.4, z: -111, rot: 1.2, heading: 118, carpet: [-29.5, 26.5, -112, -40], dome: { x: 137, z: -98.3, r: 22, h: 15.5 }, kiosks: { x: -80, z: [-78, -56, -34] }, fence: [77.5, 118.5, -164.3, -159.4] },
 
-  spawn: { player: { x: 86, z: 7, yaw: 284 }, byd: { x: 79.6, z: 3.52, yaw: 91 }, damas: { x: 70.5, z: 3.86, yaw: 91 }, taksi: { x: 61.6, z: 4.18, yaw: 91 } },
+  spawn: { player: { x: 86, z: 7, yaw: 284 }, byd: { x: 79.6, z: 3.52, yaw: 91 }, damas: { x: 70.5, z: 3.86, yaw: 91 }, taksi: { x: 61.6, z: 4.18, yaw: 91 }, tracker: { x: 52.6, z: 4.24, yaw: 91 } },
   /* Kun va tun. rate — haqiqiy bir soniyada necha o'yin daqiqasi o'tadi (1 bo'lsa, bir sutka 24 daqiqa), start — birinchi kirgandagi soat,
      rise/set — quyosh chiqishi va botishi, tilt — peshindagi balandligi (gradus), moon — oy tomoni, moments — V tugmasi o'tkazadigan vaqtlar.
      lamps — ko'cha chiroqlari [yona boshlaydi, hammasi yondi, o'cha boshlaydi, hammasi o'chdi], windows — yonib turgan derazalar ulushi,
@@ -247,6 +247,8 @@ const CITY_CONFIG = {
         own: { rwd: true, rear: 1.22, lean: .0095, gauge: 130, eye: 1.90, glow: .12, legs: [-1.42, .92], icon: '#dfe8ec' }, plates: [[.530, 1.734], [.800, -1.692]], plateTilt: [0, .16], number: 'D 000 MS', colors: ['#f4f5f3'] },
       { name: 'BYD', model: 'byd', weight: 5, drive: [7.4, 49, 9.4], L: 4.78, W: 1.89, H: 1.71, ax: [1.367, -1.360], R: .368, door: .90, pillar: -.17, grip: 1.025, roof: [.20, -1.45], seat: [.40, .66, .08],
         own: { lean: .0070, eye: 1.72, glow: .7, legs: [-1.80, .77], hybrid: true, icon: '#ff5a3c' }, plates: [[.600, 2.398], [.750, -2.352]], plateTilt: [0, .1], number: 'H 777 PA', colors: ['#0b0c0e', '#0b0c0e', '#f4f5f3', '#5c666d'] },
+      { name: 'Tracker', model: 'tracker', weight: 14, drive: [6.2, 51, 9.2], L: 4.24, W: 1.75, H: 1.62, ax: [1.2545, -1.305], R: .326, door: .815, pillar: -.235, grip: .985, roof: [.30, -1.30], seat: [.36, .52, .06],
+        plates: [[.500, 2.136], [.592, -2.100]], plateTilt: [0, .38], number: 'T 221 AA', colors: ['#f4f5f3', '#f4f5f3', '#0b0c0e', '#8d959b', '#7c1420', '#24507e'] },
       { name: 'Avtobus', weight: 8, drive: [2.6, 25, 6.4], bus: true, door: 3.87, L: 10.2, W: 2.48, ax: [2.55, -2.55], colors: ['#ffffff'] },
       { name: 'Trolleybus', weight: 0, drive: [3.1, 22, 6.2], bus: true, trolley: true, door: 4.91, L: 12, W: 2.55, ax: [2.95, -2.95], colors: ['#ffffff'] },      // faqat T1 yo'nalishida yuradi
     ],
@@ -255,7 +257,7 @@ const CITY_CONFIG = {
     pants: ['#1d2026', '#1d2026', '#2b3a55', '#34486a', '#4a4d52', '#6b5d4a', '#8a7f6b'], hair: ['#1a1613', '#1a1613', '#241c17', '#0f1114', '#8f8a84'],
     scarf: ['#c9ced4', '#b04a5a', '#3b6ea5', '#d8b25a', '#4f8a6c', '#7a5a93', '#e7e1d6', '#1f2228'],
     // Avtoturargohda turgan mashinalar: at — yodgorlik, [x, z, burilish, model, rangi] — uning o'qida, metrda
-    parked: [{ at: 'darital', cars: [[11.0, 24.2, 0, 'Cobalt', 1], [17.0, 24.2, 0, 'Nexia', 2], [20.0, 24.2, 0, 'Gentra', 3], [23.0, 24.2, 0, 'Gentra', 0], [29.0, 24.2, 180, 'Malibu', 1], [35.0, 24.2, 0, 'Tico', 2], [38.0, 24.2, 0, 'Nexia', 3], [44.0, 24.2, 0, 'Matiz', 0], [50.0, 24.2, 0, 'Cobalt', 1], [56.0, 24.2, 180, 'Cobalt', 2], [62.0, 24.2, 0, 'Cobalt', 3], [65.0, 24.2, 0, 'Nexia', 0], [14.0, 33, 180, 'Gentra', 1], [20.0, 33, 180, 'Gentra', 2], [26.0, 33, 0, 'Malibu', 3], [32.0, 33, 180, 'Tico', 0], [38.0, 33, 180, 'Nexia', 1], [47.0, 33, 180, 'Matiz', 2], [59.0, 33, 180, 'Cobalt', 3], [-20.5, 23.5, 180, 'Cobalt', 0], [-16.9, 23.2, 0, 'Gentra', 0], [-13.3, 23.6, 180, 'Nexia', 0], [-9.7, 23.4, 0, 'Malibu', 0], [-5.9, 23.5, 180, 'Cobalt', 1], [-2.5, 23.4, 180, 'Matiz', 0]] }],
+    parked: [{ at: 'darital', cars: [[11.0, 24.2, 0, 'Cobalt', 1], [17.0, 24.2, 0, 'Nexia', 2], [20.0, 24.2, 0, 'Gentra', 3], [23.0, 24.2, 0, 'Tracker', 0], [29.0, 24.2, 180, 'Malibu', 1], [35.0, 24.2, 0, 'Tico', 2], [38.0, 24.2, 0, 'Nexia', 3], [44.0, 24.2, 0, 'Matiz', 0], [50.0, 24.2, 0, 'Cobalt', 1], [56.0, 24.2, 180, 'Cobalt', 2], [62.0, 24.2, 0, 'Cobalt', 3], [65.0, 24.2, 0, 'Nexia', 0], [14.0, 33, 180, 'Gentra', 1], [20.0, 33, 180, 'Gentra', 2], [26.0, 33, 0, 'Malibu', 3], [32.0, 33, 180, 'Tico', 0], [38.0, 33, 180, 'Nexia', 1], [47.0, 33, 180, 'Matiz', 2], [59.0, 33, 180, 'Tracker', 2], [-20.5, 23.5, 180, 'Cobalt', 0], [-16.9, 23.2, 0, 'Gentra', 0], [-13.3, 23.6, 180, 'Nexia', 0], [-9.7, 23.4, 0, 'Tracker', 4], [-5.9, 23.5, 180, 'Cobalt', 1], [-2.5, 23.4, 180, 'Matiz', 0]] }],
     // Odam ko'p to'planadigan joylar
     crowds: [
       { x: 99, z: -138, r: 12.5, weight: 190 }, { x: 100.4, z: -111, r: 13, weight: 90 }, { x: 80.4, z: -109.9, r: 4.8, weight: 70 }, { x: 74.3, z: -110.1, r: .9, weight: 14, up: true }, { x: 57, z: 24, r: 11, weight: 110 }, { x: -204, z: -242, r: 42, weight: 700 }, { x: 123, z: 415, r: 15, weight: 260 },
@@ -269,7 +271,7 @@ const CITY_CONFIG = {
      offer — buyurtmani o'ylash vaqti (s), gap — buyurtmalar orasidagi kutish, near/far — mijozgacha va safar uzunligi (birlikda, to'g'ri chiziqda) */
   taksi: {
     models: ['Cobalt', 'Nexia', 'Gentra'], share: .22, base: 6000, km: 2200, offer: 16, gap: [2.5, 6], near: [35, 210], far: [130, 620], pace: 10.5,
-    tarif: { Start: 1, Komfort: 1.3, Biznes: 1.8 }, cars: { Matiz: 'Start', Tico: 'Start', Nexia: 'Start', Damas: 'Start', Cobalt: 'Komfort', Gentra: 'Komfort', Taksi: 'Komfort', Malibu: 'Biznes', BYD: 'Biznes' },
+    tarif: { Start: 1, Komfort: 1.3, Biznes: 1.8 }, cars: { Matiz: 'Start', Tico: 'Start', Nexia: 'Start', Damas: 'Start', Cobalt: 'Komfort', Gentra: 'Komfort', Taksi: 'Komfort', Tracker: 'Komfort', Malibu: 'Biznes', BYD: 'Biznes' },
     ayol: ['Dilnoza', 'Madina', 'Gulnora', 'Zulfiya', 'Nodira', 'Iroda', 'Shahnoza', 'Feruza'], erkak: ['Jasur', 'Otabek', 'Sherzod', 'Bekzod', 'Rustam', 'Azamat', 'Sanjar', 'Doniyor'], bobo: ['Matyoqub ota', 'Ibodulla ota', 'Hamid ota'],
   },
 

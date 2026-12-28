@@ -1,12 +1,13 @@
 /* ════════════════════════════════════════════════════════════════════
    13b-1. Yengil mashinalar. Hammasi foydalanuvchi bergan tayyor 3D modellardan, mualliflari:
    Cobalt, Nexia, Gentra — uzb_rx7; Malibu — Glory Hunter; Matiz — Serial Designation N-0X0010010; Tico — Jamshidbek;
-   Damas — own.guest (hammasi CC BY 4.0); BYD — Ddiaz Design (CC BY-NC-SA 4.0: faqat notijorat). Havolalari README.md da.
+   Damas — own.guest (hammasi CC BY 4.0); BYD — Ddiaz Design (CC BY-NC-SA 4.0: faqat notijorat);
+   Tracker — SketchUp modeli, faylida muallifi va litsenziyasi yozilmagan. Havolalari README.md da.
    O'yin uchun asboblar/model-yengil.mjs yengillashtirgan va src/malumot/<nom>.bin ga yozgan. Old +Z, metrda, yer y = 0
    ════════════════════════════════════════════════════════════════════ */
 
-/* Davlat raqamlari bitta varaqda, 2 ustun × 4 qator; varaqning shaffof joyida mashina o'z rangida qoladi */
-const PLATES = [1024, 512, 900], plateAt = i => [i % 2 * 512 + 8, (i >> 1) * 128 + 8];      // eni, bo'yi, 1 metrga necha piksel
+/* Davlat raqamlari bitta varaqda, 2 ustun × 5 qator; varaqning shaffof joyida mashina o'z rangida qoladi */
+const PLATES = [1024, 640, 900], plateAt = i => [i % 2 * 512 + 8, (i >> 1) * 128 + 8];      // eni, bo'yi, 1 metrga necha piksel
 function carPlates(models) {
   const q = quality.tex < .5 ? .5 : 1, c = canvasOf(PLATES[0] * q, PLATES[1] * q), g = c.getContext('2d'), P = brush(g), s = PLATES[2];
   models.forEach((k, i) => { const [x, y] = plateAt(i); g.setTransform(q * s, 0, 0, -q * s, q * (x + .26 * s), q * (y + .056 * s)); P.plate(0, 0, '90', k.number); });
