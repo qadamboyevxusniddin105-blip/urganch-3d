@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════
-   13b-1. Yengil mashinalar: suratlardagi Nexia, Gentra, Malibu, Matiz, Tico (Cobalt — tayyor model, 21e).
+   13b-1. Yengil mashinalar: suratlardagi Nexia, Gentra, Matiz, Tico (Cobalt va Malibu — tayyor model, 21e).
    Kuzov — silliq to'r: old va orqa yoy, o'yilgan g'ildirak uyalari, qavariq tom va oynalar. Chiroq, panjara,
    eshik chizig'i va disklar bitta suratga chizilgan; surat shaffof joyda mashina o'z rangida qoladi.
    Old +Z, metrda. O'lchamlar CITY_CONFIG.traffic.models da
@@ -126,7 +126,6 @@ function carModel(k, i, lite = false, drive = false) {
   const roofY = (x, z) => { const f = clamp((cab.z0 - z) / (cab.z0 - cab.z1), 0, 1); return roofAt(x / wide(f), f)[1]; };
   if (k.mast) { const [x, z] = k.mast, y = roofY(Math.abs(x), z); parts.push(bone([x, y, z], [x, y + .26, z - .20], .006, .003, '#101214', {}, 4), boxAt(.03, .016, .05, x, y + .004, z, '#101214')); }
   if (k.fin) { const z = k.fin, y = roofY(0, z); parts.push({ geo: quads([[[.022, 0, .07], [.022, 0, -.06], [.006, .055, -.055], [.006, .055, -.02]], [[-.022, 0, -.06], [-.022, 0, .07], [-.006, .055, -.02], [-.006, .055, -.055]], [[-.022, 0, .07], [.022, 0, .07], [.006, .055, -.02], [-.006, .055, -.02]], [[.022, 0, -.06], [-.022, 0, -.06], [-.006, .055, -.055], [.006, .055, -.055]]]), m: M4(0, y - .004, z), color: '#ffffff', tint: 1 }); }
-  if (k.sunroof) { const zs = lerp(cab.z0, cab.z1, .24), n = [-.40, -.2, 0, .2, .40]; parts.push({ geo: quads(n.slice(0, 4).map((x, i) => [[x, roofY(Math.abs(x), zs + .20) + .005, zs + .20], [n[i + 1], roofY(Math.abs(n[i + 1]), zs + .20) + .005, zs + .20], [n[i + 1], roofY(Math.abs(n[i + 1]), zs - .22) + .005, zs - .22], [x, roofY(Math.abs(x), zs - .22) + .005, zs - .22]])), color: '#0a0c0e', gloss: true }); }
   if (k.pipe) parts.push({ geo: new THREE.CylinderGeometry(.030, .030, .16, 10, 1, true).rotateX(Math.PI / 2), m: M4(k.pipe, foot[2] - .012, -h + .13), color: '#9aa1a6' });
   // Salon: pol, panel, o'rindiqlar
   const sx = W * .21, sz = cab.z0 - .38, sy = H - 1.0, seats = [[sx, sy, sz, 1], [-sx, sy, sz, 0]];
@@ -184,27 +183,6 @@ const CAR_ART = {
       });
       p.bow(0, .945, .155); p.text('LACETTI', -.40, .925, .036, '#cfd5d9'); p.soft([[-.37, .880, .03], [.37, .880, .03], [.32, .690, .04], [-.32, .690, .04]], '#0000005c'); p.plate(0, .785, 'C 517 DA'); p.rect(-1.3, .14, 2.6, .075, '#121417');
     }, hood: [[1.98, .72], [1.70, .775], [1.22, .735]], boot: [[-1.80, .02], [-1.80, .60], [-1.88, .67], [-2.24, .67]] },
-  malibu: {
-    front(p) {
-      p.both(() => {
-        p.lamp([[.520, .715, .02], [.66, .785, .05], [1.10, .895, .03], [1.27, .915, .02], [1.20, .815, .05], [.92, .735, .06]], ['#1c2125', '#454e54', '#7a848a'], () => {
-          p.bowl(.775, .772, .038, 'linza'); p.bowl(.900, .800, .040, 'linza'); p.bowl(1.02, .830, .038, 'linza'); p.line([[.55, .727], [.90, .757], [1.20, .835]], '#ffffff', .014); p.soft([[1.10, .90, .01], [1.28, .92, .01], [1.22, .85, .01], [1.10, .85, .01]], '#a9b3b8bb');
-        });
-        p.soft([[.66, .255, .03], [.78, .455, .06], [1.20, .545, .04], [1.22, .285, .05]], '#08090b'); p.soft([[.70, .300, .01], [.83, .440, .05], [1.17, .522, .02], [1.16, .440, .03], [.92, .375, .04]], p.grad(.30, .52, '#545d62', '#8f989d', '#6d767b')); p.line([[.74, .335], [.87, .428], [1.15, .495]], '#ffffff', .016); p.groove([[1.30, .60], [1.0, .605], [.80, .545]], .010);
-      });
-      p.soft([[-.56, .812, .03], [.56, .812, .03], [.52, .715, .05], [.30, .672, .04], [-.30, .672, .04], [-.52, .715, .05]], '#07080a'); p.bars(-.50, .50, .705, .805, 3, '#30353a', .007);
-      const hex = [[-.46, .660, .05], [.46, .660, .05], [.76, .525, .04], [.47, .262, .08], [-.47, .262, .08], [-.76, .525, .04]]; p.soft(p.grow(hex, .004), '#00000066'); p.soft(hex, p.grad(.26, .66, '#5d666b', '#adb5b9', '#a1aaae')); p.soft(p.grow(hex, -.024), '#07080a');
-      p.clip(p.grow(hex, -.026), () => { for (let i = 0; i < 6; i++) { const y = .305 + i * .055; for (const s of [-1, 1]) { p.line([[0, y - .010], [s * .32, y - .010], [s * .46, y + .016], [s * .76, y + .030]], '#4b5358', .013); p.line([[0, y - .007], [s * .32, y - .007], [s * .46, y + .019], [s * .76, y + .033]], '#a2abb0', .005); } } });
-      p.both(() => { p.line([[.01, .664], [.36, .682], [.54, .735], [.64, .782]], '#59626a', .034); p.line([[.01, .669], [.36, .687], [.54, .740], [.64, .787]], '#c3cbcf', .018); }); p.bow(0, .672, .165); p.plate(0, .455, 'M 010 AA'); p.rect(-1.5, .14, 3, .075, '#101214');
-    },
-    rear(p) {
-      p.both(() => {
-        p.tail([[.545, .935, .02], [1.02, 1.005, .04], [1.22, .985, .03], [1.17, .81, .05], [.98, .775, .05], [.545, .785, .02]], () => { p.soft([[.65, .912, .02], [1.02, .955, .02], [1.12, .90, .02], [.96, .85, .02], [.70, .845, .02]], p.grad(.84, .95, '#c9343c', '#f2a3a5')); p.line([[.60, .815], [.97, .805], [1.14, .845]], '#ff5b60', .016); });
-        p.tail([[.525, .930, .01], [.255, .890, .02], [.300, .832, .02], [.525, .790, .01]], () => p.soft([[.49, .900, .01], [.33, .877, .01], [.36, .850, .01], [.49, .838, .01]], p.grad(.83, .90, '#c9343c', '#f2a3a5')));
-        p.groove([[.60, 1.08], [.535, .95], [.535, .78], [.46, .660], [0, .635]], .011); p.groove([[1.25, .60], [.70, .510], [0, .495]], .012); p.soft([[.44, .290, .02], [1.0, .315, .03], [.95, .222, .03], [.49, .205, .02]], p.grad(.20, .31, '#565f64', '#b9c1c5', '#7f888d')); p.soft([[.475, .273, .02], [.955, .295, .02], [.925, .240, .02], [.51, .226, .02]], '#0d0f11'); p.rect(.66, .355, .30, .022, '#a02229', .008);
-      });
-      p.bow(0, .985, .17); p.text('MALIBU', -.42, .972, .036, '#dfe4e7'); p.text('TURBO', -.24, .972, .028, '#e0333f'); p.text('PREMIER', .42, .972, .030, '#dfe4e7'); p.soft([[-.36, .870, .03], [.36, .870, .03], [.315, .675, .05], [-.315, .675, .05]], '#00000066'); p.plate(0, .775, 'M 010 AA'); p.rect(-1.5, .14, 3, .055, '#101214'); p.soft([[-.46, .24, .02], [.46, .24, .02], [.44, .14, .02], [-.44, .14, .02]], '#101214');
-    }, hood: [[2.10, .78], [1.80, .830], [1.38, .800]], ribs: [[[2.24, .40], [1.38, .52]]], boot: [[-2.12, .02], [-2.12, .58], [-2.20, .66], [-2.45, .66]] },
   matiz: {
     front(p) {
       p.sand(.470, .530); p.groove([[-.42, .600], [-.30, .560], [0, .548], [.30, .560], [.42, .600]], .010); p.soft([[-.34, .540, .02], [0, .524, .1], [.34, .540, .02], [.32, .500, .015], [0, .486, .1], [-.32, .500, .015]], '#0d0709'); p.daewoo(0, .640, .060);
@@ -247,7 +225,6 @@ const CAR_ART = {
 const RIMS = {
   temir(D, spoke, g, r) { D(.86, '#6f777c'); D(.80, '#949ca1'); D(.62, '#868e93'); for (let i = 0; i < 12; i++) { g.save(); g.rotate(i / 12 * Math.PI * 2); g.fillStyle = '#101214'; g.beginPath(); g.ellipse(0, -r * .70, r * .060, r * .095, 0, 0, 7); g.fill(); g.restore(); } D(.52, '#a0a8ac'); D(.40, '#7c8489'); D(.24, '#1b1d20'); D(.17, '#2c3034'); },
   olti(D, spoke) { D(.90, '#0e1012'); D(.60, '#24282c'); for (let i = 0; i < 6; i++) spoke(i / 6 * Math.PI * 2, .150, .215, .05, '#b4bcc0'); D(.36, '#a7afb3'); },
-  qirrali(D, spoke) { D(.91, '#0c0e10'); D(.60, '#1d2125'); for (let i = 0; i < 5; i++) for (const o of [-.27, .27]) { spoke(i / 5 * Math.PI * 2 + o * .92, .070, .105, o * .30, o < 0 ? '#d0d7da' : '#848d92'); } D(.27, '#a3abb0'); },
   yulduz(D, spoke) { D(.89, '#0e1012'); D(.60, '#24282c'); for (let i = 0; i < 7; i++) { for (const o of [-.17, .17]) spoke(i / 7 * Math.PI * 2 + o, .045, .055, o * .5, '#b4bcc0'); spoke(i / 7 * Math.PI * 2, .075, .04, 0, '#a3abb0', .60); } D(.33, '#a7afb3'); },
   qopqoq(D, spoke, g, r) { D(.92, '#a0a8ac'); D(.80, '#b2babe'); for (let i = 0; i < 8; i++) { g.save(); g.rotate(i / 8 * Math.PI * 2); g.fillStyle = '#191c1f'; g.beginPath(); g.roundRect(-r * .075, -r * .80, r * .15, r * .26, r * .06); g.fill(); g.restore(); } D(.42, '#b9c0c4'); D(.26, '#959da1'); },
 };
@@ -304,7 +281,7 @@ function carPaint(models) {
     });
     // Kapot va yukxona chiziqlari: yuqoridan ko'rinish, [z, x]
     const lid = ([x, y, s], z0, w, d, lists) => { g.save(); g.setTransform(q, 0, 0, q, 0, 0); g.beginPath(); g.rect(x - 1, y - 1, w * s + 2, d * s + 2); g.clip(); g.transform(-s, 0, 0, s, x + z0 * s, y); for (const [l, c, o, t] of lists) if (l?.length) line(l.map(([a, b]) => [a - o, b + o]), c, t); g.restore(); };
-    lid(pic.hood, S.h, S.h - k.cab.zA + .02, S.w, [[art.hood, '#ffffff40', .008, .008], [art.hood, '#000000b8', 0, .011], ...(art.ribs ?? []).flatMap(l => [[l, '#00000030', .012, .020], [l, '#ffffff30', 0, .014]])]);
+    lid(pic.hood, S.h, S.h - k.cab.zA + .02, S.w, [[art.hood, '#ffffff40', .008, .008], [art.hood, '#000000b8', 0, .011]]);
     lid(pic.boot, k.cab.zC + .1, S.h + k.cab.zC + .1, S.w, [[art.boot, '#ffffff40', .008, .008], [art.boot, '#000000b8', 0, .011]]);
     g.setTransform(q, 0, 0, q, 0, 0); wheelArt(g, pic.wheel[0], pic.wheel[1], pic.wheel[2], k.rim);
   });

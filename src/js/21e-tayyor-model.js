@@ -1,11 +1,12 @@
 /* ════════════════════════════════════════════════════════════════════
-   13b-3. Tayyor 3D modeldan qilingan mashina: Cobalt LTZ. Asl model — «chevrolet Cobalt ltz», muallifi uzb_rx7
-   (sketchfab.com/uzbek_supra), CC BY 4.0. O'yin uchun asboblar/model-yengil.mjs yengillashtirgan va
-   src/malumot/cobalt.bin ga yozgan. Old +Z, metrda, yer y = 0
+   13b-3. Tayyor 3D modeldan qilingan mashinalar, ikkalasi CC BY 4.0:
+   Cobalt — «chevrolet Cobalt ltz», muallifi uzb_rx7 (sketchfab.com/uzbek_supra);
+   Malibu — «Chevrolet Malibu 2022», muallifi Glory Hunter (sketchfab.com/Glory_Hunter).
+   O'yin uchun asboblar/model-yengil.mjs yengillashtirgan va src/malumot/<nom>.bin ga yozgan. Old +Z, metrda, yer y = 0
    ════════════════════════════════════════════════════════════════════ */
 
 /* Bo'yoq turlari, tartibi asbobdagidek: [rang, yaltiroqlik]; 0 — mashina rangi, 1 — xira, 2 — yaltiroq, 3 — yonadigan chiroq */
-const READY_PAINT = [null, ['#101214', 1], ['#0a0b0c', 1], ['#aeb6ba', 2], ['#0d1317', 2], ['#b9831f', 2], ['#8b9499', 2], ['#dfe6ea', 3], ['#b8141e', 3], ['#d6dadc', 1], ['#17191b', 1], ['#a9b0b4', 2], ['#2a2d31', 1], ['#4a4f56', 1], ['#7a0d14', 1], ['#0a0b0c', 1], ['#0d1317', 2]];
+const READY_PAINT = [null, ['#101214', 1], ['#0a0b0c', 1], ['#aeb6ba', 2], ['#0d1317', 2], ['#b9831f', 2], ['#8b9499', 2], ['#dfe6ea', 3], ['#b8141e', 3], ['#d6dadc', 1], ['#17191b', 1], ['#a9b0b4', 2], ['#2a2d31', 1], ['#4a4f56', 1], ['#7a0d14', 1], ['#0a0b0c', 1], ['#0d1317', 2], ['#c4691a', 2]];
 const readyModels = new Map();
 function readyModel(name) {
   if (readyModels.has(name)) return readyModels.get(name);

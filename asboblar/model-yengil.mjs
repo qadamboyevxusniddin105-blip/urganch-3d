@@ -1,22 +1,14 @@
 // Tayyor 3D modelni (glTF) o'yin uchun yengillashtiradi: ko'rinmaydigan ichki yuzalarni tashlaydi, qolganini
 // shaklini saqlab bir necha xil aniqlikka siqadi va src/malumot/<nom>.bin ga yozadi. O'yin yig'ilishida kerak emas,
-// faqat model almashganda ishlatiladi:
-//   node asboblar/model-yengil.mjs <glTF papkasi> <meshoptimizer/meshopt_simplifier.js> src/malumot/cobalt.bin
+// faqat model almashganda ishlatiladi. Har modelning o'z sozlamasi asboblar/modellar/<nom>.mjs da:
+//   node asboblar/model-yengil.mjs <nom> <glTF papkasi> <meshoptimizer/meshopt_simplifier.js>
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-const [, , PAPKA, SIQUVCHI, NATIJA] = process.argv, { MeshoptSimplifier: S } = await import(pathToFileURL(resolve(SIQUVCHI)).href); await S.ready;
+const [, , NOM, PAPKA, SIQUVCHI] = process.argv, NATIJA = new URL(`../src/malumot/${NOM}.bin`, import.meta.url), { MeshoptSimplifier: S } = await import(pathToFileURL(resolve(SIQUVCHI)).href); await S.ready;
 
 /* ── Bo'yoq turlari: o'yindagi rangi src/js/21e-tayyor-model.js da ── */
-const T = { kuzov: 0, plastik: 1, panjara: 2, xrom: 3, oyna: 4, belgi: 5, fara: 6, linza: 7, stop: 8, stopoq: 9, shina: 10, disk: 11, salon: 12, orindiq: 13, stopdon: 14, ostki: 15, peshoyna: 16 };
-/* Har bo'lak: [nomi (bo'lak/material), turi] — birinchi mosi olinadi; null — tashlanadi */
-const TUR = [
-  [/Gravel|Collision/, null], [/^roda(\.0(01|02|03|05|06|07|08|09|10|11|12|13|14|15|04))?\//, null], [/^bump_front_ok\.005|^bump_rear_ok\.001/, null],      // to'qnashuv qobig'i, ortiqcha g'ildiraklar, chet el raqami
-  [/^steering_ok|^pedais/, null], [/^chassis\/.*primary|\/primary$/, T.kuzov], [/^chassis/, T.ostki], [/^windscreen/, T.oyna], [/^bancos/, T.orindiq], [/^(painel|interior)/, T.salon],
-  [/^fara\/(left|right)_front/, T.linza], [/^fara\/escape/, T.fara], [/^bump_front_ok\.003\/(left|right)/, T.linza], [/^bump_front_ok\.003/, T.fara], [/^lamp|^Fender_l/, T.plastik], [/^fara\//, T.plastik],
-  [/^lanternaa/, T.stopdon], [/^lanterna1/, T.stop], [/^lanterna/, T.stopdon], [/^ascende\/escape/, T.stopoq], [/^ascende|^luzdefreio/, T.stop], [/^freio/, T.plastik],
-  [/^boot_ok\/bump_front/, T.belgi], [/^bump_front_ok\/escape|^boot_ok\/escape|^escape/, T.xrom], [/^bump_front_ok\/|^boot_ok\//, T.panjara], [/glass/, T.oyna], [/./, T.plastik],
-];
+const T = { kuzov: 0, plastik: 1, panjara: 2, xrom: 3, oyna: 4, belgi: 5, fara: 6, linza: 7, stop: 8, stopoq: 9, shina: 10, disk: 11, salon: 12, orindiq: 13, stopdon: 14, ostki: 15, peshoyna: 16, burilish: 17 }, MODEL = (await import(`./modellar/${NOM}.mjs`)).default(T);
 
 /* ── glTF ── */
 const g = JSON.parse(readFileSync(`${PAPKA}/scene.gltf`, 'utf8')), B = readFileSync(`${PAPKA}/scene.bin`), AR = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
@@ -29,20 +21,28 @@ const joy = n => { if (n.matrix) return n.matrix; const [x, y, z, w] = n.rotatio
 const xom = [], yur = (i, M, ota) => { const n = g.nodes[i], m = kop(M, joy(n)); if (n.mesh !== undefined) for (const p of g.meshes[n.mesh].primitives) xom.push({ ota, nom: `${ota}/${n.name}`, m, p }); for (const c of n.children ?? []) yur(c, m, n.name ?? ''); };
 for (const r of g.scenes[g.scene ?? 0].nodes) yur(r, joy({}), '');
 
-/* ── Metrga o'tkazish: old +Z, yer y = 0, uzunligi 4,48 m ── */
-const K = .8556, YER = .8815, GILDIRAK = 'roda.004';
+/* ── Metrga o'tkazish: old +Z, yer y = 0, o'rtasi z = 0. Har material yopishgan bo'laklarga ajratiladi, turini modelning sozlamasi aytadi ── */
 const V = [], N = [], tri = [], tur = [], guruh = [], panel = [];      // guruh: 0 kuzov, 1 chap old eshik (+X), 2 o'ng old eshik, 3 g'ildirak, 4 old oyna
+const { K, YER, Z = 0, yon = 1 } = MODEL;      // yon = -1: asl modelning oldi -Z ga qaragan
 for (const { ota, nom, m, p } of xom) {
   const qisqa = nom.replace(/^([^/]+)\/\1_/, '$1/').replace(/_0$/, ''), mat = g.materials[p.material]?.name ?? '';
-  let t; if (ota === GILDIRAK) t = /bump|roda0?1[89]?$/.test(qisqa) || mat.startsWith('bump') ? T.shina : T.disk; else { const q = TUR.find(([r]) => r.test(qisqa) || r.test(`${ota}/${mat}`)); t = q[1]; } if (t === null) continue;
   const P = oqi(p.attributes.POSITION), Q = oqi(p.attributes.NORMAL), I = oqi(p.indices), o = V.length / 3, det = Math.sign(m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]));
-  for (let i = 0; i < P.length; i += 3) { const f = (a, w) => [0, 1, 2].map(r => m[r] * a[i] + m[4 + r] * a[i + 1] + m[8 + r] * a[i + 2] + w * m[12 + r]), v = f(P, 1), n = f(Q, 0), l = Math.hypot(...n) || 1; V.push(Math.abs(v[0]) < .004 ? 0 : -v[0] * K, (v[1] + YER) * K, -v[2] * K); N.push(-n[0] / l * det, n[1] / l * det, -n[2] / l * det); }
-  const gr = ota === GILDIRAK ? 3 : /^door_[lr]f_ok/.test(ota) ? (V[o * 3] > 0 ? 1 : 2) : 0;
-  for (let i = 0; i < I.length; i += 3) { const v = det > 0 ? [I[i], I[i + 1], I[i + 2]] : [I[i], I[i + 2], I[i + 1]], z = (V[(o + v[0]) * 3 + 2] + V[(o + v[1]) * 3 + 2]) / 2, old = t === T.oyna && gr === 0 && ota.startsWith('windscreen') && z > 0; tri.push(o + v[0], o + v[1], o + v[2]); tur.push(old ? T.peshoyna : t); guruh.push(old ? 4 : gr); panel.push(ota); }
+  const id = new Map(), ildiz = [], kim = [], top = i => { while (ildiz[i] !== i) i = ildiz[i] = ildiz[ildiz[i]]; return i; }, quti = new Map();
+  for (let i = 0; i < P.length; i += 3) { const f = (a, w) => [0, 1, 2].map(r => m[r] * a[i] + m[4 + r] * a[i + 1] + m[8 + r] * a[i + 2] + w * m[12 + r]), v = f(P, 1), n = f(Q, 0), l = Math.hypot(...n) || 1, x = [Math.abs(v[0]) < .004 ? 0 : yon * v[0] * K, (v[1] + YER) * K, yon * v[2] * K + Z], k = x.map(c => Math.round(c * 2000)).join(); V.push(...x); N.push(yon * n[0] / l * det, n[1] / l * det, yon * n[2] / l * det); if (!id.has(k)) { id.set(k, ildiz.length); ildiz.push(ildiz.length); } kim.push(id.get(k)); }
+  for (let i = 0; i < I.length; i += 3) { const a = top(kim[I[i]]); ildiz[top(kim[I[i + 1]])] = a; ildiz[top(kim[I[i + 2]])] = top(a); }
+  for (let i = 0; i < I.length; i++) { const r = top(kim[I[i]]), q = quti.get(r) ?? quti.set(r, [9, 9, 9, -9, -9, -9]).get(r); for (let c = 0; c < 3; c++) { const v = V[(o + I[i]) * 3 + c]; q[c] = Math.min(q[c], v); q[c + 3] = Math.max(q[c + 3], v); } }
+  const sinf = new Map(); for (const [r, q] of quti) sinf.set(r, MODEL.sinf({ ota, qisqa, mat, q }));      // [turi, guruhi, panel nomi] yoki null — tashlanadi
+  for (let i = 0; i < I.length; i += 3) {
+    const s = sinf.get(top(kim[I[i]])); if (!s) continue; const qosh = v => { tri.push(...v); tur.push(s[0]); guruh.push(s[1]); panel.push(s[2]); }, v = (det > 0 ? [I[i], I[i + 1], I[i + 2]] : [I[i], I[i + 2], I[i + 1]]).map(k => k + o), x = v.map(k => V[k * 3]);
+    if (s[0] !== T.kuzov || Math.min(...x) >= 0 || Math.max(...x) <= 0) { qosh(v); continue; }
+    const kes = (a, b) => { const u = V[a * 3] / (V[a * 3] - V[b * 3]), at = V.length / 3; for (let c = 0; c < 3; c++) { V.push(c ? V[a * 3 + c] + (V[b * 3 + c] - V[a * 3 + c]) * u : 0); N.push(N[a * 3 + c] + (N[b * 3 + c] - N[a * 3 + c]) * u); } return at; };      // o'rtadan o'tgan uchburchak x = 0 da bo'linadi
+    const nol = x.indexOf(0), e = nol >= 0 ? nol : [0, 1, 2].find(e => Math.sign(x[e]) !== Math.sign(x[(e + 1) % 3]) && Math.sign(x[e]) !== Math.sign(x[(e + 2) % 3])), [a, b, c] = [v[e], v[(e + 1) % 3], v[(e + 2) % 3]];
+    if (nol >= 0) { const d = kes(b, c); qosh([a, b, d]); qosh([a, d, c]); } else { const d = kes(a, b), f = kes(a, c); qosh([a, d, f]); qosh([d, b, c]); qosh([d, c, f]); }
+  }
 }
 const nt = tur.length; const chek = (f, a = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]) => { for (let i = 0; i < nt; i++) if (f(i)) for (let e = 0; e < 3; e++) for (let c = 0; c < 3; c++) { const v = V[tri[i * 3 + e] * 3 + c]; a[c] = Math.min(a[c], v); a[c + 3] = Math.max(a[c + 3], v); } return a.map(v => +v.toFixed(3)); };
 console.log('uchburchak', nt, 'kuzov', chek(i => tur[i] === T.kuzov && guruh[i] === 0), "g'ildirak", chek(i => guruh[i] === 3), 'eshik', chek(i => guruh[i] === 1), 'oyna', chek(i => guruh[i] === 4));
-{ // Panjara ichidagi kichik bo'lak — Chevrolet belgisi: tilla rang
+if (MODEL.belgi) { // Panjara ichidagi kichik bo'lak — Chevrolet belgisi: tilla rang
   const id = new Map(), ota = [], top = i => { while (ota[i] !== i) i = ota[i] = ota[ota[i]]; return i; }, nuq = i => { const k = [0, 1, 2].map(c => Math.round(V[i * 3 + c] * 5e3)).join(); let x = id.get(k); if (x === undefined) { x = ota.length; ota.push(x); id.set(k, x); } return x; }, L = [...Array(nt).keys()].filter(t => tur[t] === T.panjara);
   for (const t of L) { const a = nuq(tri[t * 3]); for (const e of [1, 2]) ota[top(nuq(tri[t * 3 + e]))] = top(a); } const quti = new Map(); for (const t of L) { const r = top(nuq(tri[t * 3])), q = quti.get(r) ?? quti.set(r, [9, -9]).get(r); for (let e = 0; e < 3; e++) { const x = V[tri[t * 3 + e] * 3]; q[0] = Math.min(q[0], x); q[1] = Math.max(q[1], x); } }
   let n = 0; for (const t of L) { const [a, b] = quti.get(top(nuq(tri[t * 3]))); if (Math.abs(a + b) < .02 && b - a < .30) { tur[t] = T.belgi; n++; } } console.log('belgi', n);
@@ -133,13 +133,13 @@ const barcha = [...Array(nt).keys()], suril = (o, d) => { for (let i = 0; i < o.
 const kuz = barcha.filter(t => guruh[t] !== 3 && guruh[t] !== 4 && tash.korindi(t, 8)), gil = barcha.filter(t => guruh[t] === 3 && chark.korindi(t)), osh = barcha.filter(t => guruh[t] === 4 && tash.korindi(t) && !tash.ters(t));
 /* Byudjet: { 'tur nomlari@panel': [uchburchak soni, shundan mayda bo'laklar tashlanadi (m)] }; har guruh alohida siqiladi, shunda salon kuzovning ulushini yeb qo'ymaydi */
 function byudjet(list, ulush, ko) {
-  const out = birga(...Object.entries(ulush).map(([nomlar, [soni, mayda]]) => { const [bir, p] = nomlar.split('@'), set = new Set(bir.split(' ').map(q => T[q])), r = p && new RegExp(p), o = siq(list.filter(t => set.has(tur[t]) && (!r || r.test(panel[t]))), soni, { ...ko, mayda, juft: /^kuzov@(b|c)/.test(nomlar), w: ko.w ?? (bir === 'oyna' ? 1.4 : p && !/bump/.test(p) ? .9 : .5) }); for (let i = 0; i < o.c.length; i++) if (o.c[i] === T.ostki) o.p[i * 3] *= .965; return o; })); console.log('  jami', out.i.length / 3); return out;
+  const out = birga(...Object.entries(ulush).map(([nomlar, [soni, mayda]]) => { const [bir, p] = nomlar.split('@'), set = new Set(bir.split(' ').map(q => T[q])), r = p && new RegExp(p), o = siq(list.filter(t => set.has(tur[t]) && (!r || r.test(panel[t]))), soni, { ...ko, mayda, juft: MODEL.juft.test(nomlar), w: ko.w ?? (bir === 'oyna' ? 1.4 : p && !/bump/.test(p) ? .9 : .5) }); for (let i = 0; i < o.c.length; i++) if (o.c[i] === T.ostki) o.p[i * 3] *= .965; return o; })); console.log('  jami', out.i.length / 3); return out;
 }
 const tT = { ters: tash.ters }, tG = { ters: chark.ters, chek: .1 }, bolak = {
-  orta: byudjet(kuz, { 'kuzov@bump_front': [480, .006], 'kuzov@bonnet': [120, .006], 'kuzov@chassis': [430, .008], 'kuzov@bump_rear': [280, .006], 'kuzov@boot': [130, .006], 'kuzov@door_[lr]f': [220, .006], 'kuzov@door_[lr]r': [170, .006], plastik: [300, .02], panjara: [110, .008], belgi: [30, .004], xrom: [150, .035], oyna: [90, .03], 'fara linza': [260, .015], 'stop stopoq stopdon': [300, .02], 'salon orindiq': [160, .05], ostki: [140, .05] }, tT),
-  uzoq: birga(byudjet(barcha.filter(t => guruh[t] !== 3 && guruh[t] !== 4 && tash.korindi(t, 16)), { kuzov: [460, .03], plastik: [90, .06], panjara: [16, .05], belgi: [4, .02], oyna: [50, .05], 'fara linza': [36, .05], 'stop stopdon': [50, .05] }, { ...tT, w: .25, chek: .2, yel: .002 }), siq(osh, 24, { w: .1, chek: .5 })), oyna: siq(osh, 60),
-  kuzov: byudjet(barcha.filter(t => guruh[t] === 0 && (tash.korindi(t, 4) || ichki.korindi(t))), { 'kuzov@bump_front': [1060, .003], 'kuzov@bonnet': [260, .003], 'kuzov@chassis': [900, .004], 'kuzov@bump_rear': [540, .003], 'kuzov@boot': [280, .003], 'kuzov@door': [660, .003], 'plastik@door': [420, .008], 'plastik@fara': [120, .012], 'plastik@(chassis|bump|lamp|Fender|interior|freio)': [420, .010], panjara: [620, .002], belgi: [110, .003], xrom: [420, .035], oyna: [220, .01], 'fara linza': [1100, .006], 'stop stopoq stopdon': [1000, .008], 'salon orindiq': [2200, .01], ostki: [400, .01] }, { ters: t => tash.korindi(t) ? tash.ters(t) : ichki.ters(t) }),
-  eshik1: byudjet(barcha.filter(t => guruh[t] === 1 && eshik[0].korindi(t)), { kuzov: [680, .002], plastik: [420, .008], oyna: [50, .01] }, { ters: eshik[0].ters }), eshik2: byudjet(barcha.filter(t => guruh[t] === 2 && eshik[1].korindi(t)), { kuzov: [680, .002], plastik: [420, .008], oyna: [50, .01] }, { ters: eshik[1].ters }),
+  orta: byudjet(kuz, MODEL.byudjet.orta, tT),
+  uzoq: birga(byudjet(barcha.filter(t => guruh[t] !== 3 && guruh[t] !== 4 && tash.korindi(t, 16)), MODEL.byudjet.uzoq, { ...tT, w: .25, chek: .2, yel: .002 }), siq(osh, 24, { w: .1, chek: .5 })), oyna: siq(osh, 60),
+  kuzov: byudjet(barcha.filter(t => guruh[t] === 0 && (tash.korindi(t, 4) || ichki.korindi(t))), MODEL.byudjet.kuzov, { ters: t => tash.korindi(t) ? tash.ters(t) : ichki.ters(t) }),
+  eshik1: byudjet(barcha.filter(t => guruh[t] === 1 && eshik[0].korindi(t)), MODEL.byudjet.eshik, { ters: eshik[0].ters }), eshik2: byudjet(barcha.filter(t => guruh[t] === 2 && eshik[1].korindi(t)), MODEL.byudjet.eshik, { ters: eshik[1].ters }),
   chark: suril(birga(byudjet(gil, { disk: [1100, .002] }, tG), shina(32, [0, 1, 2, 3, 4, 5, 6])), GM), chark2: suril(birga(byudjet(gil, { disk: [300, .006] }, tG), shina(18, [0, 2, 4, 5])), GM), chark3: suril(birga(byudjet(gil, { disk: [16, .02] }, { ...tG, w: .03, chek: 1 }), shina(10, [0, 4, 6])), GM),
 };
 
