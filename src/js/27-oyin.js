@@ -184,7 +184,7 @@ async function boot() {
   await Promise.race([Promise.all([document.fonts.load('40px "Russo One"'), document.fonts.load('700 20px Rubik'), document.fonts.load('800 40px "Roboto Slab"')]).catch(() => {}), new Promise(r => setTimeout(r, 1800))]);
   applyQuality();
   if (gpu.software) document.getElementById('slow').hidden = false;
-  await loadSky(); buildEnv();
+  await Promise.all([loadSky(), loadHero()]); buildEnv();
 
   const tex = await step("Ko'chalar yotqizilmoqda…", buildRoadNetwork);
   await step('Shovot kanali toʻldirilmoqda…'.replace('ʻ', "'"), () => buildGroundMask([...buildWater(), ...buildTunnel(tex), ...buildOverpass(tex)]));

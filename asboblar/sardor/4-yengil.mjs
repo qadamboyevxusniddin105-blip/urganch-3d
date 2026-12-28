@@ -1,0 +1,17 @@
+// 4-qadam: yengillashtirish → src/malumot/sardor.bin. node 4-yengil.mjs <ish papkasi> <meshopt_simplifier.js>
+import { readFileSync, writeFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path';
+const R = resolve(process.argv[2]) + '/', { MeshoptSimplifier: S } = await import(pathToFileURL(resolve(process.argv[3])).href); await S.ready;
+const H = JSON.parse(readFileSync(R + 's3.json')), B = readFileSync(R + 's3.bin'), J = JSON.parse(readFileSync(R + 's1.json')), V = { P: [], N: [], U: [], W: [], J: [], I: [] }, out = new URL('../../src/malumot/sardor.bin', import.meta.url), pic = readFileSync(R + 'sardor.webp');
+const f = (T, at, n) => new T(B.buffer.slice(B.byteOffset + at, B.byteOffset + at + n * 4)); let base = 0; const log = [];
+for (const h of H) {
+  let a = h.at; const n = h.nv, g = (T, k) => { const r = f(T, a, n * k); a += n * k * 4; return r; }, P = g(Float32Array, 3), N = g(Float32Array, 3), U = g(Float32Array, 2), W = g(Float32Array, 4), Jn = g(Uint32Array, 4); let I = f(Uint32Array, a, h.ni), err = 0;
+  if (h.goal && I.length / 3 > h.goal) { const at = new Float32Array(n * 5); for (let i = 0; i < n; i++) at.set([N[i * 3], N[i * 3 + 1], N[i * 3 + 2], U[i * 2] * 8, U[i * 2 + 1] * 4], i * 5); const k = ['chap', 'ong'].includes(h.n) ? .12 : .35; [I, err] = S.simplifyWithAttributes(I, P, 3, at, 5, [k, k, k, .5, .5], null, h.goal * 3, .06, ['Permissive']); }
+  const map = new Map(); for (const i of I) { if (!map.has(i)) { map.set(i, base++); V.P.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); V.N.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); V.U.push(U[i * 2], U[i * 2 + 1]); V.W.push(...W.subarray(i * 4, i * 4 + 4)); V.J.push(...Jn.subarray(i * 4, i * 4 + 4)); } V.I.push(map.get(i)); }
+  log.push(`${h.n} ${h.ni / 3}→${I.length / 3} (${(err * 100).toFixed(2)}%)`);
+}
+const nv = base, lo = [0, 1, 2].map(c => Math.min(...V.P.filter((_, i) => i % 3 === c))), hi = [0, 1, 2].map(c => Math.max(...V.P.filter((_, i) => i % 3 === c))), parts = [], push = (T, a) => { const b = Buffer.from(new T(a).buffer); parts.push(b, Buffer.alloc((4 - b.length % 4) % 4)); };
+const col = (A, k, fn) => { const r = []; for (let c = 0; c < k; c++) for (let i = 0; i < nv; i++) r.push(fn(A[i * k + c], c)); return r; };       // ustunma-ustun: siqilganda kichikroq
+push(Uint16Array, col(V.P, 3, (v, c) => Math.round((v - lo[c]) / (hi[c] - lo[c]) * 65535))); push(Uint16Array, col(V.U, 2, v => Math.round(Math.min(1, Math.max(0, v)) * 65535))); push(Uint16Array, V.I); push(Int8Array, col(V.N, 3, v => Math.round(v * 127))); push(Uint8Array, col(V.J, 4, v => v));
+const w8 = []; for (let i = 0; i < nv; i++) { const w = [0, 1, 2, 3].map(k => Math.round(V.W[i * 4 + k] * 255)); w[0] += 255 - w.reduce((a, b) => a + b); w8.push(...w); } push(Uint8Array, col(w8, 4, v => v));
+const head = Buffer.from(JSON.stringify({ nv, ni: V.I.length, lo: lo.map(v => +v.toFixed(5)), hi: hi.map(v => +v.toFixed(5)), info: { hip: J.info.hip, ankle: J.info.ankle, leg: J.info.leg, arm: J.info.arm }, joints: J.names.map((n, i) => [n, J.par[i], J.loc[i], J.inv[i].slice(0, 3).flat().map(v => +v.toFixed(5))]), rasm: pic.length })), pad = Buffer.alloc((4 - head.length % 4) % 4, 32), len = Buffer.alloc(4); len.writeUInt32LE(head.length + pad.length);
+writeFileSync(out, Buffer.concat([len, head, pad, ...parts, pic])); console.log(log.join(' | '), '\njami', V.I.length / 3, 'uchburchak', nv, 'nuqta', (parts.reduce((a, b) => a + b.length, 0) / 1024).toFixed(0) + ' KB +', (pic.length / 1024).toFixed(0) + ' KB rasm');

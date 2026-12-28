@@ -64,7 +64,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `05-barg-maysa`, `06-nusxalar` | barg va maysa, takroriy jismlarni birdan chizish, fasad shaderi |
 | `07-yollar`, `08-binolar`, `09-joylar` | yo'l va svetoforlar, oddiy binolar, taniqli joylar |
 | `10-boshqaruv` | klaviatura, sichqoncha, telefon tugmalari |
-| `11-qahramon-modeli`, `12-qahramon` | qahramon Sardorning ko'rinishi (ranglari `SARDOR` da); yurish, urish, mashinaga chiqish |
+| `11-qahramon-modeli`, `12-qahramon` | qahramon Sardorning modeli va bo'g'imlari (`src/malumot/sardor.bin`); yurish, urish, mashinaga chiqish |
 | `14-mashina` | haydash fizikasi |
 | `15-markaz` … `20-koprik` | suratga qarab qurilgan joylar: markaz, kanal, maydon, vokzal, Al-Xorazmiy, ko'prik |
 | `20b-tibbiyot`, `20c-mahalla` | tibbiyot instituti; g'arbiy mahalladagi peshlavhalar, masjid, bozor rastalari |
@@ -81,8 +81,8 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `21c-taksi-bezagi`, `24b-taksi` | taksi yozuvi va tomdagi chiroq; buyurtma, yo'l haqi, reyting va hamyon |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
-| `src/malumot/`, `src/rasm/` | xarita, ovoz va mashina modellari (`.bin`) ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
-| `asboblar/` | og'ir 3D modelni o'yin uchun yengillashtiradigan asbob, har modelning sozlamasi `modellar/` da. O'yin yig'ilishida kerak emas |
+| `src/malumot/`, `src/rasm/` | xarita, ovoz, mashina va qahramon modellari (`.bin`) ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
+| `asboblar/` | og'ir 3D modelni o'yin uchun yengillashtiradigan asbob, har modelning sozlamasi `modellar/` da; qahramonni yasaydigan skriptlar `sardor/` da. O'yin yig'ilishida kerak emas |
 | `ilova/` | telefon ekraniga o'rnatish uchun belgilar; `muqova.jpg` — havola Telegramda yuborilganda chiqadigan rasm (teglari `src/sahifa.html` boshidagi `og:` qatorlarida) |
 
 `src/js/` dagi fayllar raqami bo'yicha ketma-ket ulanib, bitta umumiy modul bo'ladi. Shuning uchun ular orasida `import` va `export` yo'q, tartib esa muhim: yangi fayl qo'shsangiz, raqamini to'g'ri tanlang.
@@ -270,6 +270,12 @@ Janubdagi bo'lak (Yangiariq ko'prigidan keyin) `janub` bo'limida. Ko'chalari va 
 ## Xarita ma'lumoti
 
 © [OpenStreetMap](https://www.openstreetmap.org/copyright) hissadorlari, [Overture Maps](https://overturemaps.org/) orqali, ODbL litsenziyasi. Bino balandliklarining ko'pi va fasadlar taxminiy.
+
+## Qahramon modeli
+
+Sardor — shu o'yinning o'z qahramoni. Gavdasi, kiyim bichimi, sochi va teri rasmi [MakeHuman](https://github.com/makehumancommunity/makehuman) loyihasining ochiq bazasidan ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), `ara3d-data` npm paketi orqali. Yuz tuzilishi, soqoli, feruza kurtkaning ranglari, koshin naqshi va "URGANCH" yozuvi o'zimizniki.
+
+Fayl `src/malumot/sardor.bin`: 47 bo'g'im (barmoqlar bilan), 12,5 ming uchburchak, bitta 2048×1024 rasm (past rejimda 1024×512). Ko'rinishini o'zgartirish uchun `asboblar/sardor/yasa.sh`: yuz va gavda `1-tana.py` dagi `W` da, rang va naqsh `2-rasm.py` da.
 
 ## Mashina modellari
 

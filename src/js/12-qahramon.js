@@ -20,7 +20,7 @@ function seatHero(h, turn, time, [thigh, shin] = [-1.42, .92]) {
   h.legL.thigh.rotation.set(thigh, 0, 0); h.legR.thigh.rotation.set(thigh, 0, 0); h.legL.shin.rotation.set(shin, 0, 0); h.legR.shin.rotation.set(shin - .06, 0, 0); h.legL.foot.rotation.set(0, 0, 0); h.legR.foot.rotation.set(0, 0, 0);
   h.body.position.y = 0; h.chest.rotation.set(.03, 0, turn * -.05); h.head.rotation.set(.02 + Math.sin(time * .9) * .015, turn * .30, 0);
   const a = clamp(turn, -.75, .75), c = Math.cos(a) * .165, s = Math.sin(a) * .165;
-  h.reach(h.armL, c, .285 + s * .75, .375 + s * .5, .05); h.reach(h.armR, -c, .285 - s * .75, .375 - s * .5, -.05);
+  h.reach(h.armL, c, .355 + s * .75, .375 + s * .5, .05); h.reach(h.armR, -c, .355 - s * .75, .375 - s * .5, -.05);
   h.phone.visible = false;
 }
 
@@ -135,7 +135,7 @@ class Player {
   /* k: 0 — eshik yonida tik turibdi, 1 — o'rindiqda */
   slip(q, s, k, dt) {
     const { stand, gap } = q.spec.door, S = q.spec.seat, r = this.root, h = this.hero, a = smooth(0, .46, k), b = smooth(.36, .96, k), inner = s > 0 ? 2 : 0, duck = Math.sin(clamp((k - .22) / .74, 0, 1) * Math.PI);
-    r.position.set(s * lerp(lerp(stand[0], gap[0], a), S.x, b), (S.y - .88) * smooth(.44, .92, k), lerp(lerp(stand[1], gap[1], a), S.z, b)); r.rotation.set(0, -s * Math.PI / 2 * (1 - smooth(.04, .60, k)), 0);
+    r.position.set(s * lerp(lerp(stand[0], gap[0], a), S.x, b), (S.y - this.hero.hip) * smooth(.44, .92, k), lerp(lerp(stand[1], gap[1], a), S.z, b)); r.rotation.set(0, -s * Math.PI / 2 * (1 - smooth(.04, .60, k)), 0);
     this.phase += dt * 6.5 * (1 - smooth(.3, .5, k)); animateHero(h, this.phase, 1.9 * smooth(0, .1, k) * (1 - smooth(.3, .5, k)), 0, this.time);
     const near = smooth(.22, .62, k), far = smooth(.42, .95, k), top = smooth(.45, 1, k); mixPose(h, i => (i < 4 ? (i >> 1 << 1 === inner ? near : far) : top), () => seatHero(h, q.hands * 1.6, this.time, S.legs));
     h.chest.rotation.x += duck * .55; h.chest.rotation.z += s * duck * .22; h.head.rotation.x += duck * .18; h.blob.visible = k < .4;
@@ -160,7 +160,7 @@ class Player {
       this.haul(a, q, r); if (a.t > 1.12) { if (a.s < 0) traffic.bail(q, -1); next('in'); rig.align = 2; }
     } else if (a.step === 'in') { const k = Math.min(1, a.t / .78); this.slip(q, a.s, k, dt); if (k === 1) { if (a.s > 0) return this.board(q); next('slide'); } }
     else if (a.step === 'slide') {                  // o'ng eshikdan kirsa yoki tushsa, o'rindiqlar bo'ylab suriladi
-      const k = Math.min(1, a.t / .45), e = smooth(0, 1, k); r.position.set(S.x * (a.out ? lerp(1, -1, e) : lerp(-1, 1, e)), S.y - .88 + .06 * Math.sin(e * Math.PI), S.z); seatHero(this.hero, 0, this.time, S.legs);
+      const k = Math.min(1, a.t / .45), e = smooth(0, 1, k); r.position.set(S.x * (a.out ? lerp(1, -1, e) : lerp(-1, 1, e)), S.y - this.hero.hip + .06 * Math.sin(e * Math.PI), S.z); seatHero(this.hero, 0, this.time, S.legs);
       if (k === 1) { if (!a.out) return this.board(q); next('push'); }
     } else if (a.step === 'stop') {                 // mashina to'xtaguncha kutadi, keyin tomonni tanlaydi
       seatHero(this.hero, q.hands * 1.6, this.time, S.legs); if (q.kmh > 2.5 && a.t < 2.5) return this.pos.copy(q.pos);
@@ -187,7 +187,7 @@ class Player {
     const seat = q?.spec.seat, r = this.root; this.idle = this.pose = 0; this.hero.blob.visible = !q; r.visible = true;
     if (!q) { scene.add(r); r.scale.setScalar(M); return; }
     if (this.act) q.doors[this.act.s].want = 0; this.act = null; car = q; driving = true; this.vel.x = this.vel.z = this.speed = 0;
-    hud.title(q.spec.name); q.shell.add(r); r.scale.setScalar(1); r.position.set(seat.x, seat.y - .88, seat.z); r.rotation.set(0, 0, 0); this.ride(0, q); rig.align = 1.4;
+    hud.title(q.spec.name); q.shell.add(r); r.scale.setScalar(1); r.position.set(seat.x, seat.y - this.hero.hip, seat.z); r.rotation.set(0, 0, 0); this.ride(0, q); rig.align = 1.4;
   }
   ride(dt, q) { this.time += dt; this.pos.copy(q.pos); seatHero(this.hero, q.hands * 1.6, this.time, q.spec.seat.legs); }
   animate(dt, pose) {
