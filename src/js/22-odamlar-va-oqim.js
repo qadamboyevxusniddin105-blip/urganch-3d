@@ -113,7 +113,7 @@ function buildTraffic() {
   const small = T.models.filter(k => !k.bus), mirror = busMirror(), paint = carMaterial(small, mirror), kinds = T.models.map(k => { const make = k.trolley ? trolleyCar : k.bus ? busCar : (o, lite) => carModel(o, small.indexOf(o), lite); return { ...k, ...make(k), lite: make(k, true).geo, ax0: k.ax[0], ax1: k.ax[1] }; }), MAX = Object.values(CITY_CONFIG.quality).reduce((a, q) => [Math.max(a[0], q.npc[0]), Math.max(a[1], q.npc[1])], [0, 0]);
   for (const k of kinds) k.spec = driveSpec(k);
   const yellow = taxiMaterial(); for (const k of kinds) if (CITY_CONFIG.taksi.models.includes(k.name)) k.livery = taxiLivery(k);
-  const crowd = crowdMaterial(false), walkMat = crowdMaterial(true), big = busMaterials(T.busSigns, kinds.find(k => k.bus), mirror), T1 = CITY_CONFIG.t1, tram = kinds.find(k => k.trolley); tram.paint = busSkin(trolleyPaint(T1.lines.map(l => l.sign), tram.axles), mirror);
+  const crowd = crowdMaterial(), looks = folkModels.looks, big = busMaterials(T.busSigns, kinds.find(k => k.bus), mirror), T1 = CITY_CONFIG.t1, tram = kinds.find(k => k.trolley); tram.paint = busSkin(trolleyPaint(T1.lines.map(l => l.sign), tram.axles), mirror);
   function instanced(geo, mat, max, { color = true, b = false, walk = false, pose = false } = {}) {
     const m = new THREE.InstancedMesh(geo, mat, max); m.count = 0; m.frustumCulled = false; m.receiveShadow = !mat.transparent; m.matrixAutoUpdate = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     if (color) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); }
@@ -130,9 +130,15 @@ function buildTraffic() {
   }
   const rgb = (a, i, c) => { a.array[i * 3] = c[0]; a.array[i * 3 + 1] = c[1]; a.array[i * 3 + 2] = c[2]; }, lin = h => new THREE.Color(h).toArray(), pal = l => l.map(lin);
   for (const k of kinds) { const mat = k.bus ? crowd : paint; k.mesh = instanced(k.geo, mat, MAX[0], { b: true }); k.far = instanced(k.lite, mat, MAX[0], { b: true }); if (k.top) k.hd = instanced(k.top, mat, 12, { b: true }); if (k.bus) k.body = instanced(k.skin, k.paint ?? big.skin, MAX[0], { color: false, b: true }); k.pane = instanced(k.glass, big.glass, MAX[0], { color: false }); k.pane.renderOrder = 5; k.colors = pal(k.colors); if (k.livery) k.cab2 = instanced(k.livery.all, yellow, MAX[0], { color: false }); }
-  const seated = instanced(sitter(), crowd, MAX[0] * 3, { b: true }), folk = [false, true].flatMap(lite => ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k, lite), walkMat, MAX[1], { b: true, walk: true })));
+  const seated = instanced(sitter(), crowd, MAX[0] * 3, { b: true }), folk = looks.map(l => { const mat = folkMaterial(l); return [l.near(), l.far()].map(g => instanced(g, mat, MAX[1], { b: true, walk: true })); }), folkNear = quality.tex < .6 ? 5.5 : quality.tex < 1 ? 7.5 : 10;
   const shade = (() => { const s = softShadow(1, 1, .6); return instanced(s.geometry, s.material, MAX[0] + MAX[1], { color: false }); })();
-  const TOP = pal(T.clothes), PANTS = pal(T.pants), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]], WHITE = lin('#f4f5f3');
+  const TOP = pal(T.clothes), HAIR = pal(T.hair), SCARF = pal(T.scarf), TAIL = [[.32, .012, .01], [1.9, .07, .04]], WHITE = lin('#f4f5f3');
+  /* Kim qanaqa ko'rinishda va qaysi rangda: turi (0 erkak, 1 ayol, 2 bobo) va yoshiga qarab */
+  const WEAR = looks.map(l => { const c = T.looks[l.name]; return { kind: l.kind, share: c.share, kid: !!c.kid, scarf: !!c.scarf, top: pal(c.top), low: pal(c.low) }; });
+  function dress(p, scarf) {
+    const list = WEAR.map((w, i) => [w, i]).filter(([w]) => w.kind === p.kind && (!p.kid || w.kid) && (!scarf || w.scarf)); let r = R() * list.reduce((a, [w]) => a + w.share, 0);
+    const [w, i] = list.find(([w]) => (r -= w.share) <= 0) ?? list[0]; p.form = i; p.top = any(w.top); p.low = any(w.low); return p;
+  }
   // Svetofor ustunlari va chiroqlari
   const post = instanced(tagged([{ geo: new THREE.CylinderGeometry(.05, .07, 3.4, 6), m: mat4(0, 1.7, 0), color: '#4b5358' }, boxAt(.30, .92, .2, 0, 3.0, .06, '#15181b')]), crowd, Math.max(1, poles.length), { b: true });
   const bulbs = [], digits = [], lamp = instanced(new THREE.CircleGeometry(.105, 10), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, poles.reduce((n, p) => n + (p.arm ? 9 : 3), 0)));
@@ -394,7 +400,7 @@ function buildTraffic() {
       if (!playing && dist(q, CITY_CONFIG.spawn.player) < 3.2) continue;
       const kid = R() < .13, kind = R() < .47 ? 1 : R() < .16 ? 2 : 0;
       Object.assign(p, { live: true, zone: g ? null : l, segs: g ? [g] : null, x: q.x, z: q.z, y: 0, s: g ? p.s : 0, jit: (R() * 2 - 1), v: 0, v0: (kid ? 1.5 : kind === 2 ? .85 : 1.15) + R() * .5, ph: R() * 6.3, h: R() * 6.3, sc: M * (kid ? .66 + R() * .1 : kind === 1 ? .92 + R() * .07 : .97 + R() * .08), kind: kid && kind === 2 ? 0 : kind, kid, act: null, hp: undefined, brave: undefined,
-        top: any(TOP), low: kind === 1 ? any(SCARF) : any(PANTS), tx: q.x, tz: q.z, rest: R() * 6, kx: 0, kz: 0, flee: 0, fx: 0, fz: 0, hold: 0, ped: true, hw: .22 * M, hl: .22 * M, road: false, sn: 0, cs: 1 });
+        tx: q.x, tz: q.z, rest: R() * 6, kx: 0, kz: 0, flee: 0, fx: 0, fz: 0, hold: 0, ped: true, hw: .22 * M, hl: .22 * M, road: false, sn: 0, cs: 1 }); dress(p);
       return true;
     }
     return false;
@@ -487,7 +493,7 @@ function buildTraffic() {
 
   /* ── Mushtlashish. Janjalga aralashgan odam p.act holatida yashaydi va alohida shaderda chiziladi (tirsak, tizza, bel ham bukiladi).
      Holat: [chap yelka, o'ng yelka, chap tirsak, o'ng tirsak, chap son, o'ng son, chap tizza, o'ng tizza, bel, burilish] ── */
-  const acting = ['erkak', 'ayol', 'bobo'].map(k => instanced(walker(k), crowdMaterial(true, true), 26, { b: true, walk: true, pose: true }));
+  const acting = looks.map(l => instanced(l.near(), folkMaterial(l, true), 26, { b: true, walk: true, pose: true }));
   const POSE = { stand: [0, 0, -.15, -.15, 0, 0, 0, 0, 0, 0], guard: [-.95, -.80, -1.75, -1.95, -.28, .22, .30, .30, .14, -.25], hitL: [-1.62, -.70, -.05, -2.0, -.42, .30, .35, .25, .24, -.55], hitR: [-.70, -1.62, -2.0, -.05, -.30, .34, .30, .35, .26, .60], hurt: [.35, .10, -.9, -.7, -.22, .18, .35, .15, -.42, .35], bent: [-.4, -.5, -1.1, -.9, -.20, .15, .30, .25, .62, -.3],
     back: [-.35, .25, -.5, -.35, -.22, -.04, .42, .10, .06, .1], front: [-2.3, -2.0, -.9, -1.1, .06, -.06, .12, .30, -.06, .15], crouch: [-.9, -.5, -.6, -.5, -1.35, -1.15, 2.0, 2.1, .62, 0], seat: [-1.0, -1.0, -.7, -.7, -1.45, -1.45, 1.3, 1.3, .05, 0], haul: [-1.5, -1.2, -.5, -.6, -.75, -.35, 1.1, .8, .95, 0], out: [-1.6, -1.3, -.4, -.5, -1.35, -1.15, 1.45, 1.45, .85, 0], wave: [-2.75, -2.75, -.35, -.35, 0, 0, 0, 0, .06, 0], calm: [0, 0, -.15, -.15, 0, 0, 0, 0, .05, 0], fear: [-1.25, -1.25, -2.1, -2.1, -.10, .10, .25, .25, .30, 0], hail: [0, -2.75, -.15, -.30, 0, 0, 0, 0, 0, 0], phone: [-.05, -.75, -.15, -1.75, 0, 0, 0, 0, .05, 0] };
   const fresh = p => { p.P ??= new Float32Array(10); p.P.set(POSE.stand); p.tilt = 0; };
@@ -523,8 +529,8 @@ function buildTraffic() {
   function slot() { let p = null, far = -1; for (const o of peds) { if (!o.live) return o; const d = dist(o, me); if (!o.act && d > far && !(d < 60 && seen(o.x, o.z, 1))) { far = d; p = o; } } return p; }
   function rider(m, q) {
     const p = slot(), [x, z] = q.world(m.s[0], m.s[2]); if (!p) return null;
-    const woman = SCARF.includes(m.hair); Object.assign(p, { live: true, kid: false, zone: null, segs: null, act: null, x, z, y: q.pos.y, s: 0, jit: 0, v: 0, v0: 1.3 + R() * .4, ph: 0, h: q.heading, sc: M * (woman ? .95 : 1), kind: woman ? 1 : 0, top: m.top, low: woman ? m.hair : any(PANTS), tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: !woman && R() < .55, off: undefined, ts: 1 });
-    p.sn = Math.sin(p.h); p.cs = Math.cos(p.h); return p;
+    const woman = SCARF.includes(m.hair); Object.assign(p, { live: true, kid: false, zone: null, segs: null, act: null, x, z, y: q.pos.y, s: 0, jit: 0, v: 0, v0: 1.3 + R() * .4, ph: 0, h: q.heading, sc: M * (woman ? .95 : 1), kind: woman ? 1 : 0, tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: !woman && R() < .55, off: undefined, ts: 1 });
+    dress(p, woman); p.top = m.top; if (woman) p.low = m.hair; p.sn = Math.sin(p.h); p.cs = Math.cos(p.h); return p;
   }
   function drag(q, s) { const p = rider(q.crew.shift(), q); if (p) { const [lx, lz] = q.local(p.x, p.z); begin(p, 'drag', { q, door: s, lx, lz }); p.P.set(POSE.seat); perform(p, 0); } return p; }
   function bail(q, s) {                            // yo'lovchilar narigi eshikdan chiqib qochadi; avtobusdagilar joyida qoladi
@@ -533,8 +539,8 @@ function buildTraffic() {
   /* ── Taksi mijozi: ko'cha chetida kutadi, mashina to'xtagach old o'ng eshikdan minadi, manzilda o'zi tushadi ── */
   const blank = () => slot() ?? peds[peds.push({ live: false }) - 1];
   function hail(x, z, h, kind) {
-    const p = blank(), top = any(TOP), low = kind === 1 ? any(SCARF) : any(PANTS); Object.assign(p, { live: true, vip: true, kid: false, zone: null, segs: null, act: null, x, z, y: raisedAt(x, z), s: 0, jit: 0, v: 0, v0: 1.4, ph: 0, h, sc: M * (kind === 1 ? .95 : 1), kind, top, low, hair: kind === 1 ? low : kind === 2 ? HAIR.at(-1) : HAIR[0], tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: undefined, off: undefined, sn: Math.sin(h), cs: Math.cos(h) });
-    begin(p, 'kutish', { h }); p.road = false; return p;
+    const p = blank(); Object.assign(p, { live: true, vip: true, kid: false, zone: null, segs: null, act: null, x, z, y: raisedAt(x, z), s: 0, jit: 0, v: 0, v0: 1.4, ph: 0, h, sc: M * (kind === 1 ? .95 : 1), kind, tx: x, tz: z, rest: 0, kx: 0, kz: 0, flee: 0, hold: 0, ped: true, hp: undefined, brave: undefined, off: undefined, sn: Math.sin(h), cs: Math.cos(h) });
+    dress(p); p.hair = kind === 1 && WEAR[p.form].scarf ? p.low : kind === 2 ? HAIR.at(-1) : HAIR[0]; begin(p, 'kutish', { h }); p.road = false; return p;
   }
   function board(p, q, then) { p.act = { s: 'minish', t: 0, q, then }; p.road = true; }
   function unboard(p) { begin(p, 'kutish', { h: p.act.h ?? p.h }); p.road = false; }
@@ -560,7 +566,7 @@ function buildTraffic() {
       const v = Math.min(2.1, .4 + L * 3), h = Math.atan2(dx, dz); turn(h, 10); shove(p, Math.sin(h) * v, Math.cos(h) * v, dt); return [POSE.calm, v];
     }
     const t = a.t - a.at, S = [-q.spec.seat.x, q.spec.seat.y - .02, q.spec.seat.z], u = smooth(.25, .72, t), e = smooth(.62, 1.12, t), [x, z] = q.world(lerp(lerp(a.fx, X, u), S[0], e), lerp(lerp(a.fz, Z, u), S[2], e)); p.x = x; p.z = z; p.y = q.pos.y; p.h = a.h0 + wrap(q.heading - Math.PI / 2 * (1 - e) - a.h0) * smooth(.1, .7, t);
-    if (t > 1.2) { const { kind, top, low, hair, sc } = p; (q.crew ??= []).push({ s: S, top, hair, vip: { kind, top, low, hair, sc } }); q.shutAt = now + .05; p.live = p.vip = false; p.act = null; a.then(); }
+    if (t > 1.2) { const { kind, form, top, low, hair, sc } = p; (q.crew ??= []).push({ s: S, top, hair, vip: { kind, form, top, low, hair, sc } }); q.shutAt = now + .05; p.live = p.vip = false; p.act = null; a.then(); }
     return [e < .1 ? POSE.stand : e < .9 ? POSE.out : POSE.seat, 0];
   }
   function perform(p, dt) {
@@ -601,7 +607,7 @@ function buildTraffic() {
   /* ── Chizish ro'yxati ── */
   const poled = [];
   function draw(dt = 0) {
-    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.hd) k.hd.count = 0; if (k.body) k.body.count = 0; if (k.cab2) k.cab2.count = 0; } seated.count = shade.count = 0; for (const f of folk) f.count = 0; for (const f of acting) f.count = 0;
+    for (const k of kinds) { k.mesh.count = k.far.count = k.pane.count = 0; if (k.hd) k.hd.count = 0; if (k.body) k.body.count = 0; if (k.cab2) k.cab2.count = 0; } seated.count = shade.count = 0; for (const [a, b] of folk) a.count = b.count = 0; for (const f of acting) f.count = 0;
     const cx = camera.position.x, cz = camera.position.z;
     poled.length = 0; for (const n of npc) if (n.live && n.k === tram) poled.push([n, n.x, n.y, n.z, n.s, n.c, n.pitch, seen(n.x, n.z, 5) && Math.hypot(n.x - cx, n.z - cz) < 130]); for (const q of cars) if (q.k === tram) poled.push([q, q.pos.x, q.pos.y, q.pos.z, Math.sin(q.heading), Math.cos(q.heading), q.pitch, true]); t1?.draw(poled, dt);
     for (const n of npc) {
@@ -616,15 +622,15 @@ function buildTraffic() {
     for (const p of peds) {
       if (!p.live || !seen(p.x, p.z, p.act ? 1.2 : .6)) continue;
       if (p.act) {
-        const f = acting[p.kind], P = p.P, lie = Math.abs(Math.sin(p.tilt)), i = put(f, p.x, p.y + (sink(P) * (1 - lie) + .11 * lie) * p.sc, p.z, p.sn, p.cs, p.sc, p.tilt); if (i < 0) continue;
+        const f = acting[p.form], P = p.P, lie = Math.abs(Math.sin(p.tilt)), i = put(f, p.x, p.y + (sink(P) * (1 - lie) + .11 * lie) * p.sc, p.z, p.sn, p.cs, p.sc, p.tilt); if (i < 0) continue;
         rgb(f.instanceColor, i, p.top); rgb(f.iB, i, p.low); f.iWalk.array[i * 2] = p.ph; f.iWalk.array[i * 2 + 1] = clamp(p.v / 1.5, 0, 1) * (p.v > 3 ? .85 : .4); f.iArm.array.set(P.subarray(0, 4), i * 4); f.iLeg.array.set(P.subarray(4, 8), i * 4); f.iBack.array.set(P.subarray(8, 10), i * 2);
         const o = shade.count, r = -Math.sin(p.tilt) * .8 * M; if (put(shade, p.x + p.sn * r, p.y + .007, p.z + p.cs * r, p.sn, p.cs, lerp(.82, 2.1, lie) * M, 0, .95 * M) >= 0) shade.instanceMatrix.array[o * 16 + 5] = M; continue;
       }
-      const d = Math.hypot(p.x - cx, p.z - cz), f = folk[p.kind + (d < T.lod[1] ? 0 : 3)], i = put(f, p.x, p.y, p.z, p.sn, p.cs, p.sc); if (i < 0) continue;
+      const d = Math.hypot(p.x - cx, p.z - cz), f = folk[p.form][d < folkNear ? 0 : 1], i = put(f, p.x, p.y, p.z, p.sn, p.cs, p.sc); if (i < 0) continue;
       rgb(f.instanceColor, i, p.top); rgb(f.iB, i, p.low); f.iWalk.array[i * 2] = p.ph; f.iWalk.array[i * 2 + 1] = clamp(p.v / 1.5, 0, 1) * (p.v > 3 ? .85 : p.kind ? .3 : .5);
       if (d < 45) { const o = shade.count; if (put(shade, p.x, p.y + .007, p.z, 0, 1, .82 * M, 0, .95 * M) >= 0) shade.instanceMatrix.array[o * 16 + 5] = M; }
     }
-    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.hd) flush(k.hd); if (k.body) flush(k.body); if (k.cab2) flush(k.cab2); } flush(seated); flush(shade); folk.forEach(flush); acting.forEach(flush); aimMark();
+    for (const k of kinds) { flush(k.mesh); flush(k.far); flush(k.pane); if (k.hd) flush(k.hd); if (k.body) flush(k.body); if (k.cab2) flush(k.cab2); } flush(seated); flush(shade); folk.flat().forEach(flush); acting.forEach(flush); aimMark();
     const st = poles.map(p => light(p.s, now)).join(''); if (st !== lastState && poles.length) { lastState = st; bulbs.forEach(([g, j], i) => rgb(lamp.instanceColor, i, light(g, now) === j ? LAMP[j] : OFF[j])); lamp.instanceColor.needsUpdate = true; }
     for (const d of digits) {                      // sanagich: qizil va yashilda qolgan soniya
       if (Math.abs(d.x - camera.position.x) > 130 || Math.abs(d.z - camera.position.z) > 130) continue;

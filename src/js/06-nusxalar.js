@@ -22,9 +22,9 @@ const PRIMS = {};
   PRIMS.hip.setAttribute('position', new THREE.Float32BufferAttribute(f.flatMap(i => v[i]), 3));
   PRIMS.hip.computeVertexNormals();
 }
-const batches = new Map(), LEAFY = new Set(['crown', 'poplar', 'archa', 'shox', 'yopshox']);
+const batches = new Map(), LEAFY = new Set(['crown', 'poplar', 'archa', 'shox', 'yopshox']), BARK = ['#ffffff', '#f3efe8', '#fff6ea', '#e8e4de'];
 function putInstance(prim, matrix, color, { mat = 'matte', style = 0, seed = 0, shadow = true } = {}) {
-  const x = matrix.elements[12], z = matrix.elements[14]; if (LEAFY.has(prim)) mat = 'barg'; if (foliage.has(prim)) foliage.add(prim, matrix, color);
+  const x = matrix.elements[12], z = matrix.elements[14]; if (LEAFY.has(prim)) mat = 'barg'; else if (prim === 'trunk') { mat = 'tana'; color = BARK[Math.abs(Math.round(x * 31 + z * 17)) % BARK.length]; } if (foliage.has(prim)) foliage.add(prim, matrix, color);
   const cx = Math.floor(x / CHUNK), cz = Math.floor(z / CHUNK), key = `${prim}|${mat}|${shadow}|${cx}|${cz}`;
   let b = batches.get(key);
   if (!b) batches.set(key, b = { prim, mat, shadow, x: (cx + .5) * CHUNK, z: (cz + .5) * CHUNK, items: [] });

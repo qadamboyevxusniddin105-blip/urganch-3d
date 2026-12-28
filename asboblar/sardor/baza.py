@@ -20,7 +20,7 @@ def body(W):
             i,d=target(m);np.add.at(v,i,d*w)
     return v
 def fit(name,v):
-    m,a=arrs('proxies/'+name+'.pack');s=np.array([abs(v[p][k]-v[q][k])/l for k,(p,q,l) in enumerate(m['scale'])])
+    m,a=arrs('proxies/'+name+'.pack');s=np.array([abs(v[e[0]][k]-v[e[1]][k])/e[2] if e else 1. for k,e in enumerate(m['scale'] or [None]*3)])
     r=a['refs'].reshape(-1,3).astype(int);w=a['weights'].reshape(-1,3);p=(v[r]*w[...,None]).sum(1)+a['offsets'].reshape(-1,3)*s
     return m,a,p,r,w
 def tris(sizes,fv,fu):

@@ -162,6 +162,28 @@ const clearings = [...CITY_CONFIG.fences.flatMap(F => F.runs.map(r => stripOf(r,
   front('itpark', [[-50, -25], [-28.7, -2], [28.5, -2], [48, -28], [61, -20], [4.3, 47], [-63, -20]]), round(130.3, 128.4, 14, 20), round(200.1, 127.1, 10.2, 20), front('mbog', [[-15, -30], [13.6, -30], [10.4, -172], [-18, -172]]), front('mbog', [[-25, 5], [25, 5], [25, 48], [-25, 48]]),
   [[-60, 12], [67, 12], [67, 77], [-60, 77]].map(q => VOKZAL.world(...q)), front('mamun', [[-17, 6], [16, 6], [16, -9], [42, -9], [42, 20], [-17, 20]]), front('xalqbank', [[-29, 12], [29, 12], [29, 52], [-29, 52]]), front('hamkor', [[-17, 8], [31, 8], [31, 44], [-17, 44]]), front('urdu', [[-96, -18], [63, -18], [63, 37], [-112, 40], [-112, -1], [-96, -1]]), front('urdudarvoza', [[-16, -16], [16, -16], [16, 8], [-16, 8]]), front('tibbiyot', [[-68, -78], [83, -78], [83, 17], [-28, 17], [-68, 11]]), front('urduyangi', [[-31, -24], [31, -24], [31, 38], [-31, 38]]), front('teatr', [[-37, 0], [38, 0], [38, 27.5], [-37, 27.5]]), front('osiyo', [[-31, -26], [31, -26], [31, 11], [-31, 11]]), [[-350, 551.6], [-333.6, 550], [-332.6, 561], [-349, 563]], front('darital', [[-71, -4], [90, -4], [90, 44], [73, 73], [-40, 73], [-71, 41]]), ...MAP.yangi.tracks.map(t => unpack(t[0], 0)), round(-464, -577, 12, 20), round(-585.6, -269.6, 3, 10)];
 const insideRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+/* Daraxt tanasi: yorilgan po'stloq, pastki qismi bahorda ohak bilan oqlangan. Surat 5 metr bo'yni qoplaydi,
+   balandlik metrda o'lchanadi, shuning uchun oqlangan joy hamma daraxtda bir xil (ingichka ko'chatda pastroq) */
+function trunkLook() {
+  const low = quality.tex < .6, H = 5, LIME = 1.15, W = low ? 128 : 256, T = W * 4, cv = canvasOf(W, T), g = cv.getContext('2d'), r = makeRng(417), Y = m => T - m / H * T, u = W / 256;
+  const line = (x, y, l, w, fill) => { g.strokeStyle = fill; g.lineWidth = w; for (const d of [-W, 0, W]) { g.beginPath(); g.moveTo(x + d, y); g.bezierCurveTo(x + d + (r() - .5) * 9 * u, y - l * .3, x + d + (r() - .5) * 9 * u, y - l * .7, x + d + (r() - .5) * 6 * u, y - l); g.stroke(); } };
+  g.fillStyle = '#8a7867'; g.fillRect(0, 0, W, T);
+  for (let i = 0; i < 520; i++) line(r() * W, r() * T * 1.05, (14 + r() * 46) * u, (3 + r() * 7) * u, ['#9d8b78', '#948270', '#7d6b5b', '#a89682', '#87705d'][r() * 5 | 0]);      // po'stloq qatlamlari
+  for (let i = 0; i < 460; i++) line(r() * W, r() * T * 1.05, (18 + r() * 60) * u, (1 + r() * 2.6) * u, ['#4c4036', '#5a4c40', '#42372e'][r() * 3 | 0]);                          // yoriqlar
+  const bark = cv, wash = canvasOf(W, T), k = wash.getContext('2d'); k.fillStyle = '#f1eee6'; k.beginPath(); k.moveTo(0, T);
+  const waves = [3, 7, 13].map(n => [n, r() * 6.3, .05 / Math.sqrt(n)]); for (let x = 0; x <= W; x += 2) k.lineTo(x, Y(LIME + waves.reduce((a, [n, p, q]) => a + Math.sin(x / W * Math.PI * 2 * n + p) * q * .9, r() * .035))); k.lineTo(W, T); k.fill();
+  k.globalCompositeOperation = 'source-atop'; k.globalAlpha = .26; k.drawImage(bark, 0, 0); k.globalAlpha = 1;       // ohak ostidan po'stloq bilinadi
+  for (let i = 0; i < 90; i++) { k.fillStyle = `rgba(120,100,82,${.10 + r() * .28})`; const y = Y(r() ** .6 * LIME * 1.02); k.fillRect(r() * W, y, (1 + r() * 2.4) * u, (6 + r() * 26) * u); }      // cho'tka tegmagan joylar
+  const mud = k.createLinearGradient(0, Y(0), 0, Y(.28)); mud.addColorStop(0, 'rgba(128,106,80,.72)'); mud.addColorStop(1, 'rgba(150,128,100,0)'); k.fillStyle = mud; k.fillRect(0, Y(.28), W, T); g.drawImage(wash, 0, 0);
+  const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.RepeatWrapping; map.anisotropy = low ? 1 : 4;
+  const m = MATS.tana = new THREE.MeshLambertMaterial({ map });
+  m.onBeforeCompile = s => { nightly(s); s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+    { float len = length(instanceMatrix[1].xyz) / ${M.toFixed(4)}, y = position.y * len; vMapUv = vec2(uv.x + fract(instanceMatrix[3].x * 3.7), min(y * max(1., ${LIME.toFixed(2)} / (len * .42)) / ${H.toFixed(1)}, .995)); }`); };
+  m.customProgramCacheKey = () => 'tana';
+  const stem = (n, rows) => new THREE.LatheGeometry(rows.map(q => new THREE.Vector2(...q)), n);
+  PRIMS.trunk = stem(low ? 6 : 9, [[.60, 0], [.50, .055], [.42, .45], [.30, 1]]); LOD.trunk = stem(5, [[.53, 0], [.31, 1]]);
+}
+
 function buildTrees() {
   const jag = (g, k) => { const p = g.attributes.position, r = makeRng(3); const m = new Map();
     for (let i = 0; i < p.count; i++) { const key = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(); if (!m.has(key)) m.set(key, 1 - k / 2 + r() * k); const f = m.get(key); p.setXYZ(i, p.getX(i) * f, p.getY(i) * f, p.getZ(i) * f); }
@@ -171,7 +193,7 @@ function buildTrees() {
   LOD.crown = jag(new THREE.IcosahedronGeometry(.545, 0), .2);
   LOD.poplar = jag(new THREE.IcosahedronGeometry(.545, 0), .16);
   foliage.dress('crown', () => foliage.cards([[0, 0, 0, 1, 1, 1]], 30, .45, 1.1, 5)); foliage.dress('poplar', () => foliage.cards([[0, 0, 0, 1, 1, 1]], 32, .60, 4, 6));
-  PRIMS.trunk = new THREE.CylinderGeometry(.30, .5, 1, 6, 1, true).translate(0, .5, 0);
+  trunkLook();
   const G = ['#5d8038', '#6b8c3e', '#4f7434', '#7a9645', '#567c3c'];
   let count = 0;
   const tree = (x, z, solid = true) => {

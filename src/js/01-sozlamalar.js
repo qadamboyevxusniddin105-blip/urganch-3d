@@ -257,8 +257,19 @@ const CITY_CONFIG = {
     ],
     busSigns: ['SHIFOXONA', 'VOKZAL', 'DEHQON BOZORI', 'MARKAZ'],      // avtobus peshonasidagi yozuvlar (4 tagacha)
     clothes: ['#e8e6e0', '#e8e6e0', '#22262c', '#2d3e57', '#3d6b8c', '#7c2d33', '#b5473c', '#d08a3c', '#4c6b4a', '#8b8f94', '#c9b591', '#5d4a7a', '#c56a86', '#2f7f86'],
-    pants: ['#1d2026', '#1d2026', '#2b3a55', '#34486a', '#4a4d52', '#6b5d4a', '#8a7f6b'], hair: ['#1a1613', '#1a1613', '#241c17', '#0f1114', '#8f8a84'],
+    hair: ['#1a1613', '#1a1613', '#241c17', '#0f1114', '#8f8a84'],
     scarf: ['#c9ced4', '#b04a5a', '#3b6ea5', '#d8b25a', '#4f8a6c', '#7a5a93', '#e7e1d6', '#1f2228'],
+    looks: {                                         // piyodalar: ulushi, ustki kiyim va pastki kiyim (yoki ro'mol) ranglari; kid — bolalarga ham mos
+      yigit: { share: 32, kid: true, top: ['#e8e6e0', '#8fa3b5', '#3d6b8c', '#b5473c', '#4c6b4a', '#c9b591', '#5a5f68', '#d08a3c', '#2f7f86'], low: ['#5877a3', '#3f5a86', '#34486a', '#6d86a8', '#4a4d52', '#8a8272'] },
+      usta: { share: 30, top: ['#e8e6e0', '#c9d6e2', '#8fa3b5', '#b7a78c', '#5f86a6', '#8a947f', '#4a5160'], low: ['#4c5058', '#5a4c3c', '#3b4a66', '#7d7462', '#2f333b'] },
+      talaba: { share: 26, kid: true, top: ['#7f98b0', '#c06a5e', '#6f8f6a', '#a9adb2', '#8672a6', '#d2bf98', '#5b8f95'], low: ['#5877a3', '#3f5a86', '#34486a', '#6d86a8', '#4a4d52', '#8a8272'] },
+      kostyum: { share: 12, top: ['#3a4252', '#4a4640', '#5b6470', '#2f3640', '#6b5f50'], low: ['#ffffff'] },
+      bobo: { share: 1, top: ['#2f4a78', '#2c5a4a', '#5a3d2c', '#4a4f5a', '#6a2f36', '#4a3a6a'], low: ['#ffffff'] },
+      qiz: { share: 34, kid: true, top: ['#d98fa0', '#efe9e1', '#7fa6c9', '#c56a86', '#4fa0a6', '#e0bd68', '#9d7fb8', '#cc5a4e'], low: ['#5877a3', '#3f5a86', '#34486a', '#6d86a8', '#4a4d52', '#8a8272'] },
+      xodima: { share: 24, top: ['#f0eae2', '#d3c4e0', '#b5cddf', '#eac4bc', '#b0c8b4'], low: ['#39404c', '#2a2d33', '#5a2f3a', '#4a4238'] },
+      atlas: { share: 22, scarf: true, top: ['#cdb48c'], low: ['#c94f5c', '#e6dfd2', '#3b6ea5', '#d8b25a', '#4f8a6c', '#7a5a93'] },
+      momo: { share: 20, scarf: true, top: ['#6f8f7a', '#6a5a8a', '#8a4a56', '#3f6a8a', '#9a7a4a', '#5a6a50'], low: ['#e6dfd2', '#c9ced4', '#d8b25a', '#b0737f', '#8aa0b0'] },
+    },
     // Avtoturargohda turgan mashinalar: at — yodgorlik, [x, z, burilish, model, rangi] — uning o'qida, metrda
     parked: [{ at: 'darital', cars: [[11.0, 24.2, 0, 'Cobalt', 1], [17.0, 24.2, 0, 'Nexia', 2], [20.0, 24.2, 0, 'Gentra', 3], [23.0, 24.2, 0, 'Tracker', 0], [29.0, 24.2, 180, 'Malibu', 1], [35.0, 24.2, 0, 'Tico', 2], [38.0, 24.2, 0, 'Nexia', 3], [44.0, 24.2, 0, 'Matiz', 0], [50.0, 24.2, 0, 'Cobalt', 1], [56.0, 24.2, 180, 'Cobalt', 2], [62.0, 24.2, 0, 'Cobalt', 3], [65.0, 24.2, 0, 'Lixiang', 2], [14.0, 33, 180, 'Gentra', 1], [20.0, 33, 180, 'Gentra', 2], [26.0, 33, 0, 'Malibu', 3], [32.0, 33, 180, 'Tico', 0], [38.0, 33, 180, 'Nexia', 1], [47.0, 33, 180, 'Matiz', 2], [59.0, 33, 180, 'Tracker', 2], [-20.5, 23.5, 180, 'Cobalt', 0], [-16.9, 23.2, 0, 'Gentra', 0], [-13.3, 23.6, 180, 'Nexia', 0], [-9.7, 23.4, 0, 'Tracker', 4], [-5.9, 23.5, 180, 'Cobalt', 1], [-2.5, 23.4, 180, 'Matiz', 0]] }],
     // Odam ko'p to'planadigan joylar

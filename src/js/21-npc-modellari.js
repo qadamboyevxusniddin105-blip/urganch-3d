@@ -5,13 +5,11 @@
    Har model bitta InstancedMesh, shuning uchun soni ko'p bo'lsa ham arzon.
    ════════════════════════════════════════════════════════════════════ */
 
-/* mergeGeo + bo'lak belgisi. tint: 0 — o'z rangi, 1 — A rang, 2 — B rang; limb: [qo'l/oyoq turi, bo'g'im, tizza] */
+/* mergeGeo + bo'lak belgisi. tint: 0 — o'z rangi, 1 — A rang, 2 — B rang */
 function tagged(parts) {
-  const g = mergeGeo(parts), tint = [], limb = [];
-  for (const p of parts) for (let i = (p.geo.index ?? p.geo.attributes.position).count; i--;) { tint.push(p.tint ?? 0); limb.push(...(p.limb ?? [0, 0, 0])); }
-  g.setAttribute('aTint', new THREE.Float32BufferAttribute(tint, 1));
-  if (parts.some(p => p.limb)) g.setAttribute('aLimb', new THREE.Float32BufferAttribute(limb, 3));
-  return g;
+  const g = mergeGeo(parts), tint = [];
+  for (const p of parts) for (let i = (p.geo.index ?? p.geo.attributes.position).count; i--;) tint.push(p.tint ?? 0);
+  g.setAttribute('aTint', new THREE.Float32BufferAttribute(tint, 1)); return g;
 }
 function quads(list) {
   const P = []; for (const [a, b, c, d] of list) P.push(...a, ...b, ...c, ...a, ...c, ...d);
@@ -210,51 +208,14 @@ function sitter() {
   ]);
 }
 
-/* Piyoda, 1,74 m. A — ustki kiyim, B — shim, ro'mol yoki soch */
-function walker(kind, lite = false) {
-  const leg = (s, k = 0) => [s, .90, k], arm = s => [s * 2, 1.38, 0], W = '#ffffff', out = [];
-  const woman = kind === 'ayol', old = kind === 'bobo', n = lite ? 3 : 5, r = lite ? [5, 4] : [8, 6], pants = woman ? { color: SKIN } : { color: W, tint: 2 };
-  for (const s of [-1, 1]) out.push(
-    bone([s * .09, .92, 0], [s * .09, .48, .01], .085, .062, pants.color, { ...pants, limb: leg(s) }, n), bone([s * .09, .49, .01], [s * .09, .06, -.01], .062, .045, pants.color, { ...pants, limb: leg(s, .48) }, n), boxAt(.095, .07, .25, s * .09, .035, .035, '#1b1c1f', { limb: leg(s, .48) }),
-    bone([s * .215, 1.38, 0], [s * .245, 1.11, -.01], .055, .045, W, { tint: 1, limb: arm(s) }, n), bone([s * .245, 1.12, -.01], [s * .235, .87, .05], .044, .034, old || woman ? W : SKIN, { tint: old || woman ? 1 : 0, limb: arm(s) }, n), ...lite ? [] : [boxAt(.05, .10, .07, s * .235, .83, .06, SKIN, { limb: arm(s) })]);
-  const trunk = (woman ? [[.135, -.25], [.150, -.06], [.162, .08], [.158, .16], [.120, .225], [.050, .255]] : [[.168, -.25], [.176, -.06], [.200, .10], [.198, .165], [.150, .235], [.055, .268]]).map(p => new THREE.Vector2(...p));
-  if (!lite) for (const s of [-1, 1]) out.push({ geo: new THREE.IcosahedronGeometry(woman ? .050 : .060, 1), m: mat4(s * (woman ? .196 : .208), woman ? 1.355 : 1.365, 0, 1, 1.05, 1), color: W, tint: 1, limb: arm(s) });
-  out.push({ geo: lite ? new THREE.CylinderGeometry(woman ? .165 : .205, woman ? .135 : .165, .5, 5, 1, true) : new THREE.LatheGeometry(trunk, 9), m: mat4(0, 1.18, 0, 1, 1, .62), color: W, tint: 1 }, bone([0, 1.4, 0], [0, 1.52, .01], .052, .05, SKIN), { geo: new THREE.SphereGeometry(.108, ...r), m: mat4(0, 1.60, .01, 1, 1.14, 1), color: SKIN });
-  if (woman) out.push({ geo: new THREE.CylinderGeometry(.135, .27, .66, r[0], 1, true), m: mat4(0, .64, 0, 1, 1, .8), color: W, tint: 1 }, { geo: new THREE.SphereGeometry(.128, r[0], r[1] - 1, 0, 6.3, 0, 1.75), m: mat4(0, 1.605, -.028, 1, 1.12, 1, -.25), color: W, tint: 2 }, { geo: new THREE.SphereGeometry(.10, 7, 4), m: mat4(0, 1.49, -.07, 1, 1, .7), color: W, tint: 2 });
-  else if (old) out.push({ geo: new THREE.CylinderGeometry(.17, .235, .62, r[0], 1, true), m: mat4(0, .66, 0, 1, 1, .74), color: W, tint: 1 }, { geo: new THREE.CylinderGeometry(.098, .116, .08, 8), m: mat4(0, 1.71, 0), color: '#15171b' }, { geo: new THREE.SphereGeometry(.07, 6, 4), m: mat4(0, 1.525, .075, 1, 1.2, .7), color: '#e9e7e1' });
-  else out.push({ geo: new THREE.CylinderGeometry(.17, .165, .16, 8), m: mat4(0, .90, 0, 1, 1, .66), color: W, tint: 2 }, { geo: new THREE.SphereGeometry(.119, r[0], r[1] - 2 || 2, 0, 6.3, 0, 1.5), m: mat4(0, 1.625, -.018, 1, 1.08, 1), color: '#1d1915' });
-  return tagged(out);
-}
-
-/* Lambert + ikki rang; WALK bo'lsa qo'l-oyoq vertex shaderda qimirlaydi (protsessorga yuk yo'q) */
-function crowdMaterial(walk, act = false) {
+/* Lambert + ikki rang: mashina ichidagi odamlar, avtobus, svetofor ustuni */
+function crowdMaterial() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
-    nightly(s); s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>
-        attribute float aTint; attribute vec3 iB;
-        ${act ? 'attribute vec4 iArm; attribute vec4 iLeg; attribute vec2 iBack;' : ''}
-        ${walk ? `attribute vec3 aLimb; attribute vec2 iWalk;
-        vec3 bend(vec3 p, float y, float a){ float c=cos(a), s=sin(a); p.y-=y; return vec3(p.x, p.y*c-p.z*s+y, p.y*s+p.z*c); }` : ''}`)
+    nightly(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTint; attribute vec3 iB;')
       .replace('#include <color_vertex>', 'vColor = color * (aTint > 1.5 ? iB : aTint > .5 ? instanceColor : vec3(1.));');
-    if (act) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        { float up = smoothstep(.86, 1.02, position.y); bool left = aLimb.x > 0.;
-          if (aLimb.x != 0.) {
-            float ph = iWalk.x + (left ? 0. : 3.14159), sw = sin(ph) * iWalk.y;
-            if (abs(aLimb.x) > 1.5) { if (position.y < 1.118) transformed = bend(transformed, 1.115, left ? iArm.z : iArm.w); transformed = bend(transformed, aLimb.y, sw * .8 + (left ? iArm.x : iArm.y)); up = 1.; }
-            else { if (aLimb.z > 0.) transformed = bend(transformed, aLimb.z, .04 + max(0., cos(ph)) * iWalk.y * 1.2 + (left ? iLeg.z : iLeg.w)); transformed = bend(transformed, aLimb.y, (left ? iLeg.x : iLeg.y) - sw); up = 0.; }
-          }
-          transformed = bend(transformed, .95, iBack.x * up); float tw = iBack.y * up, ct = cos(tw), st = sin(tw); transformed.xz = vec2(transformed.x * ct + transformed.z * st, transformed.z * ct - transformed.x * st);
-          transformed.y += abs(cos(iWalk.x)) * .045 * iWalk.y; }`);
-    else if (walk) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        if (aLimb.x != 0.) {
-          float ph = iWalk.x + (aLimb.x > 0. ? 0. : 3.14159), sw = sin(ph) * iWalk.y;
-          if (aLimb.z > 0.) transformed = bend(transformed, aLimb.z, .04 + max(0., cos(ph)) * iWalk.y * 1.2);
-          transformed = bend(transformed, aLimb.y, abs(aLimb.x) > 1.5 ? sw * .8 : -sw);
-        }
-        transformed.y += abs(cos(iWalk.x)) * .045 * iWalk.y;`);
   };
-  m.customProgramCacheKey = () => 'olomon' + (act ? 'A' : walk ? 'W' : 'S');
+  m.customProgramCacheKey = () => 'olomon';
   return m;
 }
 
