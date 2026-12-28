@@ -15,6 +15,15 @@ function pushFromCars(x, z, r, y) {
   return { x, z };
 }
 
+/* Haydovchi holati: o'tirgan, qo'llari rulda va rul bilan birga buriladi */
+function seatHero(h, turn, time, [thigh, shin] = [-1.42, .92]) {
+  h.legL.thigh.rotation.set(thigh, 0, 0); h.legR.thigh.rotation.set(thigh, 0, 0); h.legL.shin.rotation.set(shin, 0, 0); h.legR.shin.rotation.set(shin - .06, 0, 0); h.legL.foot.rotation.set(0, 0, 0); h.legR.foot.rotation.set(0, 0, 0);
+  h.body.position.y = 0; h.chest.rotation.set(.03, 0, turn * -.05); h.head.rotation.set(.02 + Math.sin(time * .9) * .015, turn * .30, 0);
+  const a = clamp(turn, -.75, .75), c = Math.cos(a) * .165, s = Math.sin(a) * .165;
+  h.reach(h.armL, c, .285 + s * .75, .375 + s * .5, .05); h.reach(h.armR, -c, .285 - s * .75, .375 - s * .5, -.05);
+  h.phone.visible = false;
+}
+
 class Player {
   constructor({ x, z, yaw }) {
     this.pos = new THREE.Vector3(x, 0, z); this.vel = { x: 0, z: 0 }; this.heading = yaw * DEG; this.phase = 0; this.radius = 0.34 * M;

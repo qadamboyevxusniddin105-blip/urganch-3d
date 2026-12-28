@@ -207,11 +207,6 @@ const CITY_CONFIG = {
      shift — og'irlikning oldinga-orqaga o'tishi, brake — tormoz (grip'ga nisbatan), locked — qulflangan g'ildirak ishqalanishi;
      free — sirg'anishning erkin burchagi, catch — uni rul bilan tutib olish, esp / calm — barqarorlik tizimi; sway — kuzov tebranishi (rad/s), lean, dive — og'ishi */
   tyre: { curve: 1.35, stiff: 28, rear: 1.18, lock: .60, extra: .05, turn: .16, back: .10, shift: .007, brake: 1.1, locked: .66, free: .14, catch: .75, esp: 6, calm: 1.6, sway: 9.5, lean: 1.15, dive: .0046 },
-  vehicles: {
-    byd:   { name: 'BYD', accel: 7.4, vmax: 49, grip: 9.4, base: 2.765, wheelR: .365, r: .92, off: 1.46, halfW: .95, halfL: 2.39, lean: .0070, gauge: 180, eye: 1.68, glow: .7, seat: { x: .39, y: .65, z: -.02, legs: [-1.80, .77] }, door: { hinge: [.90, .93], angle: 62, stand: [1.46, -.70], gap: [1.18, -.10], grip: [.95, .965, .02] }, icon: '#ff5a3c' },
-    damas: { name: 'Damas', rwd: true, rear: 1.22, accel: 4.4, vmax: 43, grip: 8.0, base: 1.84, wheelR: .272, r: .73, off: 1.02, halfW: .74, halfL: 1.75, lean: .0095, gauge: 130, eye: 1.86, glow: .12, seat: { x: .33, y: .72, z: .36 }, door: { hinge: [.665, 1.215], angle: 64, stand: [1.22, -.16], gap: [.98, .36], grip: [.71, 1.05, .25] }, icon: '#dfe8ec' },
-  },
-
   /* Panjara bilan o'ralgan hududlar (dunyo birligida, bir yo'nalishda). runs — panjara bo'laklari, joins[i] — i-bo'lakdan keyingisigacha
      bino yoki darvoza turgan joy: u yerda panjara yo'q, hudud chegarasi shu nuqtalardan o'tadi. Yo'l kesgan joyni 20g-panjara o'zi ochadi */
   fences: [
@@ -227,37 +222,31 @@ const CITY_CONFIG = {
   ],
 
   /* Harakat. Massivlar yo'l turi bo'yicha (roadClasses tartibida). speed — m/s, *Weight — qayerda ko'proq bo'lishi.
-     Kuzov metrda. df/dr, nf/nr — old va orqa yuz qavariqligi va yoy shakli, foot — ostki chet balandligi [old, yon, orqa], edge — [z, balandlik] oyna osti chizig'i,
-     cab — salon (zA/zC oyna tagi, z0/z1 tepasi, bF/bR/bT oyna va tom qavariqligi), rail/wide — tom chetining balandligi va eni [olddan orqaga, metr], side/front/rear — yuzaning
-     pastdan tepaga botishi, win — yon oynalar (panes [olddan orqaga, pastdan tepaga, burchak radiusi]), door/shut — eshik chetlari, crown/dome — kapot va tom qavariqligi, rim — disk turi (RIMS),
-     drive — o'yinchi haydaganda [tezlanish, eng yuqori tezlik, ushlash], ax — g'ildirak o'qlari. Chiroq, panjara va yozuvlar CAR_ART da chizilgan.
-     ready — tayyor 3D model (21e-tayyor-model.js): shakli src/malumot da, pillar — old eshik oxiri, seat — haydovchi joyi, plates — davlat raqamlari [balandlik, z].
+     model — tayyor 3D model (21a-yengil-mashinalar.js), shakli src/malumot da. Metrda: L, W, H — o'lchami, ax — g'ildirak o'qlari, R — radiusi, door — old eshik ilgagi,
+     pillar — shu eshikning oxiri, grip — tutqich balandligi, roof — tomning boshi va oxiri, seat — haydovchi joyi, plates — davlat raqamlari [balandlik, z], plateTilt — qiyaligi.
+     drive — o'yinchi haydaganda [tezlanish, eng yuqori tezlik, ushlash], own — o'ziga xos ko'rsatkichlar (driveSpec ustiga yoziladi).
      Bitta rang ko'p takrorlansa, ko'chada ko'proq uchraydi */
   traffic: {
     lod: [34, 22, 11],                              // shu masofadan narida mashina va odam soddaroq chiziladi; tayyor model 11 dan yaqinda eng batafsil
     speed: [13.5, 12.5, 11, 8.5, 6, 4.5], carWeight: [2.4, 2.0, 1.5, .5, .12, .02], turnWeight: [1.5, 1.4, 1.1, .5, .16, .03],
     walkWeight: [2.4, 2.2, 1.7, .8, .35, .1, 1.4, .6, 0, 1.4],
     models: [
-      { name: 'Nexia', art: 'nexia', weight: 22, drive: [5.0, 46, 8.6], L: 4.52, W: 1.66, H: 1.39, df: .27, nf: 3.2, dr: .22, nr: 3.4, ax: [1.42, -1.10], R: .295, foot: [.185, .215, .22], crown: .045, dome: .05, mast: [0, -.72], pipe: .42, glass0: [.91, .91],
-        edge: [[2.26, .715], [2.0, .775], [1.6, .840], [1.0, .905], [0, .905], [-1.0, .925], [-1.6, .960], [-2.26, .955]], cab: { zA: .97, z0: .38, z1: -.98, zC: -1.50, bF: .15, bR: .12, bT: .07 }, rail: [[0, 1.265], [.3, 1.325], [.62, 1.325], [1, 1.270]], wide: [[0, .582], [.5, .600], [1, .575]],
-        side: [[0, .055], [.14, .014], [.40, 0], [.60, .002], [.66, .010], [.88, .022], [1, .060]], front: [[0, .06], [.10, .012], [.35, 0], [.60, .006], [.68, .040], [.90, .070], [1, .135]], rear: [[0, .07], [.12, .012], [.40, 0], [.62, .006], [.68, .034], [.93, .050], [1, .085]],
-        door: .93, shut: .80, win: { mid: .425, panes: [[.045, .400], [.450, .700], [[.752, .06, .02], [.735, .955, .03], [.835, .955, .04], [.955, .06, .02]]], belt: [.0, .96] }, lines: [[[1.02, .505], [-.72, .505]]], rim: 'temir', grip: '#17191c', mirror: { color: '#17191c' }, colors: ['#f0efe6', '#f0efe6', '#f4f5f3', '#b4babf', '#b4babf'] },
-      { name: 'Cobalt', ready: 'cobalt', weight: 30, drive: [5.4, 47, 8.8], L: 4.48, W: 1.69, H: 1.51, ax: [1.383, -1.358], R: .322, door: .935, pillar: -.20, cab: { z0: .34, z1: -1.10 }, seat: [.30, .47, .16],      // tayyor 3D model: 21e-tayyor-model.js
-        edge: [[2.24, .78], [1.3, .92], [0, .97], [-1.3, 1.02], [-2.24, 1.06]], plates: [[.400, 2.247], [.486, -2.222]], number: 'B 305 AA', colors: ['#f6f7f5', '#f6f7f5', '#f6f7f5', '#4b5157'] },
-      { name: 'Gentra', art: 'gentra', weight: 26, drive: [5.7, 48, 9.0], L: 4.52, W: 1.73, H: 1.45, df: .46, nf: 2.35, dr: .30, nr: 2.7, ax: [1.39, -1.21], R: .305, foot: [.18, .21, .215], crown: .060, dome: .058,
-        edge: [[2.26, .790], [2.0, .860], [1.6, .920], [1.18, .955], [.7, .945], [0, .945], [-1.0, .980], [-1.6, 1.030], [-2.1, 1.040], [-2.26, 1.020]], cab: { zA: 1.10, z0: .32, z1: -1.04, zC: -1.70, bF: .25, bR: .14, bT: .11 }, rail: [[0, 1.285], [.32, 1.380], [.58, 1.378], [1, 1.265]], wide: [[0, .595], [.5, .615], [1, .572]],
-        side: [[0, .060], [.12, .014], [.38, 0], [.62, .003], [.80, .014], [.93, .036], [1, .075]], front: [[0, .08], [.10, .022], [.32, 0], [.52, .008], [.66, .034], [.86, .085], [1, .175]], rear: [[0, .08], [.10, .018], [.36, 0], [.52, .008], [.60, .026], [.90, .055], [1, .100]],
-        door: .985, shut: .84, win: { mid: .420, panes: [[[.045, .06, .02], [.060, .88, .02], [.20, .955, .10], [.400, .955, .02], [.400, .06, .02]], [[.440, .06, .02], [.440, .955, .02], [.60, .955, .05], [.690, .93, .02], [.700, .06, .02]], [[.722, .06, .02], [.712, .90, .02], [.80, .72, .06], [.885, .06, .03]]], belt: [.0, .90] }, lines: [[[1.02, .545], [-.80, .560]], [[1.02, .345], [-.80, .345]]], rim: 'olti', sunroof: true, colors: ['#0b0c0e', '#0b0c0e', '#f4f5f3', '#8f959a'] },
-      { name: 'Malibu', ready: 'malibu', weight: 9, drive: [8.0, 55, 9.8], L: 4.93, W: 1.85, H: 1.44, ax: [1.446, -1.405], R: .330, door: .965, pillar: -.272, cab: { z0: .30, z1: -1.25 }, seat: [.39, .46, .02],
-        edge: [[2.47, .800], [2.2, .860], [1.8, .925], [1.2, .985], [.6, .985], [-.4, .985], [-1.2, 1.025], [-1.9, 1.070], [-2.3, 1.085], [-2.47, 1.070]], plates: [[.400, 2.470], [.700, -2.400]], number: 'M 010 AA', colors: ['#08090b', '#08090b', '#08090b', '#f4f5f3'] },
-      { name: 'Matiz', art: 'matiz', weight: 16, drive: [4.3, 40, 8.0], L: 3.50, W: 1.50, H: 1.49, df: .31, nf: 2.15, dr: .22, nr: 2.7, ax: [1.12, -1.22], R: .268, gap: .045, foot: [.18, .21, .21], crown: .085, dome: .055, mast: [.30, .12],
-        edge: [[1.75, .755], [1.64, .805], [1.35, .882], [1.0, .945], [0, .950], [-1.2, .975], [-1.75, .990]], cab: { zA: .98, z0: .32, z1: -1.26, zC: -1.55, bF: .22, bR: .07, bT: .09 }, rail: [[0, 1.330], [.30, 1.418], [.70, 1.420], [1, 1.350]], wide: [[0, .535], [.5, .552], [1, .530]],
-        side: [[0, .050], [.14, .010], [.36, 0], [.44, .010], [.62, .004], [.82, .012], [.93, .032], [1, .070]], front: [[0, .06], [.12, .008], [.40, 0], [.50, .020], [.66, .050], [.86, .110], [1, .215]], rear: [[0, .06], [.12, .010], [.36, 0], [.44, .018], [.80, .034], [1, .070]], glass0: [.90, .84],
-        door: .770, shut: .80, win: { mid: .455, panes: [[[.045, .06, .01], [.105, .86, .02], [.115, .06, .01]], [[.135, .06, .02], [.130, .88, .03], [.23, .955, .08], [.435, .955, .04], [.435, .06, .02]], [[.480, .06, .02], [.480, .955, .04], [.80, .955, .08], [.845, .06, .06]]], trim: '#949da2', belt: [.04, .86] }, rim: 'yulduz', grip: '#17191c', mirror: { color: '#9aa3a8', gloss: true }, mirrorH: .072, colors: ['#6d0f2a', '#6d0f2a', '#6d0f2a', '#f4f5f3', '#b9bfc3'] },
-      { name: 'Tico', art: 'tico', weight: 9, drive: [4.2, 38, 7.8], L: 3.34, W: 1.40, H: 1.40, df: .17, nf: 4.2, dr: .13, nr: 4.6, ax: [1.10, -1.23], R: .260, gap: .040, foot: [.20, .215, .22], crown: .030, dome: .045, mast: [-.46, .20],
-        edge: [[1.67, .755], [1.50, .785], [1.0, .870], [0, .885], [-1.67, .905]], cab: { zA: .95, z0: .44, z1: -1.27, zC: -1.50, bF: .12, bR: .03, bT: .06 }, rail: [[0, 1.290], [.25, 1.340], [.75, 1.340], [1, 1.310]], wide: [[0, .540], [.5, .550], [1, .535]],
-        side: [[0, .040], [.12, .008], [.40, 0], [.70, .004], [.90, .018], [1, .045]], front: [[0, .02], [.10, 0], [.52, 0], [.60, .055], [.90, .070], [1, .110]], rear: [[0, .02], [.10, 0], [.46, 0], [.52, .040], [.92, .046], [1, .060]], glass0: [.92, .88],
-        door: .765, shut: .84, win: { mid: .445, panes: [[[.105, .06, .01], [.150, .945, .03], [.422, .955, .02], [.422, .06, .02]], [[.468, .06, .02], [.468, .955, .02], [.835, .945, .04], [.850, .06, .02]]], belt: [.06, .88] }, rim: 'qopqoq', grip: '#17191c', mirror: { color: '#17191c' }, colors: ['#2b4b4c', '#2b4b4c', '#2b4b4c', '#f4f5f3', '#7c2023'] },
+      { name: 'Nexia', model: 'nexia', weight: 22, drive: [5.0, 46, 8.6], L: 4.52, W: 1.66, H: 1.42, ax: [1.248, -1.250], R: .303, door: .735, pillar: -.27, grip: .765, roof: [.20, -1.07], seat: [.345, .39, -.02],
+        plates: [[.445, 2.190], [.800, -2.196]], plateTilt: [0, .25], number: 'A 128 BA', colors: ['#f0efe6', '#f0efe6', '#f4f5f3', '#b4babf', '#b4babf'] },
+      { name: 'Cobalt', model: 'cobalt', weight: 30, drive: [5.4, 47, 8.8], L: 4.48, W: 1.69, H: 1.51, ax: [1.383, -1.358], R: .322, door: .935, pillar: -.20, grip: .878, roof: [.34, -1.10], seat: [.30, .39, .16],
+        plates: [[.400, 2.247], [.486, -2.222]], number: 'B 305 AA', colors: ['#f6f7f5', '#f6f7f5', '#f6f7f5', '#4b5157'] },
+      { name: 'Gentra', model: 'gentra', weight: 26, drive: [5.7, 48, 9.0], L: 4.52, W: 1.71, H: 1.41, ax: [1.407, -1.195], R: .300, door: .890, pillar: -.245, grip: .80, roof: [.33, -1.05], seat: [.37, .38, .04],
+        plates: [[.430, 2.254], [.740, -2.094]], plateTilt: [0, .22], number: 'C 517 DA', colors: ['#0b0c0e', '#0b0c0e', '#f4f5f3', '#8f959a'] },
+      { name: 'Malibu', model: 'malibu', weight: 9, drive: [8.0, 55, 9.8], L: 4.93, W: 1.85, H: 1.44, ax: [1.446, -1.405], R: .330, door: .965, pillar: -.272, grip: .885, roof: [.30, -1.25], seat: [.39, .41, .02], own: { gauge: 220 },
+        plates: [[.400, 2.470], [.700, -2.400]], number: 'M 010 AA', colors: ['#08090b', '#08090b', '#08090b', '#f4f5f3'] },
+      { name: 'Matiz', model: 'matiz', weight: 16, drive: [4.3, 40, 8.0], L: 3.50, W: 1.52, H: 1.45, ax: [1.094, -1.250], R: .273, door: .730, pillar: -.36, grip: .835, roof: [.30, -1.20], seat: [.34, .42, .02],
+        plates: [[.470, 1.748], [.770, -1.686]], plateTilt: [.1, .36], number: 'D 246 BA', colors: ['#6d0f2a', '#6d0f2a', '#6d0f2a', '#f4f5f3', '#b9bfc3'] },
+      { name: 'Tico', model: 'tico', weight: 9, drive: [4.2, 38, 7.8], L: 3.38, W: 1.40, H: 1.36, ax: [1.113, -1.220], R: .264, door: .745, pillar: -.20, grip: .748, roof: [.25, -1.20], seat: [.32, .38, -.02],
+        plates: [[.370, 1.716], [.610, -1.594]], plateTilt: [0, .1], number: 'E 733 AA', colors: ['#2b4b4c', '#2b4b4c', '#2b4b4c', '#f4f5f3', '#7c2023'] },
+      { name: 'Damas', model: 'damas', weight: 12, drive: [4.4, 43, 8.0], L: 3.48, W: 1.41, H: 1.93, ax: [.803, -1.065], R: .282, door: 1.365, pillar: .345, grip: .965, roof: [.90, -1.45], seat: [.36, .76, .52],
+        own: { rwd: true, rear: 1.22, lean: .0095, gauge: 130, eye: 1.90, glow: .12, legs: [-1.42, .92], icon: '#dfe8ec' }, plates: [[.530, 1.734], [.800, -1.692]], plateTilt: [0, .16], number: 'D 000 MS', colors: ['#f4f5f3'] },
+      { name: 'BYD', model: 'byd', weight: 5, drive: [7.4, 49, 9.4], L: 4.78, W: 1.89, H: 1.71, ax: [1.367, -1.360], R: .368, door: .90, pillar: -.17, grip: 1.025, roof: [.20, -1.45], seat: [.40, .66, .08],
+        own: { lean: .0070, eye: 1.72, glow: .7, legs: [-1.80, .77], hybrid: true, icon: '#ff5a3c' }, plates: [[.600, 2.398], [.750, -2.352]], plateTilt: [0, .1], number: 'H 777 PA', colors: ['#0b0c0e', '#0b0c0e', '#f4f5f3', '#5c666d'] },
       { name: 'Avtobus', weight: 8, drive: [2.6, 25, 6.4], bus: true, door: 3.87, L: 10.2, W: 2.48, ax: [2.55, -2.55], colors: ['#ffffff'] },
       { name: 'Trolleybus', weight: 0, drive: [3.1, 22, 6.2], bus: true, trolley: true, door: 4.91, L: 12, W: 2.55, ax: [2.95, -2.95], colors: ['#ffffff'] },      // faqat T1 yo'nalishida yuradi
     ],

@@ -165,7 +165,7 @@ const ovoz = (() => {
   const GEAR = [1000, 530, 325, 208, 132];       // Damas: 1 m/s ga to'g'ri keladigan aylanish
   let E = null, horn = null;
   function engineOn(q) {
-    const snd = q.spec.sound ?? q.kind, D = snd !== 'elektr' && (snd !== 'byd' || !!q.k), S = { elektr: ['elektr', 'elektr', 1700, 1700, 1], damas: ['damasPast', 'damasBaland', 1400, 3800, 1], byd: ['bydPast', 'bydBaland', 1300, 3400, 1], dizel: ['dizel', 'dizel', 900, 1500, .46] }[snd], out = gain(1, G.dunyo), lp = low(900, out); E = { q, D, S, out, lp, rpm: D ? 300 : 700, gear: 0, cut: 0, hold: 0, t: 0, load: 0, a: loop(S[0], lp), b: loop(S[1], lp), c: loop('generator', lp), yol: loop('shovqin', out), shamol: loop('shovqin', out), shina: loop('chiyillash', out), tosh: loop('shagal', out) };
+    const snd = q.spec.sound, D = snd !== 'elektr' && !q.spec.hybrid, S = { elektr: ['elektr', 'elektr', 1700, 1700, 1], damas: ['damasPast', 'damasBaland', 1400, 3800, 1], byd: ['bydPast', 'bydBaland', 1300, 3400, 1], dizel: ['dizel', 'dizel', 900, 1500, .46] }[snd], out = gain(1, G.dunyo), lp = low(900, out); E = { q, D, S, out, lp, rpm: D ? 300 : 700, gear: 0, cut: 0, hold: 0, t: 0, load: 0, a: loop(S[0], lp), b: loop(S[1], lp), c: loop('generator', lp), yol: loop('shovqin', out), shamol: loop('shovqin', out), shina: loop('chiyillash', out), tosh: loop('shagal', out) };
     if (D) { if (q.stolen && !q.off) E.t = 1.3; else play('starter', { vol: .34 }); q.off = true; } else {
       play('yoqildi', { vol: .3 }); E.osc = [1, 2.02].map((k, i) => { const o = C.createOscillator(), g = gain(0, out); o.type = i ? 'triangle' : 'sine'; o.frequency.value = 150; o.connect(g); o.start(); return { o, g, k }; });
     }
@@ -187,7 +187,7 @@ const ovoz = (() => {
     e.shina.set(hard ? .62 * drift ** 1.2 : 0, .84 + .22 * clamp(v / 32, 0, 1) + .05 * Math.sin(e.t * 13) * drift, .045); e.tosh.set(hard ? .05 * drift : .30 * clamp(v / 11, 0, 1) + .2 * drift, .72 + v / 45, .07);
   }
   function hornKey() {
-    const on = driving && !player.act && (keys.has('KeyE') || !!touch.signal); if (on && !horn) horn = loop(car.spec.horn ?? `signal${car.kind}`, G.dunyo, 0), horn.set(car.kind === 'damas' ? .34 : .40, 0, .008); else if (!on && horn) { horn.stop(.05); horn = null; }
+    const on = driving && !player.act && (keys.has('KeyE') || !!touch.signal); if (on && !horn) horn = loop(car.spec.horn, G.dunyo, 0), horn.set(car.spec.horn === 'signaldamas' ? .34 : .40, 0, .008); else if (!on && horn) { horn.stop(.05); horn = null; }
   }
 
   /* ── Yurish, eshik, zarba: har kadrda tekshiriladi ── */
@@ -199,7 +199,7 @@ const ovoz = (() => {
     if (p.air !== seen.air) { seen.air = p.air; if (p.air && p.vy > 1) { play('mato1', { vol: .22, rate: 1.1 }); step(.5); } else if (!p.air && walk) { step(.6 + .3 * p.land); play('tushish', { vol: .6 * p.land, rate: any(.95, 1.1) }); if (p.land > .6) play('mato0', { vol: .2, at: .04 }); } }
     if (p.sit !== seen.sit) { seen.sit = p.sit; if (walk) play(p.sit ? 'mato0' : 'mato1', { vol: .34, rate: any(.95, 1.1) }); }
     for (const q of cars) {
-      const o = ear(q.pos.x, q.pos.z, q.pos.y), g = near(o.m, 9), D = q.kind !== 'byd';
+      const o = ear(q.pos.x, q.pos.z, q.pos.y), g = near(o.m, 9), D = !q.spec.hybrid;
       for (const s of [1, -1]) { const id = q.id * 2 + (s > 0 ? 1 : 0), was = seen.door.get(id) ?? 0, is = q.doors[s].open; if (is !== was) { seen.door.set(id, is); if (!was) { play('dasta', { vol: .42 * g, rate: D ? 1.1 : .85, pan: o.pan }); play('eshik1', { vol: .22 * g, rate: D ? 1.25 : .9, at: .05, pan: o.pan }); } else if (!is) { play('eshik0', { vol: .62 * g, rate: D ? 1.2 : .82, pan: o.pan }); play('gup', { vol: (D ? .25 : .5) * g, rate: D ? 1.5 : 1, pan: o.pan }); if (D) play('tiq0', { vol: .10 * g, rate: .8, pan: o.pan }); } } }
       const was = seen.shake.get(q.id) ?? 0, h = q.shake; seen.shake.set(q.id, h);
       if (h > .035 && h > was + .025 && now - hitAt > .11) {

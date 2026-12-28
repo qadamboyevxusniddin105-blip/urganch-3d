@@ -1,26 +1,26 @@
 /* ════════════════════════════════════════════════════════════════════
-   13. vehicleSystem — haydaladigan mashinalar (BYD Song Plus va Damas)
+   13. vehicleSystem — haydaladigan mashinalar
    Burilishni shinalar qiladi: old va orqa o'qning har biri sirg'anish
    burchagiga qarab yon kuch beradi, shu kuchlar mashinani buradi va suradi.
    Gaz va tormoz shinaning kuchidan ulush oladi, og'irlik oldinga-orqaga
    o'tadi, qo'l tormozi orqa g'ildiraklarni qulflaydi, kuzov prujinada og'adi.
-   Har bir turning tezlanishi, o'lchami va og'ishi CITY_CONFIG.vehicles'da,
+   Har bir turning tezlanishi, o'lchami va og'ishi CITY_CONFIG.traffic.models'da,
    hammasiga umumiy raqamlar CITY_CONFIG.tyre'da.
    ════════════════════════════════════════════════════════════════════ */
 const cars = []; let carId = 0;
 /* Shina: sirg'anish burchagi → yon kuch ulushi (−1…1). Avval tik o'sadi, 5° atrofida to'ladi, keyin sekin kamayadi: mashina birdan emas, asta sirg'ana boshlaydi */
 const TY = CITY_CONFIG.tyre, tyre = a => Math.sin(TY.curve * Math.atan(TY.stiff * a));
 class Car {
-  constructor(kind, place, made) {                // made — tayyor kuzov: NPC'dan olingan mashina
-    this.spec = made?.spec ?? CITY_CONFIG.vehicles[kind]; this.kind = kind; this.id = carId++;
+  constructor({ spec, build }, place) {            // spec — ko'rsatkichlar, build — kuzovni yig'adigan funksiya: ikkalasini traffic beradi
+    this.spec = spec; this.id = carId++;
     this.pos = new THREE.Vector3(); this.vel = { x: 0, z: 0 }; this.heading = 0;
     this.steer = 0; this.yawRate = 0; this.spin = 0; this.pitch = 0; this.lean = 0; this.squat = 0; this.shake = 0; this.vf = 0; this.slip = 0;
     this.pedal = 0; this.acc = 0; this.ay = 0; this.leanV = 0; this.squatV = 0; this.spinR = 0; this.hands = 0; this.drift = 0;      // pedal bosilishi, tezlanishlar, prujina tezliklari, orqa g'ildirak, haydovchi qo'li, sirg'anish burchagi
     this.root = new THREE.Group(); this.root.scale.setScalar(M); this.root.rotation.order = 'YXZ'; scene.add(this.root);
     this.shell = new THREE.Group(); this.root.add(this.shell);
-    const { tail, wheel, axles, rudder, kit } = (made?.build ?? (kind === 'damas' ? buildDamas : buildByd))(this.shell), wm = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const { tail, wheel, axles, rudder, kit } = build(this.shell);
     this.tail = tail; this.rudder = rudder; this.kit = kit; this.doors = kit.doors;
-    this.wheels = axles.map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, this.spec.wheelR, z); const m = made ? wheel(x) : new THREE.Mesh(wheel, wm); if (!made) m.castShadow = true; p.add(m); this.root.add(p); return p; });
+    this.wheels = axles.map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, this.spec.wheelR, z); p.add(wheel(x)); this.root.add(p); return p; });
     const under = softShadow(this.spec.halfW * 3, this.spec.halfL * 2.55, .72); under.position.y = .015; this.root.add(under);
     if (place) this.place(place); cars.push(this);
   }

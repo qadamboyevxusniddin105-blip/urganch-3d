@@ -65,7 +65,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `07-yollar`, `08-binolar`, `09-joylar` | yo'l va svetoforlar, oddiy binolar, taniqli joylar |
 | `10-boshqaruv` | klaviatura, sichqoncha, telefon tugmalari |
 | `11-qahramon-modeli`, `12-qahramon` | qahramon Sardorning ko'rinishi (ranglari `SARDOR` da); yurish, urish, mashinaga chiqish |
-| `13-mashina-modellari`, `14-mashina` | BYD va Damas; haydash fizikasi |
+| `14-mashina` | haydash fizikasi |
 | `15-markaz` … `20-koprik` | suratga qarab qurilgan joylar: markaz, kanal, maydon, vokzal, Al-Xorazmiy, ko'prik |
 | `20b-tibbiyot`, `20c-mahalla` | tibbiyot instituti; g'arbiy mahalladagi peshlavhalar, masjid, bozor rastalari |
 | `20d-urdu` | Urganch davlat universiteti: bosh bino, sahni va kirish darvozasi |
@@ -74,13 +74,13 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20g-panjara` | Amir Temur bog'i va UrDU hududini o'ragan panjara |
 | `20h-teatr` | Ogahiy nomidagi Xorazm musiqali drama teatri va oldidagi bog' |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
-| `21a-yengil-mashinalar`, `21e-tayyor-model` | Nexia, Gentra, Matiz va Tico kuzovlari; tayyor 3D modellarni (Cobalt, Malibu) o'qish va bo'yash |
+| `21a-yengil-mashinalar` | sakkizta yengil mashina: tayyor 3D modellarni o'qish, bo'yash va davlat raqamlari |
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
 | `21d-trolleybus`, `22b-trolleybus` | T1 trolleybusi: modeli va surati; yo'nalishi, simlari, bekatlari, shtangalari |
 | `21c-taksi-bezagi`, `24b-taksi` | taksi yozuvi va tomdagi chiroq; buyurtma, yo'l haqi, reyting va hamyon |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
-| `src/malumot/`, `src/rasm/` | xarita, ovoz, Cobalt va Malibu modellari ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
+| `src/malumot/`, `src/rasm/` | xarita, ovoz va mashina modellari (`.bin`) ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
 | `asboblar/` | og'ir 3D modelni o'yin uchun yengillashtiradigan asbob, har modelning sozlamasi `modellar/` da. O'yin yig'ilishida kerak emas |
 | `ilova/` | telefon ekraniga o'rnatish uchun belgilar; `muqova.jpg` — havola Telegramda yuborilganda chiqadigan rasm (teglari `src/sahifa.html` boshidagi `og:` qatorlarida) |
 
@@ -136,7 +136,7 @@ Qahramon yuradi, yuguradi (Shift bilan taxminan 38 km/h), sakraydi (0,95 m) va c
 
 F bosilganda qahramon eshik oldiga boradi, uni ochib o'tiradi, eshik o'zi yopiladi. Haydovchi tomoni to'silgan bo'lsa, o'ng eshikdan foydalanadi. Eshikka yetguncha F yana bosilsa, bekor bo'ladi. Eshikning oshiq-moshig'i, ochilish burchagi va turish joyi `CITY_CONFIG.vehicles` dagi `door` da.
 
-O'yinchining ikkita mashinasi bor: qora BYD Song Plus (asosiysi) va oq Damas Deluxe. Ikkalasi suratlarga qarab yasalgan, haydovchisi rulda ko'rinadi. Tezligi, boshqaruvi va turadigan joyi `CITY_CONFIG.vehicles` va `CITY_CONFIG.spawn` da.
+O'yinchining ikkita mashinasi bor: qora BYD Song Plus (asosiysi, xorijda Seal U nomi bilan sotiladi) va oq Damas. Haydovchisi rulda ko'rinadi. Tezligi va boshqaruvi `CITY_CONFIG.traffic.models` dagi `BYD` va `Damas` qatorida (`drive`, `own`), turadigan joyi `CITY_CONFIG.spawn` da.
 
 **Haydash fizikasi.** Mashinani shinalar buradi: old va orqa o'q sirg'anish burchagiga qarab alohida yon kuch beradi. Shundan quyidagilar o'zi kelib chiqadi:
 
@@ -160,13 +160,13 @@ Bu eng ko'p son, ko'chasi kam joyda mashina ozroq bo'ladi. Mashinalar polosada y
 
 **Piyodalar qoidasi.** Odamlar faqat trotuar, yo'lak va maydonlarda yuradi. Qarama-qarshi qatnovlar orasidagi ajratgich, aylanma ichi va qatnov qismi ular uchun yopiq. Katta ko'cha faqat svetofordagi zebradan kesib o'tiladi: mashinalarga yashil yonib tursa, odam trotuar chetida ko'chaga qarab kutadi, qizil yonib, o'tib olishga vaqt yetsa, yuradi. Hovli va mahalla ichidagi tor yo'llar svetoforsiz kesiladi. Yo'laklar xaritadan o'zi hisoblanadi (`footGraph()`), zebrasi yo'q svetoforli chorrahaga zebra ham chiziladi. Mashina ustiga kelsa yoki mushtlashish boshlansa, odam qochib yo'lga chiqib ketishi mumkin.
 
-Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalarning Cobalt va Malibudan boshqasi suratlarga qarab yasalgan (bu ikkisi tayyor model, pastda): shakli va ranglari `CITY_CONFIG.traffic.models` da, chiroq va panjaralari `CAR_ART` da chizilgan, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
+Soni `CITY_CONFIG.quality` ichidagi `npc` da, tezlik, modellar va gavjum joylar `CITY_CONFIG.traffic` da. Yengil mashinalarning hammasi tayyor 3D modellardan (pastda): o'lchami, ranglari va davlat raqami `CITY_CONFIG.traffic.models` da, `weight` qaysi model ko'proq uchrashini belgilaydi. Avtobus ko'rinishi suratdan olingan (kodi `busCar()` va `busPaint()`), peshonasidagi yozuvlar `busSigns` da, soni `Avtobus` modelining `weight` qiymatida.
 
 21 ta katta chorrahada suratdagidek Г shaklli svetofor turadi: ikki chiroq, orasida sekund sanagichi, kameralar va ustunda kesuvchi ko'chaga qaragan yon chiroq. Ro'yxati `CITY_CONFIG.signals` da: `x`, `z` — markaz, `r` — shu doiradagi tugunlar bitta chorraha, `green` — yashil soniyalari (ikkita son — ikki ko'cha navbat bilan, to'rtta son — har tomon alohida). Ustun, zebra va to'xtash chizig'i o'zi joylashadi; ko'rinishi `gantryModel()` da.
 
 ## Mashina olish va mushtlashish
 
-**Mashina olish.** Ko'chadagi sakkiz modelning hammasini (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico, avtobus, trolleybus) olsa bo'ladi. Yaqin borib F (telefonda «…ni olish») bosilsa, haydovchi to'xtaydi, qahramon eshik oldiga aylanib boradi, uni ochib, haydovchini yoqasidan tortib tushiradi va o'zi o'tiradi. Eshikkacha qayta bosilsa, bekor bo'ladi. Yo'lovchilar narigi eshikdan chiqib qochadi, avtobusdagilar joyida qoladi. Eshik oldi devor yoki boshqa mashina bilan to'silgan bo'lsa, «joy tor» deydi. Har modelning tezlanishi, eng katta tezligi, burilishi, motor ovozi va signali o'ziniki (`CITY_CONFIG` ichidagi model qatorida `drive`). Tashlab ketilgan mashina 75 birlikdan uzoqda va ko'rinmay qolsa, yo'qoladi.
+**Mashina olish.** Ko'chadagi o'nta modelning hammasini (Nexia, Cobalt, Gentra, Malibu, Matiz, Tico, Damas, BYD, avtobus, trolleybus) olsa bo'ladi. Yaqin borib F (telefonda «…ni olish») bosilsa, haydovchi to'xtaydi, qahramon eshik oldiga aylanib boradi, uni ochib, haydovchini yoqasidan tortib tushiradi va o'zi o'tiradi. Eshikkacha qayta bosilsa, bekor bo'ladi. Yo'lovchilar narigi eshikdan chiqib qochadi, avtobusdagilar joyida qoladi. Eshik oldi devor yoki boshqa mashina bilan to'silgan bo'lsa, «joy tor» deydi. Har modelning tezlanishi, eng katta tezligi, burilishi, motor ovozi va signali o'ziniki (`CITY_CONFIG` ichidagi model qatorida `drive`). Tashlab ketilgan mashina 75 birlikdan uzoqda va ko'rinmay qolsa, yo'qoladi.
 
 **Mushtlashish.** Zarbalar `CITY_CONFIG.blows` da: davomiyligi, tegadigan lahzasi, masofasi va kuchi. Qahramon eng yaqin odamga o'zi buriladi, raqib tepasidagi belgi yashildan qizilga o'tib boradi. Odamlar chekinadi, yiqiladi, turib qochadi; erkaklarning yarmi qaytarib uradi, bir vaqtda ko'pi bilan uchtasi. Atrofdagilar qochadi. Kichik xarita ostidagi qizil chiziq qahramonning joni: 6 soniya tegilmasa, tiklanadi. Tugasa, «Yiqildingiz» chiqadi va qahramon shu joyda qayta turadi. O'yinda qon va o'lim yo'q, bolalarga zarba tegmaydi.
 
@@ -264,14 +264,26 @@ O'yin maydoni ikki to'rtburchakdan iborat, ular `CITY_CONFIG.areas` da. Yangi ma
 
 © [OpenStreetMap](https://www.openstreetmap.org/copyright) hissadorlari, [Overture Maps](https://overturemaps.org/) orqali, ODbL litsenziyasi. Bino balandliklarining ko'pi va fasadlar taxminiy.
 
-## Cobalt va Malibu modellari
+## Mashina modellari
 
-Bu ikki mashina tayyor 3D modellardan olingan, ikkalasining litsenziyasi [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/):
+Yengil mashinalarning hammasi Sketchfab'dagi tayyor 3D modellardan olingan:
 
-- Cobalt: ["chevrolet Cobalt ltz"](https://sketchfab.com/3d-models/chevrolet-cobalt-ltz-6bbacfcb4c224acda978f5ee74554b58), muallifi [uzb_rx7](https://sketchfab.com/uzbek_supra)
-- Malibu: ["Chevrolet Malibu 2022"](https://sketchfab.com/3d-models/chevrolet-malibu-2022-a155e069dbf84db0b3454ba313d0e79f), muallifi [Glory Hunter](https://sketchfab.com/Glory_Hunter) (faylda `slavanik24250794` deb yozilgan)
+| Mashina | Asl modeli | Muallifi | Uchburchaklari | Litsenziyasi |
+|---|---|---|---|---|
+| Cobalt | [chevrolet Cobalt ltz](https://sketchfab.com/3d-models/chevrolet-cobalt-ltz-6bbacfcb4c224acda978f5ee74554b58) | [uzb_rx7](https://sketchfab.com/uzbek_supra) | 1 053 637 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| Nexia | [nexia 2](https://sketchfab.com/3d-models/nexia-2-7356a1413a384f7f8290ddfbdee11a7f) | [uzb_rx7](https://sketchfab.com/uzbek_supra) | 906 450 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| Gentra | [Gentra](https://sketchfab.com/3d-models/gentra-99f158337e2741ac9af2848675f9128a) | [uzb_rx7](https://sketchfab.com/uzbek_supra) | 366 877 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| Malibu | [Chevrolet Malibu 2022](https://sketchfab.com/3d-models/chevrolet-malibu-2022-a155e069dbf84db0b3454ba313d0e79f) | [Glory Hunter](https://sketchfab.com/Glory_Hunter) | 103 800 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| Matiz | [Daewoo-matiz](https://sketchfab.com/3d-models/daewoo-matiz-61be0476f0d64a9d8b37e4cdbc430fff) | [Serial Designation N-0X0010010](https://sketchfab.com/elijahforonda631) | 68 208 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| Tico | [Tico car](https://sketchfab.com/3d-models/tico-car-d9c29cddd29847b49682be539fa79cfc) | [Jamshidbek](https://sketchfab.com/Jamshidbek) | 89 506 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| Damas | [Chevrolet Damas](https://sketchfab.com/3d-models/chevrolet-damas-70f8556e4b3840e7b975f0e000b54757) | [own.guest](https://sketchfab.com/own.guest) | 134 620 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| BYD | [2024 BYD Seal U](https://sketchfab.com/3d-models/2024-byd-seal-u-dda5d96fa79e42c290a279168126f247) | [Ddiaz Design](https://sketchfab.com/ddiaz-design) | 178 061 | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) |
 
-O'zgartirilgan joylari: uchburchaklari kamaytirilgan (Cobalt 1 053 637 dan, Malibu 103 800 dan; yaqinda ko'rinadigani 16–17 ming, uzoqdagisi 1,1–1,6 ming), ranglari o'yinga moslangan, davlat raqami va shinalari qaytadan yasalgan. Yengillashtirish `asboblar/model-yengil.mjs` bilan qilingan, u [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT) dan foydalanadi.
+Malibu faylida muallif `slavanik24250794` deb yozilgan.
+
+O'zgartirilgan joylari: uchburchaklari kamaytirilgan (yonginangizda 15–24 ming, ko'chada 4–7 ming, uzoqda 1–2 ming), ranglari o'yinga moslangan, davlat raqami va shinalari qaytadan yasalgan. Tico'ning eshigi kesib ajratilgan, unga o'rindiq va panel qo'shilgan; BYD eshigi ham kesilgan; Damasga to'q sariq chiziq, Gentra panjarasiga ikki xrom chiziq tortilgan. Yengillashtirish `asboblar/model-yengil.mjs` bilan qilingan, u [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT) dan foydalanadi.
+
+**Diqqat:** BYD modeli (`src/malumot/byd.bin`) faqat notijorat maqsadda ishlatiladi va o'zgartirilgan nusxasi ham shu CC BY-NC-SA 4.0 litsenziyasida qoladi. O'yindan pul ishlanadigan bo'lsa (reklama, sotish), bu modelni almashtirish kerak.
 
 ## Shriftlar
 
