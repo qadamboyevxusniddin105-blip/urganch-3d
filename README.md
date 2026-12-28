@@ -279,7 +279,7 @@ Fayl `src/malumot/sardor.bin`: 47 bo'g'im (barmoqlar bilan), 12,5 ming uchburcha
 
 ## Mashina modellari
 
-Yengil mashinalarning hammasi tayyor 3D modellardan olingan:
+Yengil mashinalarning hammasi tayyor 3D modellardan olingan. Menyudagi «Haqida» oynasi mualliflar uchun shu jadvalga havola beradi, shuning uchun uni o'chirmang:
 
 | Mashina | Asl modeli | Muallifi | Uchburchaklari | Litsenziyasi |
 |---|---|---|---|---|
