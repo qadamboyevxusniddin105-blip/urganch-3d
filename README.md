@@ -63,6 +63,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `02-yordamchi`, `03-sahna`, `04-toqnashuv` | umumiy funksiyalar, yorug'lik va osmon, to'qnashuv |
 | `05-barg-maysa`, `06-nusxalar` | barg va maysa, takroriy jismlarni birdan chizish, fasad shaderi |
 | `07-yollar`, `08-binolar`, `09-joylar` | yo'l va svetoforlar, oddiy binolar, taniqli joylar |
+| `07a-yolaklar` | trotuar qoplamasi: qizil va kulrang plitka, o'rtasida sariq bo'rtma chiziq |
 | `10-boshqaruv` | klaviatura, sichqoncha, telefon tugmalari |
 | `11-qahramon-modeli`, `12-qahramon` | qahramon Sardorning modeli va bo'g'imlari (`src/malumot/sardor.bin`); yurish, urish, mashinaga chiqish |
 | `14-mashina` | haydash fizikasi |
@@ -264,6 +265,10 @@ Yangiariq ko'chasidagi besh qavatli bino bitta surat va xaritada belgilangan joy
 ### Al-Xorazmiy shohko'chasidagi uylar
 
 Pahlavon Mahmud chorrahasidan shimolda ko'chaning ikki tomonidagi to'rtta besh qavatli uy bitta surat va xaritada belgilangan joy bo'yicha qurilgan. Chorraha tomoni oq-sariq, ko'cha tomoni g'isht rang; turtib chiqqan ustunlarda ko'kish koshin hoshiyali baland ravoqli oynalar, tepada naqshli karniz, pastda qizil do'kon qavati va soyabonlar bor. Uylarning izi xaritadan olingan, qolgan o'lchamlari suratga qarab taxminan. Orqa tomoni suratda ko'rinmaydi, do'kon nomlari esa shartli. Kontur, yo'lka, maysa va daraxt qatorlari `20j-prospekt` dagi `PROSPEKT` da.
+
+### Piyoda yo'laklari
+
+Shahardagi trotuarlar va ko'cha bo'yidagi yo'laklar ikki surat bo'yicha: ko'cha tomoni qizil g'isht, o'rtasida ko'zi ojizlar uchun sariq bo'rtma chiziq, narigi yarmi kulrang plitka, chetida oq bordyur. Plitkalar hamma joyda bir xil o'lchamda (20×40, 30×30 va 20×20 sm), tor ko'chalarda qatorlar kamroq va sariq chiziq ingichkaroq. Bog' ichidagi yo'laklar, maydonlar, qatnovlar orasidagi ajratgich va Yangiariq ko'prigining usti o'z qoplamasida qolgan. Hammasi `07a-yolaklar` da, o'lchamlari `YOLAK` da.
 
 ### Panjaralar
 

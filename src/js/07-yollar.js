@@ -128,15 +128,18 @@ const LANES = (() => {
 const onAsphalt = (() => {
   const C = 20, m = new Map();
   for (const r of ROADS) if (r.cls < 6) for (let i = 0; i < r.pts.length - 1; i++) {
-    const [a, b] = [r.pts[i], r.pts[i + 1]], h = r.w / 2 * M, seg = [a[0], a[1], b[0] - a[0], b[1] - a[1], h, r.young];
+    const [a, b] = [r.pts[i], r.pts[i + 1]], h = r.w / 2 * M, seg = [a[0], a[1], b[0] - a[0], b[1] - a[1], h, r.young, r];
     for (let x = Math.floor((Math.min(a[0], b[0]) - 3) / C); x <= Math.floor((Math.max(a[0], b[0]) + 3) / C); x++)
       for (let z = Math.floor((Math.min(a[1], b[1]) - 3) / C); z <= Math.floor((Math.max(a[1], b[1]) + 3) / C); z++) { const k = x + ',' + z; (m.get(k) ?? m.set(k, []).get(k)).push(seg); }
   }
-  return (x, z, gap, old = false) => (m.get(Math.floor(x / C) + ',' + Math.floor(z / C)) ?? []).some(([ax, az, dx, dz, h, young]) => {      // old — faqat avvalgi yo'llar
+  const at = (x, z) => m.get(Math.floor(x / C) + ',' + Math.floor(z / C)) ?? [], fn = (x, z, gap, old = false) => at(x, z).some(([ax, az, dx, dz, h, young]) => {      // old — faqat avvalgi yo'llar
     if (old && young) return false;
     const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1);
     return Math.hypot(x - ax - dx * t, z - az - dz * t) < h + gap;
   });
+  /* Nuqta ustidagi har bir yo'l: fn(yo'l, yo'nalishi) */
+  fn.over = (x, z, each) => { for (const [ax, az, dx, dz, h, , r] of at(x, z)) { const q = dx * dx + dz * dz || 1, t = clamp(((x - ax) * dx + (z - az) * dz) / q, 0, 1); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < h) each(r, dx / Math.sqrt(q), dz / Math.sqrt(q)); } };
+  return fn;
 })();
 
 /* Sanagichli svetofor chorrahalari: har kirish yo'lida to'xtash chizig'i kesib o'tuvchi zebra yoki yo'lakdan oldin turadi.
@@ -368,6 +371,7 @@ function buildRoadNetwork() {
   rail.addTo(-15, '#ffffff', T.rail);
   walk.addTo(-14, '#c3bfb4', T.pave);
   path.addTo(-13, '#d8cdb8', T.pave);
+  buildYolaklar();
   { const g = groundTexture('gisht'); gisht.addTo(-12.95, '#bdb4a9', g); tosh.addTo(-12.94, '#84868d', g); }
   terra.addTo(-12.9, '#a2705f', T.pave);
   gilam.addTo(-12.8, '#ffffff', carpetTexture());
