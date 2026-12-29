@@ -153,6 +153,14 @@ const ovoz = (() => {
   function ear(x, z, y = 0) { const o = me(), e = camera.matrixWorld.elements, dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), m = Math.hypot(d, (y - o.y) * 2.2) / M; return { m, pan: d < .05 ? 0 : (dx * e[0] + dz * e[2]) / d * .85 * clamp(m / 4, 0, 1), dull: 1100 + 12000 / (1 + m / 13) }; }
   const near = (m, r) => 1 / (1 + (m / r) ** 1.6);
 
+  /* Sirli uy: tayyor to'lqinni saqlash, bir marta chalish va joyiga qarab uzluksiz chalish */
+  const held = {}, alive = () => C && C.state === 'running' && !broken, keepWave = (name, x, rate) => { try { B[name] = { buf: buffer(x, rate) }; } catch (e) { fail(e); } };
+  function at(name, x, z, vol = 1, rate = 1) { if (!alive() || !B[name]) return; const o = ear(x, z, player.pos.y); play(name, { vol: vol * near(o.m, 9), rate, pan: o.pan }); }
+  function hold(name, vol, x, z, dull = 9000) {
+    if (!alive() || !B[name]) return; let q = held[name]; if (vol < .003) { if (q) { q.stop(.4); delete held[name]; } return; }
+    if (!q) { const p = panner(G.dunyo), f = low(dull, p); q = held[name] = Object.assign(loop(name, f), { p, f }); } q.set(vol, 0, .2); to(q.f.frequency, dull, .2); if (q.p.pan) to(q.p.pan, clamp(ear(x, z, player.pos.y).pan, -1, 1), .15);
+  }
+
   /* Mushtlashish tovushlari */
   function fight(kind, x, z, hard) {
     if (!C || C.state !== 'running' || !B.ready || broken) return; try {
@@ -230,7 +238,7 @@ const ovoz = (() => {
   /* ── Shahar: umumiy shovqin, qushlar, favvora va kanal, olomon, vokzal ohangi ── */
   const bed = {}, springs = []; let bird = 3, beep = 9, bell = 5, inPark = false;
   function city(dt) {
-    const o = me(), v = driving ? Math.abs(car.vf) : 0, deep = o.y < -.5, calm = 1 - .55 * smooth(4, 20, v), bedded = (n, vol) => { if (vol > .004 && !bed[n]) { const p = panner(G.dunyo); bed[n] = Object.assign(loop(n, p), { p }); } bed[n]?.set(vol, 0, .5); };
+    const o = me(), v = driving ? Math.abs(car.vf) : 0, deep = o.y < -.5 || sirli.k > .5, calm = 1 - .55 * smooth(4, 20, v), bedded = (n, vol) => { if (vol > .004 && !bed[n]) { const p = panner(G.dunyo); bed[n] = Object.assign(loop(n, p), { p }); } bed[n]?.set(vol, 0, .5); };
     to(G.tunnel.gain, deep ? .55 : 0, .25); bedded('shahar', (.075 + .115 * noise) * calm * (deep ? .4 : 1) * (.45 + .55 * vaqt.crowd)); bedded('chigirtka', deep ? 0 : (inPark ? .34 : .13) * vaqt.dark * calm);
     if ((slow -= dt) < 0) {
       slow = .3; inPark = green(o.x, o.z, 5);
@@ -253,6 +261,6 @@ const ovoz = (() => {
   function mute(v = !set.yoq) { set.yoq = v; keep(); show(); try { if (!v && !C) wire(); settle(); apply(); } catch (e) { fail(e); } return v; }
   for (const k of ['oyin', 'musiqa']) { const r = $(`ovoz-${k}`); r.addEventListener('input', () => { set[k] = r.value / 100; if (set.yoq) mute(false); keep(); show(); apply(); }); r.addEventListener('change', () => { if (k === 'oyin') ui('ha', .6); }); }
   $('jim').addEventListener('click', () => { if (!mute()) setTimeout(() => ui('ha', .6), 120); }); show();
-  return { prepare, scene, update, fight, ui, mute, settle, set, B, G, get ctx() { return C; }, get mode() { return mode; }, get motor() { return E; }, get voices() { return voices; }, get bed() { return bed; }, get live() { return live; }, get broken() { return broken; } };
+  return { prepare, scene, update, fight, at, hold, keep: keepWave, ui, mute, settle, set, B, G, get ctx() { return C; }, get mode() { return mode; }, get motor() { return E; }, get voices() { return voices; }, get bed() { return bed; }, get live() { return live; }, get broken() { return broken; } };
 })();
 

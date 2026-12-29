@@ -127,6 +127,7 @@ function ride() {
 }
 function toggleCar() {
   if (player.ko || player.blow) return; if (player.act) { if (player.act.step === 'walk') player.act = null; return; }      // eshikka yetguncha qayta bosilsa — bekor
+  if (!driving && sirli.use()) return;
   if (!driving) { const { q, n } = ride(); if (q) player.enter(q); else if (n) player.jack(n); return; }
   if (car.kmh > 25) { hud.say("Avval sekinlashtiring", 1.6); return; }
   player.leave();

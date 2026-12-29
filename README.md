@@ -77,6 +77,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20i-osiyo` | Osiyo xalqaro universiteti va yonidagi gaz yonilg'i shoxobchasi |
 | `20j-prospekt` | Al-Xorazmiy shohko'chasidagi g'isht rang uylar |
 | `20k-yogdu` | Yog'du ko'chasi: beton to'siq, maysa va panjara, oq ustunlar, simlar, uylar va reklamalar |
+| `20l-sirli-uy` | sirli uy: ochiladigan eshik, to'rt xona, ramkalar, qo'lyozmalar va plastinka |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `21a-yengil-mashinalar` | tayyor 3D modelli yengil mashinalar: tayyor 3D modellarni o'qish, bo'yash va davlat raqamlari |
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
@@ -212,6 +213,16 @@ Belgilarning joyi qo'lda yozilmagan: `22c-belgilar.js` ularni ko'cha grafidan qo
 
 Belgi daraxt yoki ustun ortida qolmaydigan joy tanlanadi, tunda o'zi biroz yorishadi. Bitta surat (atlas) va bo'lakka bitta mesh ishlatilgani uchun chizish chaqiruvi 1–9 taga oshgan.
 
+## Sirli uy
+
+Gurlan ko'chasi yaqinidagi bir qavatli tashlandiq hovli uyi (markazi −521,8; −644,2). Xaritada belgilanmagan. Oldiga borganda F (telefonda sariq tugma) bilan eshigi ochiladi, ichkariga kirsangiz ortingizdan o'zi yopiladi.
+
+- **Zal** → to'g'riga ketgan qorong'i yo'lak, uning chap tomonida **yotoq**; zalning o'ngida **mehmonxona**; yo'lak oxirida chapda chirigan eshik va **plastinkali xona**. Eshiklar va plastinka shu tugma bilan ishlaydi.
+- Xonalar, chiroqlar, ramkalar va yozuvlar ro'yxati `20l-sirli-uy.js` boshidagi `SIRLI` da. Yangi yozuv qo'shish uchun `yozuv` ga bitta qator qo'shiladi: xona, devor, joyi, balandligi, matn, qo'l (1 — ruchka, 2 — bo'yoq), harf bo'yi.
+- Ichkarining yorug'ligi yuklanishda nuqtalarga hisoblab yoziladi, qo'shimcha chiroq yo'q. Eshik yopiq bo'lsa, tashqaridagi shahar chizilmaydi.
+- Plastinkadagi kuy shu o'yin uchun yozilgan va kod bilan yaratiladi. Plastinka g'iloflari ham o'zimizda chizilgan.
+- Devordagi suratlarni o'yin egasi bergan, huquqi suratlar egalariniki: talab bo'lsa `src/rasm/suratlar.webp` dan olib tashlanadi.
+
 ## Ovoz
 
 Brauzer ovozga birinchi bosishdan keyin ruxsat beradi, shuning uchun menyuni bir marta bosguncha o'yin jim turadi. Menyudagi "Ovoz" bandida o'yin ovozi va menyu musiqasi alohida sozlanadi, tanlov saqlanadi. O'yin to'xtab turganda, oyna yashirilganda va O bosilganda ovoz ham to'xtaydi.
@@ -339,6 +350,8 @@ Yengil mashinalarning hammasi tayyor 3D modellardan olingan. Menyudagi «Haqida�
 | Nexia 3 | [Chevrolet Nexia3 Midnight](https://sketchfab.com/3d-models/chevrolet-nexia3-midnight-94522839a89a468f9cf422724ab7270c) | [doniyorgroup](https://sketchfab.com/doniyorgroup) | 22 802 | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | BMW M4 | [2025 BMW M4 Competition](https://sketchfab.com/3d-models/2025-bmw-m4-competition-f8141ecd755547989c9209784b71ad43) | [Ddiaz Design](https://sketchfab.com/ddiaz-design) | 125 819 | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) |
 
+Sirli uydagi plastinka qo'yg'ich: [Tocadiscos 3 - Nirvana](https://sketchfab.com/3d-models/tocadiscos-3-nirvana-1ccf5d821f124e6aab4696f05fa086a6), muallifi [Roberto Domínguez](https://sketchfab.com/vmmaniac), [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). O'zgartirilgan joylari: 6 270 uchburchakka yengillashtirilgan, shisha qopqog'i olingan, plastinka g'iloflari boshqa rasmlarga almashtirilgan.
+
 Malibu faylida muallif `slavanik24250794` deb yozilgan.
 
 Tracker (`src/malumot/tracker.bin`) — "Chevrolet Tracker 2" nomli fayldan. U SketchUp modeli bo'lib, ImageToStl orqali o'girilgan, ichida muallif va litsenziya yozilmagan. Asl sahifasi topilsa, shu jadvalga yozish kerak; muallifi qarshi bo'lsa yoki litsenziyasi ruxsat bermasa, model olib tashlanadi. Asl faylda 1 507 518 uchburchak bor, yarmi takror.
@@ -350,3 +363,5 @@ O'zgartirilgan joylari: uchburchaklari kamaytirilgan (yonginangizda 14–29 ming
 ## Shriftlar
 
 Menyuda [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy) (Astigmatic, Apache License 2.0) shriftining kerakli harflari ishlatilgan. Logotipdagi "Urganch" yozuvi [New Rocker](https://fonts.google.com/specimen/New+Rocker) (Pablo Impallari, Brenda Gallo, Rodrigo Fuenzalida, SIL Open Font License 1.1) harflaridan chizilgan.
+
+Sirli uydagi qo'lyozmalar: [Reenie Beanie](https://fonts.google.com/specimen/Reenie+Beanie) (James Grieshaber, SIL Open Font License 1.1) va [Rock Salt](https://fonts.google.com/specimen/Rock+Salt) (Font Diner, Apache License 2.0).

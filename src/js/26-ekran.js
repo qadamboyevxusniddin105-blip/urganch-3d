@@ -176,10 +176,10 @@ const hud = (() => {
       now += dt; clock -= dt;
       if (clock < 0) { clock = .3; locate(); if (!base.getContext('2d').getImageData(0, 0, 1, 1).data[3]) drawBase(); }   // videokarta to'xtaganda xarita o'chadi
       if (now > placeUntil) place.classList.remove('on');
-      if (now > sayUntil) { const { q, n } = !driving && !touch.on && !player.act && !player.ko ? ride() : {}; hint.style.visibility = q || n ? 'visible' : 'hidden'; if (q) hint.textContent = `F — ${q.spec.name}ga o'tirish`; else if (n) hint.textContent = `F — haydovchini tushirib, ${n.spec.name}ni olish`; }
+      if (now > sayUntil) { const w = !touch.on && sirli.near(), { q, n } = !w && !driving && !touch.on && !player.act && !player.ko ? ride() : {}; hint.style.visibility = q || n || w ? 'visible' : 'hidden'; if (w) hint.textContent = `F — ${w.text[0].toLowerCase()}${w.text.slice(1)}`; else if (q) hint.textContent = `F — ${q.spec.name}ga o'tirish`; else if (n) hint.textContent = `F — haydovchini tushirib, ${n.spec.name}ni olish`; }
       if (Math.ceil(player.hp) !== life) { life = Math.ceil(player.hp); jon.firstElementChild.style.width = `${life}%`; jon.classList.toggle('kam', life < 35); jon.hidden = life >= 100; }
       if (touch.on) {                               // telefonda "F" o'rniga tugma
-        const { q, n } = !driving && !player.act && !player.ko ? ride() : {}, text = player.act ? '' : driving ? 'Tushish' : q ? `${q.spec.name}ga o'tirish` : n ? `${n.spec.name}ni olish` : '', key = text + driving + player.sit;
+        const w = sirli.near(), { q, n } = !w && !driving && !player.act && !player.ko ? ride() : {}, text = w ? w.text : player.act ? '' : driving ? 'Tushish' : q ? `${q.spec.name}ga o'tirish` : n ? `${n.spec.name}ni olish` : '', key = text + driving + player.sit;
         if (key !== rideText) { rideText = key; button.textContent = text; button.hidden = !text; $('sit').textContent = player.sit ? 'Turish' : "O'tirish"; document.body.classList.toggle('drive', driving); }
       }
       speed.style.visibility = driving ? 'visible' : 'hidden';

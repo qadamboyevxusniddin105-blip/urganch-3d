@@ -206,7 +206,7 @@ class Player {
     if (this.ko) mixPose(h, clamp(this.ko.k * 1.6, 0, 1), () => fallPose(h, this.ko.k, this.ko.up));
     this.root.position.copy(this.pos); if (this.tilt) this.root.position.y += .13 * M * Math.abs(Math.sin(this.tilt)); this.root.rotation.set(this.tilt, this.heading, 0);
     if (this.shut) { const u = this.shut; u.t += dt; if (u.t > .5 || this.speed > .6 || this.air) this.shut = null; else this.hand(u.q, u.s, smooth(0, .1, u.t) * (1 - smooth(.26, .5, u.t))); }
-    const hop = Math.max(0, this.pos.y - this.floor) / M; h.blob.visible = Math.abs(this.tilt) < .3; h.blob.position.y = .015 - hop; h.blob.scale.setScalar(1 - Math.min(.5, hop * .3));
+    const hop = Math.max(0, this.pos.y - this.floor) / M; h.blob.visible = Math.abs(this.tilt) < .3 && !sirli.inside; h.blob.position.y = .015 - hop; h.blob.scale.setScalar(1 - Math.min(.5, hop * .3));
   }
 }
 const gripAt = new THREE.Vector3();

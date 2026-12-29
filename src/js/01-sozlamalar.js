@@ -121,7 +121,8 @@ const CITY_CONFIG = {
   // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)
   custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7], [-123.3, -138.3], [42.7, -109.6], [134.2, -14.5], [-674.2, -342.9], [-692.7, -274.4], [-612.2, -485.8],
     [112.9, -279.9], [69, -283.8], [80.1, -330.7], [106.6, -325.1],      // Al-Xorazmiy shohko'chasidagi g'isht rang uylar (20j-prospekt.js)
-    [-280.4, -220.6], [-292.6, -193.3], [-262, -187.7], [-287.7, -130.6]],      // Yog'du ko'chasidagi uylar (20k-yogdu.js)
+    [-280.4, -220.6], [-292.6, -193.3], [-262, -187.7], [-287.7, -130.6],      // Yog'du ko'chasidagi uylar (20k-yogdu.js)
+    [-521.8, -644.2]],      // sirli uy (20l-sirli-uy.js)
   // Yog'du ko'chasining Amir Temur bog'idan kanalgacha bo'lagi: xaritadagi yo'l raqamlari. Har tomonga 3 polosa, chetida trotuar emas, panjarali maysa (20k-yogdu.js)
   yogdu: [386, 409, 587, 588, 410, 384, 385],
 

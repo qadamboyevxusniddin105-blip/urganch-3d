@@ -37,6 +37,7 @@ const vaqt = (() => {
       if (m.envMap && m.envMap !== skyCube.texture && m.reflectivity !== undefined) mats.push({ m, kind: 'aks', base: m.reflectivity });
     });
   }
+  const light = { sun: 0, hemi: 0, exposure: 1, sky: new THREE.Color(), ground: new THREE.Color() };      // tashqaridagi yorug'lik: uy ichi shundan xira tomonga o'tadi
   function apply(quick = false) {
     let i = keys.findIndex(k => k.h > h), b = keys[i < 0 ? 0 : i], a = keys[(i < 0 ? keys.length : i || keys.length) - 1]; const span = (b.h - a.h + 24) % 24 || 24, t = ((h - a.h + 24) % 24) / span; for (let j = 0; j < now.length; j++) now[j] = lerp(a.v[j], b.v[j], t);
     let j = 0; const next = () => now[j++], vec = u => u.value.set(next(), next(), next()), U = sky.material.uniforms;
@@ -47,6 +48,7 @@ const vaqt = (() => {
     hemi.color.setRGB(next(), next(), next()); hemi.groundColor.setRGB(next(), next(), next()); hemi.intensity = next();
     vec(U.haze); const { x, y, z } = U.haze.value; scene.fog.color.setRGB(x, y, z, THREE.SRGBColorSpace); vec(U.uTop); vec(U.uLow); vec(U.uGlow); vec(U.uCloud); U.uDay.value = next();
     NIGHT.uSkyK.value.set(next(), next(), next()); const amb = NIGHT.uAmb.value = next(); renderer.toneMappingExposure = next();
+    light.sun = sun.intensity; light.hemi = hemi.intensity; light.exposure = renderer.toneMappingExposure; light.sky.copy(hemi.color); light.ground.copy(hemi.groundColor);
     const dark = smooth(.36, .16, amb); U.uDisc.value.set(1, lerp(.62, .88, U.uDay.value), lerp(.34, .66, U.uDay.value)); U.uMoon.value.set(moon.x, moon.y, moon.z, dark); stars.visible = dark > .01; stars.material.uniforms.uK.value = dark; stars.material.uniforms.uP.value = renderer.getPixelRatio() * (PHONE ? 1 : 1.25);
     // Chiroqlar shu tartibda, birin-ketin yonadi va o'chadi
     const [on0, on1, off0, off1] = K.lamps; nur.level = h > 12 ? clamp((h - on0) / (on1 - on0), 0, 1) : clamp((off1 - h) / (off1 - off0), 0, 1); NIGHT.uNight.value = smooth(0, .6, nur.level); NIGHT.uLit.value = table(K.windows, h);
@@ -60,7 +62,7 @@ const vaqt = (() => {
   const name = (at = h) => K.names.findLast(n => at >= n[0])?.[1] ?? K.names.at(-1)[1];
   const save = () => { if (fixed === null) try { localStorage.setItem(KEY, (goal ?? h).toFixed(2)); } catch { /* xotira yopiq */ } };
   return {
-    get hour() { return h; }, get text() { return shown; }, get name() { return name(); }, get crowd() { return table(K.crowd, h); }, get dark() { return stars.material.uniforms.uK.value; }, get moving() { return goal !== null; },
+    light, get hour() { return h; }, get text() { return shown; }, get name() { return name(); }, get crowd() { return table(K.crowd, h); }, get dark() { return stars.material.uniforms.uK.value; }, get moving() { return goal !== null; },
     set(v) { h = wrapH(v); goal = null; envAt = -9; apply(); },
     /* Keyingi vaqtga: soat bir-ikki soniyada tez aylanib boradi */
     skip() { if (goal !== null) return; const m = K.moments.find(m => m[0] > h + .2) ?? K.moments[0]; goal = m[0]; hud.say(`${m[1]}, soat ${String(m[0] | 0).padStart(2, '0')}:${String(Math.round(m[0] % 1 * 60)).padStart(2, '0')}`, 2.2); this.from = h; this.way = 0; },
