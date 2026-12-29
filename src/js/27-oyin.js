@@ -191,7 +191,7 @@ async function boot() {
   await step('Binolar qurilmoqda…', buildBlocks);
   await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); buildUrduYangi(); buildDarital(); buildTeatr(); buildOsiyo(); buildProspekt(); buildPanjara(); buildYogdu(); });
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
-  traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic); t1 = buildTrolley();
+  traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic); t1 = buildTrolley(); belgilar = buildBelgilar();
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); nur.ready(); hud.drawBase(); nav.ready(); });
   const { spawn } = CITY_CONFIG, back = resumeSpot();
   car = traffic.mine('BYD', back?.car ? back : spawn.byd); traffic.mine('Damas', spawn.damas); traffic.mine('Tracker', spawn.tracker); traffic.mine('Lixiang', spawn.lixiang); traffic.mine('Cobalt', spawn.taksi, { name: 'Taksi', icon: '#ffcc00' }); player = new Player(spawn.player); player.animate(1, 0); input.yaw = spawn.player.yaw * DEG;
@@ -200,7 +200,7 @@ async function boot() {
   markOpaque(scene); vaqt.ready(); updateCamera(0); updateShadow(); traffic.update(0);
   do { gone.redo = false; await warmUp(k => gameMenu.status(`Grafika tayyorlanmoqda… ${Math.round(k * 100)}%`, .5 + k * .5)); while (gone.now) await new Promise(r => setTimeout(r, 200)); } while (gone.redo);
   gone.loaded = true; gameMenu.ready(back ? 'Davom etish' : undefined);
-  window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, t1, nav, taksi, vaqt, nur, NIGHT, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
+  window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, t1, belgilar, nav, taksi, vaqt, nur, NIGHT, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); }); ovoz.prepare();
 }
 boot().catch(err => {

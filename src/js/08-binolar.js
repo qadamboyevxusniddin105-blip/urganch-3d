@@ -184,6 +184,7 @@ function trunkLook() {
   PRIMS.trunk = stem(low ? 6 : 9, [[.60, 0], [.50, .055], [.42, .45], [.30, 1]]); LOD.trunk = stem(5, [[.53, 0], [.31, 1]]);
 }
 
+const TREES = [];                                  // [x, z, shox radiusi]
 function buildTrees() {
   const jag = (g, k) => { const p = g.attributes.position, r = makeRng(3); const m = new Map();
     for (let i = 0; i < p.count; i++) { const key = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(); if (!m.has(key)) m.set(key, 1 - k / 2 + r() * k); const f = m.get(key); p.setXYZ(i, p.getX(i) * f, p.getY(i) * f, p.getZ(i) * f); }
@@ -209,7 +210,7 @@ function buildTrees() {
       putInstance('trunk', mat4(x, 0, z, .46 * M, h * .62 * M, .46 * M), '#7d6750');
       putInstance('crown', mat4(x, h * .86 * M, z, c * M, c * .86 * M, c * M, 0, yaw), pick(G));
     }
-    if (solid) addCollider(x, z, .5 * M, .5 * M, 0, -.1, 2.4 * M, 'thin');
+    if (solid) addCollider(x, z, .5 * M, .5 * M, 0, -.1, 2.4 * M, 'thin'); TREES.push([x, z, (poplar ? 1.5 : 2.7) * s * M]);
   };
   const parks = list => { for (const g of list) {  // bog'lar
     if (g[0] === 2) continue;

@@ -4,6 +4,7 @@
    va trolleybus simlari. Bo'ylama masofa birlikda (s), ko'ndalang masofa o'rta chiziqdan metrda (o)
    ════════════════════════════════════════════════════════════════════ */
 const YOGDU = {
+  uchlar: [],                                      // to'siqning uchlari: [x, z, qaragan tomoni] — «o'ngdan aylanib o'ting» belgisi uchun
   axis: 5.45, half: 5.1, curb: .35, verge: 3, pole: 11.6, wire: 8.25, reach: 3.35, step: 30,      // qatnov o'qi, yarim eni, hoshiya, maysa, ustun, sim, kronshteyn, ustunlar orasi
   // O'rta chiziq (dunyo o'lchovida): kanal bo'yidan Xalq Banki chorrahasigacha, undan Amir Temur bog'i chorrahasigacha
   mid: [
@@ -90,6 +91,7 @@ function buildYogdu() {
       for (const s of [a === S0 ? S0 : null, b === S1 ? S1 : null]) if (s !== null) for (let i = 1; i < prof.length - 1; i++) for (const k of [0, i, i + 1]) put(at(s, prof[k][0]), prof[k][1], .55 + prof[k][0], prof[k][1]);
       mesh(pos, uv, beton, 420, 'tosiq', false);
     }
+    for (const [s, k] of [[S0 + .4 * M, -1], [S1 - .4 * M, 1]]) { const [x, z, dx, dz] = at(s, 0); Y.uchlar.push([x, z, dx * k, dz * k]); }
     for (let a = S0; a < S1 - .05;) { const b = Math.min(S1, a + 7), [x, z] = at(a, 0), [u, w] = at(b, 0); addCollider((x + u) / 2, (z + w) / 2, Math.hypot(u - x, w - z), .56 * M, -Math.atan2(w - z, u - x), -.1, .5 * M, 'thin'); a = b; }
 
     for (const side of [-1, 1]) {

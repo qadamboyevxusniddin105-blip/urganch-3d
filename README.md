@@ -82,6 +82,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
 | `21e-odamlar` | piyodalarning 9 xil modeli: faylini o'qish, yurish, janjal va mashinada o'tirish shaderi |
 | `21d-trolleybus`, `22b-trolleybus` | T1 trolleybusi: modeli va surati; yo'nalishi, simlari, bekatlari, shtangalari |
+| `22c-belgilar` | yo'l belgilari, ko'k yo'nalish taxtalari va polosa strelkalari |
 | `21c-taksi-bezagi`, `24b-taksi` | taksi yozuvi va tomdagi chiroq; buyurtma, yo'l haqi, reyting va hamyon |
 | `23-navigator`, `24-ovoz` | yo'l topish, tovushlar |
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
@@ -197,6 +198,19 @@ Yashil 12 metrli Yutong trolleybuslari aeroport tomondan Al-Xorazmiy ko'chasi va
 - **Akkumulyator:** tunnelda va shimolda sim yo'q, u yerda shtangalar tushiriladi. O'zingiz haydaganda ham shunday: simdan bir polosadan ortiq uzoqlashsangiz, shtangalar tushadi, sim ostiga qaytsangiz, yana ulanadi.
 
 Yo'nalish tugunlari, bekatlar va trolleybuslar soni `CITY_CONFIG.t1` da. Yo'nalish va mashina turi haqidagi ma'lumot 2026-yil oktabrdagi yangiliklardan olingan, ko'chalar aniq ro'yxati e'lon qilinmagani uchun yo'l xarita bo'yicha tanlangan. Bekatlarning joyi ham taxminiy.
+
+## Yo'l belgilari
+
+Belgilarning joyi qo'lda yozilmagan: `22c-belgilar.js` ularni ko'cha grafidan qoida bilan topadi, shuning uchun yo'l o'zgarsa belgi ham ko'chadi.
+
+- **Piyodalar o'tish joyi** — har zebradan oldin, ikkala yo'nalishda; keng bir tomonlama yo'lda chap chetda ham.
+- **Yo'l bering / STOP** — katta ko'chaga svetoforsiz chiqadigan yon ko'chada. **Asosiy yo'l va 60** — katta chorrahadan keyin, o'rtacha ko'chada 40.
+- **Bolalar va 40** — universitet va institutlar oldida. **Svetofor bor** — katta chorrahadan oldin. **To'xtash taqiqlangan** — bosh ko'chalarda.
+- **Kirish taqiqlangan / bir tomonlama yo'l** — bir tomonlama ko'chaning ikki uchida. **To'siqni o'ngdan aylaning** — Yog'du ko'chasidagi beton to'siq uchlarida. **P** — avtoturargohlarda.
+- **Ko'k taxta** — svetoforli chorraha oldida: har manzilga (`BELGI.manzil`) graf bo'yicha eng qisqa yo'l qaysi tomonga burilishi hisoblanadi.
+- **Strelkalar** — to'xtash chizig'i oldida har polosaga, faqat haqiqatan bor burilishlar chiziladi.
+
+Belgi daraxt yoki ustun ortida qolmaydigan joy tanlanadi, tunda o'zi biroz yorishadi. Bitta surat (atlas) va bo'lakka bitta mesh ishlatilgani uchun chizish chaqiruvi 1–9 taga oshgan.
 
 ## Ovoz
 
