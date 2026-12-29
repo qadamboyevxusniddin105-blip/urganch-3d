@@ -104,7 +104,7 @@ const occupancy = (() => {
 })();
 
 const ROADS = MAP.roads.map((r, i) => ({
-  young: +(i >= OLD.roads) + (i >= MID.roads), cls: r[0], type: CITY_CONFIG.roadClasses[r[0]], oneway: r[1] === 1, w: r[2] / 10, name: MAP.names[r[3]] ?? '', pts: unpack(r, 4),
+  young: +(i >= OLD.roads) + (i >= MID.roads), cls: r[0], type: CITY_CONFIG.yogdu.includes(i) ? { ...CITY_CONFIG.roadClasses[r[0]], sw: 0 } : CITY_CONFIG.roadClasses[r[0]], verge: CITY_CONFIG.yogdu.includes(i), oneway: r[1] === 1, w: r[2] / 10, name: MAP.names[r[3]] ?? '', pts: unpack(r, 4),
 }));
 
 /* Yo'l sifatida chiziladigan va yuriladigan bo'laklar. Yangiariq ko'chasi 4 polosali: ikki uchi yerda, o'rtasi (high) ko'prikda;
@@ -197,7 +197,7 @@ function carpetTexture() {
 function buildRoadNetwork() {
   const T = { asphalt: groundTexture('asphalt'), soil: groundTexture('soil'), grass: groundTexture('grass'), pave: groundTexture('pave'), rail: groundTexture('rail') };
   const soil = new FlatLayer(3.1), park = new FlatLayer(2.6), lawn = new FlatLayer(2.6), pitch = new FlatLayer(2.6);
-  const prom = new FlatLayer(4), walk = new FlatLayer(2.3), path = new FlatLayer(2.3), curb = new FlatLayer(1), road = new FlatLayer(2.2), paint = new FlatLayer(1), rail = new FlatLayer(1);
+  const prom = new FlatLayer(4), walk = new FlatLayer(2.3), path = new FlatLayer(2.3), curb = new FlatLayer(1), road = new FlatLayer(2.2), paint = new FlatLayer(1), rail = new FlatLayer(1), och = [new FlatLayer(2.2), new FlatLayer(2.2)], yoriq = new FlatLayer(1);
 
   soil.quad([-1300, -1250], [-1300, 1100], [1100, 1100], [1100, -1250]);
   for (const g of MAP.greens) [park, lawn, pitch][g[0]].poly(unpack(g, 1));
@@ -234,9 +234,9 @@ function buildRoadNetwork() {
 
     if (t.sw) walk.ribbon(pts, w + 2 * t.sw * M);
     if (t.curb) curb.ribbon(pts, w + 2 * t.curb * M);
-    road.ribbon(pts, w);
+    const top = r.verge ? och[0] : road; top.ribbon(pts, w);
     for (const p of [pts[0], pts.at(-1)]) { road.disc(p, w / 2); if (t.sw) walk.disc(p, w / 2 + t.sw * M); if (t.curb) curb.disc(p, w / 2 + t.curb * M); }
-    if (!r.of) occupancy.line(pts, w + 2 * (t.sw + 0.6) * M);
+    if (!r.of) occupancy.line(pts, w + 2 * ((r.verge ? 3.4 : t.sw) + 0.6) * M);
 
     if (!t.line) continue;
     // Bo'laklar chizig'i: [siljish, uzuq?]
@@ -257,7 +257,7 @@ function buildRoadNetwork() {
       }
     }
   }
-  occupancy.young = 0;
+  occupancy.young = 0; layYogdu({ road: och, crack: yoriq, lawn });
   for (const J of SIGNALS) for (const { r, at, mid } of J.zebras) {      // zebra: 3 m kenglikda, ko'cha bo'ylab
     const { x, z, dx, dz } = at(mid), P = (o, f) => [x - dz * o * M + dx * f, z + dx * o * M + dz * f], n = Math.floor((r.w - .7) / 1.05), o0 = -(n * 1.05 - .55) / 2;
     for (let i = 0; i < n; i++) { const a = o0 + i * 1.05, b = a + .5; paint.quad(P(a, .55), P(b, .55), P(b, -.55), P(a, -.55)); }
@@ -341,7 +341,7 @@ function buildRoadNetwork() {
   // Osiyo xalqaro universiteti: old sahn va maysalar, orqa hovli; gaz shoxobchasi maydoni
   { const N = (a, b, c, d) => front('osiyo', [[a, c], [b, c], [b, d], [a, d]]), beds = [N(12.5, 29.6, 6.2, 9.4), N(-29.6, -17, 6.2, 9.4)]; plaza.poly(N(-30.6, 30.6, -.4, 10.4), beds); for (const b of beds) lawn.poly(b); tosh.poly(N(-30.6, 30.6, -25, -15)); road.poly([[-348.6, 552.6], [-335.4, 551.2], [-334.2, 560.2], [-347.6, 562.4]]); }
   // Al-Xorazmiy shohko'chasidagi g'isht rang uylar oldi
-  for (const g of PROSPEKT.yolka) plaza.poly(g); for (const g of PROSPEKT.maysa) lawn.poly(g);
+  sahnYogdu({ plaza, tosh, paint }); for (const g of PROSPEKT.yolka) plaza.poly(g); for (const g of PROSPEKT.maysa) lawn.poly(g);
   // IT Park oldi; Manguberdi bog'i: favvora maydoni, xiyobon, haykal atrofi
   plaza.poly(front('itpark', [[-28.7, -1], [28.5, -1], [47, -25], [59, -20], [4.3, 45.9], [-61, -19.5], [-49.3, -22]]));
   for (const q of [[[-31.5, 1.2], [-51, -18.6], [-59.5, -20], [-22, 17.6], [-16.8, 22.6], [-15.2, 20.4], [-22, 12]], [[31, 2], [48.6, -21.2], [57.6, -18], [27, 18.6], [20.6, 25], [19.6, 22.6], [20.4, 14.4], [24, 9]]]) lawn.poly(front('itpark', q));
@@ -380,8 +380,9 @@ function buildRoadNetwork() {
   prom.addTo(-12.5, '#9b9990', T.asphalt);
   curb.addTo(-12, '#e9e6dc', null, 330);
   road.addTo(-11, '#5d6064', T.asphalt);
+  yoriq.addTo(-10.6, '#3a3a3a', null, 260); och[1].addTo(-10.8, '#a0a3a6', T.asphalt); och[0].addTo(-10.9, '#8e9194', T.asphalt);
   paint.addTo(-10, '#f3f1e8', null, 330);
-  for (const [l, k] of [[yard, 2], [plaza, 3], [park, 2], [lawn, 1], [pitch, 3], [rail, 3], [walk, 3], [path, 3], [gisht, 3], [tosh, 3], [terra, 3], [gilam, 3], [beds, 1], [gravel, 3], [prom, 3], [curb, 3], [road, 3]]) meadow.paint(l, k);
+  for (const [l, k] of [[yard, 2], [plaza, 3], [park, 2], [lawn, 1], [pitch, 3], [rail, 3], [walk, 3], [path, 3], [gisht, 3], [tosh, 3], [terra, 3], [gilam, 3], [beds, 1], [gravel, 3], [prom, 3], [curb, 3], [road, 3], [och[0], 3]]) meadow.paint(l, k);
   return T;
 }
 

@@ -63,7 +63,7 @@ function footGraph({ links, nodes, arcs, clusters, track, shifted, onTrack, band
     return m > n * .5;
   }
   for (const l of links) {
-    l.feet = []; if (l.deep || l.cls === 8 || inner.has(l)) continue;
+    l.feet = []; if (l.deep || l.verge || l.cls === 8 || inner.has(l)) continue;      // verge — chetida trotuar o'rniga panjarali maysa
     const add = (t, wid, isle = false) => {
       let tight = false; if (!l.high) along(t, 1, (x, z, dx, dz) => { for (const s of [wid, -wid]) over(x - dz * s * M, z + dx * s * M, o => { tight ||= o.cls <= BIG; }); }); if (tight) wid = Math.min(wid, .25);      // yo'l chetiga taqalgan yo'lakda qator bo'lib yuriladi
       const e = { link: l, cls: l.cls, wid, isle, t: [t, null], ends: [null, null] }; if (!isle) l.feet.push(e); edges.push(e);

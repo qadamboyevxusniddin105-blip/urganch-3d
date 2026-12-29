@@ -59,7 +59,7 @@ const nur = (() => {
     level: 0, rt, get count() { return [still.a.length / 4, dots.p.length / 3, nq, np]; }, add,
     /* putInstance orqali qo'yilgan chiroqli jismlar o'zi ro'yxatga tushadi */
     lamp(prim, mat, m) {
-      const o = K.heads[prim]; if (!o || prim === 'ball' && mat !== 'glow') return; const baked = prim === 'lamp' || prim === 'kopchiroq' ? M : 1;
+      const o = K.heads[prim]; if (!o || prim === 'ball' && mat !== 'glow') return; const baked = prim === 'lamp' || prim === 'yustun' || prim === 'kopchiroq' ? M : 1;
       v.set(...o.at).multiplyScalar(baked).applyMatrix4(m); add(v.x, v.y, v.z, o);
     },
     ready() {

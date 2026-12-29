@@ -120,7 +120,10 @@ const CITY_CONFIG = {
 
   // Bu izlarda oddiy bino o'rniga alohida model turadi (l.js)
   custom: [[-199.1, -400.7], [-242.7, -372.9], [-232.1, 188.6], [-236.7, 208.7], [-173.5, -444.7], [-123.3, -138.3], [42.7, -109.6], [134.2, -14.5], [-674.2, -342.9], [-692.7, -274.4], [-612.2, -485.8],
-    [112.9, -279.9], [69, -283.8], [80.1, -330.7], [106.6, -325.1]],      // Al-Xorazmiy shohko'chasidagi g'isht rang uylar (20j-prospekt.js)
+    [112.9, -279.9], [69, -283.8], [80.1, -330.7], [106.6, -325.1],      // Al-Xorazmiy shohko'chasidagi g'isht rang uylar (20j-prospekt.js)
+    [-280.4, -220.6], [-292.6, -193.3], [-262, -187.7], [-287.7, -130.6]],      // Yog'du ko'chasidagi uylar (20k-yogdu.js)
+  // Yog'du ko'chasining Amir Temur bog'idan kanalgacha bo'lagi: xaritadagi yo'l raqamlari. Har tomonga 3 polosa, chetida trotuar emas, panjarali maysa (20k-yogdu.js)
+  yogdu: [386, 409, 587, 588, 410, 384, 385],
 
   // Navigator: yo'l sinflari narxi (kichigi afzal), burilishlar jarimasi (birlikda), edge — maydon chetidan masofa, yo'ldan chiqish chegarasi
   // [mashina, piyoda], o'rtacha tezlik m/s [mashina, piyoda]
@@ -168,7 +171,7 @@ const CITY_CONFIG = {
     ],
     /* Yonadigan jismlar: at — chiroq boshi (metr, jismning o'zidan), r — yerdagi nur radiusi, k — kuchi, halo — ko'zga ko'rinadigan shu'la kengligi */
     heads: {
-      lamp: { at: [-2, 8.4, 0], r: 20, k: 1.35, halo: 2.7 }, kopchiroq: { at: [-2.72, 10.4, 0], r: 20, k: 1.35, halo: 2.7 }, sohil: { at: [0, 8.9, 2.6], r: 15, k: 1.1, halo: 2.4 },
+      lamp: { at: [-2, 8.4, 0], r: 20, k: 1.35, halo: 2.7 }, kopchiroq: { at: [-2.72, 10.4, 0], r: 20, k: 1.35, halo: 2.7 }, sohil: { at: [0, 8.9, 2.6], r: 15, k: 1.1, halo: 2.4 }, yustun: { at: [-2, 9.8, 0], r: 21, k: 1.35, halo: 2.7 },
       globe: { at: [0, 3.7, 0], r: 10, k: .9, halo: 2.6 }, uchgul: { at: [0, 3.9, 0], r: 10, k: .9, halo: 2.6 }, shar: { at: [0, 1.2, 0], r: 6, k: .7, halo: 1.3 }, sharcha: { at: [0, .94, 0], r: 5, k: .6, halo: 1.0 }, ball: { at: [0, 0, 0], r: 8, k: .8, halo: 1.6 },
     },
     warm: '#ffb868', head: '#fff2dc', rear: '#ff2a18',

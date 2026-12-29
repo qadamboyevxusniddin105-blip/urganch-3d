@@ -76,6 +76,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20h-teatr` | Ogahiy nomidagi Xorazm musiqali drama teatri va oldidagi bog' |
 | `20i-osiyo` | Osiyo xalqaro universiteti va yonidagi gaz yonilg'i shoxobchasi |
 | `20j-prospekt` | Al-Xorazmiy shohko'chasidagi g'isht rang uylar |
+| `20k-yogdu` | Yog'du ko'chasi: beton to'siq, maysa va panjara, oq ustunlar, simlar, uylar va reklamalar |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `21a-yengil-mashinalar` | tayyor 3D modelli yengil mashinalar: tayyor 3D modellarni o'qish, bo'yash va davlat raqamlari |
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
@@ -265,6 +266,14 @@ Yangiariq ko'chasidagi besh qavatli bino bitta surat va xaritada belgilangan joy
 ### Al-Xorazmiy shohko'chasidagi uylar
 
 Pahlavon Mahmud chorrahasidan shimolda ko'chaning ikki tomonidagi to'rtta besh qavatli uy bitta surat va xaritada belgilangan joy bo'yicha qurilgan. Chorraha tomoni oq-sariq, ko'cha tomoni g'isht rang; turtib chiqqan ustunlarda ko'kish koshin hoshiyali baland ravoqli oynalar, tepada naqshli karniz, pastda qizil do'kon qavati va soyabonlar bor. Uylarning izi xaritadan olingan, qolgan o'lchamlari suratga qarab taxminan. Orqa tomoni suratda ko'rinmaydi, do'kon nomlari esa shartli. Kontur, yo'lka, maysa va daraxt qatorlari `20j-prospekt` dagi `PROSPEKT` da.
+
+### Yog'du ko'chasi
+
+Amir Temur bog'i chorrahasidan kanal bo'yigacha bo'lgan bo'lak ko'chadan olingan surat bo'yicha: har tomonga uch polosa, yorilgan och kulrang asfalt, o'rtada past beton to'siq, chetda ko'chatli maysa va temir panjara, oq ustunlarda qo'sh chiroq va trolleybus simlari. T1 bu ko'chadan o'tmaydi, simlar faqat ko'rinish uchun.
+
+Suratdagidek uch polosa sig'ishi uchun `xarita.json` dagi ikki qatnov o'qi o'rta chiziqdan 5,45 metrga qo'yilgan (xaritada oraliq 9,6 dan 13,5 metrgacha edi), eni 8,6 o'rniga 10,2 metr. Shu yo'llarning raqamlari `01-sozlamalar` dagi `yogdu` da, qolgan o'lchamlar `20k-yogdu` dagi `YOGDU` da. To'siq va panjara zebra, chorraha va yon ko'chalar oldida o'zi ochiladi.
+
+Ko'cha bo'yidagi to'rtta to'rt qavatli uyning izi xaritadan, fasadi suratdagi uyga o'xshatib qurilgan. Do'kon nomlari va yon devordagi reklamalar o'ylab topilgan.
 
 ### Piyoda yo'laklari
 

@@ -28,7 +28,7 @@ function buildTraffic() {
       if (j < pts.length - 1 && count(pts[j]) < 2) continue;
       const p = pts.slice(i, j + 1); i = j; let len = 0; for (let k = 1; k < p.length; k++) len += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]);
       if (len < .05) continue;
-      const l = { a: node(p[0]), b: node(p.at(-1)), pts: p, cls: r.cls, w: r.w, sw: r.type.sw ?? 0, oneway: r.oneway, len, car: r.cls < 6, deep: r.deep, high: r.high, lanes: r.lanes, name: r.name ?? '', tracks: {} };
+      const l = { a: node(p[0]), b: node(p.at(-1)), pts: p, cls: r.cls, w: r.w, sw: r.type.sw ?? 0, oneway: r.oneway, len, car: r.cls < 6, deep: r.deep, high: r.high, lanes: r.lanes, verge: r.verge, name: r.name ?? '', tracks: {} };
       links.push(l); l.a.ends.push([l, 1]); l.b.ends.push([l, -1]); if (l.car) { l.a.cars++; l.b.cars++; }
     }
     for (const n of nodes) for (const [l] of n.ends) if (l.car) { if (n.cars > 2) n.rad = Math.max(n.rad, l.w / 2 * M + .45); if (n.ends.length > 2) n.prad = Math.max(n.prad, (l.w / 2 + l.sw * .5) * M); }
@@ -145,7 +145,7 @@ function buildTraffic() {
   const led = instanced(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, poles.filter(p => p.arm).length * 14));
   let gantryMat; const steel = '#8298a4', dark = '#17191c', white = '#d9dee0', low = quality.tex < 1, Q = 1.22, V = low ? 6 : 10;                       // Q — chiroq va sanagich kattaligi, V — soyabon qirralari
   // Avtoturargohda turgan mashinalar: NPC modelining qimirlamaydigan nusxalari, har modelga ikki chizish
-  for (const { at, cars: list } of T.parked) { const l = CITY_CONFIG.landmarks.find(q => q.id === at), st = new Site(l.x, l.z, l.rot);
+  for (const { at, cars: list } of T.parked) { const l = at.x ? at : CITY_CONFIG.landmarks.find(q => q.id === at), st = new Site(l.x, l.z, l.rot);
     for (const k of kinds) { const own = list.filter(q => q[3] === k.name); if (!own.length) continue; const bare = geo => { const g = new THREE.BufferGeometry(); for (const n in geo.attributes) if (n !== 'iB') g.setAttribute(n, geo.attributes[n]); g.setIndex(geo.index); return g; };
       const g = bare(low ? k.lite : k.geo), body = new THREE.InstancedMesh(g, paint, own.length), pane = new THREE.InstancedMesh(bare(k.glass), big.glass, own.length), tint = new THREE.Color(); g.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(own.length * 3), 3));      // turgan mashina: chiroqlari o'chiq
       own.forEach(([x, z, turn, , c], i) => { const [a, b] = st.world(x, z), rot = st.rot + turn * DEG, m = mat4(a, 0, b, M, M, M, 0, rot); body.setMatrixAt(i, m); pane.setMatrixAt(i, m); body.setColorAt(i, tint.fromArray(k.colors[c % k.colors.length])); addCollider(a, b, k.W * M, k.L * M, rot, -.1, k.H * M, 'thin'); });

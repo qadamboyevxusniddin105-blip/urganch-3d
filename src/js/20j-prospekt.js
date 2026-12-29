@@ -35,6 +35,14 @@ const PROSPEKT = {
       minora: [[103.75, -317.2], [103.85, -313.7], [107.3, -313.8], [107.2, -317.3]] },
   ],
 };
+/* Xaritadagi iz bo'yicha devor yig'uvchi. line — p dan q gacha qirra (tashqaridan qaraganda chapdan o'ngga): t — bo'ylab, o — tashqariga, y — balandlik (metrda) */
+function edgeKit(kit, X, Z) {
+  const { pan, flat } = kit, loc = p => [(p[0] - X) / M, (p[1] - Z) / M];
+  const line = (p, q) => { const [a, b] = [loc(p), loc(q)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]]; return { L, d, n, at: (t, o, y) => [a[0] + d[0] * t + n[0] * o, y, a[1] + d[1] * t + n[1] * o] }; };
+  const wall = (e, c, t0, t1, o, y0, y1, ou = 0, ov = 0) => t1 - t0 > .02 && pan(c, e.at(t0, o, y0), [e.d[0], 0, e.d[1]], [0, 1, 0], t1 - t0, y1 - y0, ou, ov);
+  const slab = (e, c, t0, t1, o0, o1, y0, y1, side = c) => { flat(c, e.at(t0, o1, y1), e.at(t1, o1, y1), e.at(t1, o0, y1), e.at(t0, o0, y1)); flat(side, e.at(t0, o0, y0), e.at(t1, o0, y0), e.at(t1, o1, y0), e.at(t0, o1, y0)); flat(side, e.at(t0, o0, y0), e.at(t0, o1, y0), e.at(t0, o1, y1), e.at(t0, o0, y1)); flat(side, e.at(t1, o1, y0), e.at(t1, o0, y0), e.at(t1, o0, y1), e.at(t1, o1, y1)); };
+  return { pan, flat, loc, line, wall, slab };
+}
 function buildProspekt() {
   const low = quality.tex < 1, r0 = makeRng(163), any = l => l[r0() * l.length | 0];
   const G0 = 3.9, FH = 3.3, TOP = 17.1, AT = 17.9, TT = 19, CH = .95;      // pastki qavat, qavat, devor tepasi, ustun, minora, karniz bo'yi
@@ -84,11 +92,7 @@ function buildProspekt() {
   const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, color: new THREE.Color(1.14, 1.14, 1.14), emissiveMap: lit, emissive: '#ffffff', emissiveIntensity: 0, userData: { tun: 'deraza' } });
 
   for (const { edges, minora } of PROSPEKT.uylar) {
-    const xs = edges.flatMap(e => [e[0][0], e[1][0]]), zs = edges.flatMap(e => [e[0][1], e[1][1]]), X = (Math.min(...xs) + Math.max(...xs)) / 2, Z = (Math.min(...zs) + Math.max(...zs)) / 2, s = new Site(X, Z, 0), S = new Sheet(), { pan, flat } = wallKit(s, S, cell), loc = p => [(p[0] - X) / M, (p[1] - Z) / M];
-    /* Qirra: t — bo'ylab, o — tashqariga, y — balandlik */
-    const line = (p, q) => { const [a, b] = [loc(p), loc(q)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]]; return { L, d, n, at: (t, o, y) => [a[0] + d[0] * t + n[0] * o, y, a[1] + d[1] * t + n[1] * o] }; };
-    const wall = (e, c, t0, t1, o, y0, y1, ou = 0, ov = 0) => t1 - t0 > .02 && pan(c, e.at(t0, o, y0), [e.d[0], 0, e.d[1]], [0, 1, 0], t1 - t0, y1 - y0, ou, ov);
-    const slab = (e, c, t0, t1, o0, o1, y0, y1, side = c) => { flat(c, e.at(t0, o1, y1), e.at(t1, o1, y1), e.at(t1, o0, y1), e.at(t0, o0, y1)); flat(side, e.at(t0, o0, y0), e.at(t1, o0, y0), e.at(t1, o1, y0), e.at(t0, o1, y0)); flat(side, e.at(t0, o0, y0), e.at(t0, o1, y0), e.at(t0, o1, y1), e.at(t0, o0, y1)); flat(side, e.at(t1, o1, y0), e.at(t1, o0, y0), e.at(t1, o0, y1), e.at(t1, o1, y1)); };
+    const xs = edges.flatMap(e => [e[0][0], e[1][0]]), zs = edges.flatMap(e => [e[0][1], e[1][1]]), X = (Math.min(...xs) + Math.max(...xs)) / 2, Z = (Math.min(...zs) + Math.max(...zs)) / 2, s = new Site(X, Z, 0), S = new Sheet(), { pan, flat, loc, line, wall, slab } = edgeKit(wallKit(s, S, cell), X, Z);
     const karniz = (e, t0, t1, o, y) => { wall(e, 'C', t0, t1, o, y, y + CH); slab(e, '#efe6cf', t0, t1, -.34, o, y, y + CH, '#d8c9a4'); flat('#d9ceb4', e.at(t1, -.34, y - .7), e.at(t0, -.34, y - .7), e.at(t0, -.34, y + CH), e.at(t1, -.34, y + CH)); };
     const plain = { oq: 'P', gisht: 'Q', ravoq: 'Q', orqa: 'P' };
     let v = 0;

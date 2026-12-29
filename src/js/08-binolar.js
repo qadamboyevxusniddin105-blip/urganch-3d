@@ -254,7 +254,7 @@ function buildLamps() {
   // Ko'cha chirog'i Г svetofor oldini to'smasin
   const blocks = (x, z) => SIGNALS.some(J => Math.hypot(x - J.x, z - J.z) < J.r + 20 && J.arms.some(({ r, at, in0 }) => { const q = at(in0 - .6), f = (x - q.x) * q.dx + (z - q.z) * q.dz, o = (z - q.z) * q.dx - (x - q.x) * q.dz; return f > -6.5 && f < 1.6 && o > 0 && o < (r.w / 2 + 4) * M; }));
   for (const r of LANES) {
-    if (r.cls > 2 || r.high) continue;
+    if (r.cls > 2 || r.high || r.verge) continue;      // Yog'du ko'chasining o'z ustunlari bor
     const off = (r.w / 2 + .8) * M; let next = 8 * M, side = 1;
     for (let i = 0, run = 0; i < r.pts.length - 1; i++) {
       const [a, b] = [r.pts[i], r.pts[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
