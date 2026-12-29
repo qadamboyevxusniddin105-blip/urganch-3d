@@ -156,9 +156,17 @@ const ovoz = (() => {
   /* Sirli uy: tayyor to'lqinni saqlash, bir marta chalish va joyiga qarab uzluksiz chalish */
   const held = {}, alive = () => C && C.state === 'running' && !broken, keepWave = (name, x, rate) => { try { B[name] = { buf: buffer(x, rate) }; } catch (e) { fail(e); } };
   function at(name, x, z, vol = 1, rate = 1) { if (!alive() || !B[name]) return; const o = ear(x, z, player.pos.y); play(name, { vol: vol * near(o.m, 9), rate, pan: o.pan }); }
-  function hold(name, vol, x, z, dull = 9000) {
-    if (!alive() || !B[name]) return; let q = held[name]; if (vol < .003) { if (q) { q.stop(.4); delete held[name]; } return; }
-    if (!q) { const p = panner(G.dunyo), f = low(dull, p); q = held[name] = Object.assign(loop(name, f), { p, f }); } q.set(vol, 0, .2); to(q.f.frequency, dull, .2); if (q.p.pan) to(q.p.pan, clamp(ear(x, z, player.pos.y).pan, -1, 1), .15);
+  /* O'yinchining o'z qo'shig'i: fayl faqat shu qurilmada (IndexedDB) turadi, plastinkada bizning kuy o'rniga chalinadi */
+  const tape = { el: null, name: '', at: 0 }, shelf = (kind, v) => new Promise((ok, no) => { const r = indexedDB.open('urganch', 1); r.onupgradeneeded = () => r.result.createObjectStore('fayl'); r.onerror = () => no(r.error); r.onsuccess = () => { const s = r.result.transaction('fayl', kind).objectStore('fayl'), q = kind === 'readonly' ? s.get('plastinka') : v ? s.put(v, 'plastinka') : s.delete('plastinka'); q.onsuccess = () => { ok(q.result); r.result.close(); }; q.onerror = () => no(q.error); }; });
+  function setTape(file) {
+    if (held.plastinka) { held.plastinka.stop(.1); delete held.plastinka; } if (tape.el) { tape.el.pause(); URL.revokeObjectURL(tape.el.src); } tape.el = null; tape.src = null; tape.name = file?.name ?? '';
+    if (file) { const el = tape.el = new Audio(URL.createObjectURL(file)); el.loop = true; el.preservesPitch = false; el.ontimeupdate = () => { if (performance.now() - tape.at > 900) el.pause(); }; el.onerror = () => { if (tape.el === el) { setTape(null); shelf('readwrite', null).catch(() => {}); $('qoshiq').textContent = "Bu fayl ochilmadi, boshqasini tanlang"; } }; }
+    const b = $('qoshiq'); b.textContent = file ? tape.name : "O'z qo'shig'imni qo'yish"; $('qoshiq-yoq').hidden = !file;
+  }
+  const spin = (el, out) => { tape.src ??= C.createMediaElementSource(el); const g = gain(0, out); tape.src.connect(g); return { set(v, rate) { tape.at = performance.now(); to(g.gain, v * .8, .2); if (rate) el.playbackRate = clamp(rate, .5, 1.5); if (el.paused) el.play().catch(() => {}); }, stop(t = .3) { to(g.gain, 0, t / 3); const s = tape.src; setTimeout(() => { s.disconnect(g); g.disconnect(); if (!held.plastinka) el.pause(); }, t * 1000); } }; };
+  function hold(name, vol, x, z, dull = 9000, rate = 0) {
+    const own = name === 'plastinka' && tape.el; if (!alive() || !own && !B[name]) return; let q = held[name]; if (vol < .003) { if (q) { q.stop(.4); delete held[name]; } return; }
+    if (!q) { const p = panner(G.dunyo), f = low(dull, p); q = held[name] = Object.assign(own ? spin(own, f) : loop(name, f), { p, f }); } q.set(vol, rate, .2); to(q.f.frequency, dull, .2); if (q.p.pan) to(q.p.pan, clamp(ear(x, z, player.pos.y).pan, -1, 1), .15);
   }
 
   /* Mushtlashish tovushlari */
@@ -261,6 +269,8 @@ const ovoz = (() => {
   function mute(v = !set.yoq) { set.yoq = v; keep(); show(); try { if (!v && !C) wire(); settle(); apply(); } catch (e) { fail(e); } return v; }
   for (const k of ['oyin', 'musiqa']) { const r = $(`ovoz-${k}`); r.addEventListener('input', () => { set[k] = r.value / 100; if (set.yoq) mute(false); keep(); show(); apply(); }); r.addEventListener('change', () => { if (k === 'oyin') ui('ha', .6); }); }
   $('jim').addEventListener('click', () => { if (!mute()) setTimeout(() => ui('ha', .6), 120); }); show();
-  return { prepare, scene, update, fight, at, hold, keep: keepWave, ui, mute, settle, set, B, G, get ctx() { return C; }, get mode() { return mode; }, get motor() { return E; }, get voices() { return voices; }, get bed() { return bed; }, get live() { return live; }, get broken() { return broken; } };
+  $('qoshiq').addEventListener('click', () => $('qoshiq-fayl').click()); $('qoshiq-fayl').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) { setTape(f); shelf('readwrite', f).catch(() => {}); } });
+  $('qoshiq-yoq').addEventListener('click', () => { setTape(null); shelf('readwrite', null).catch(() => {}); }); try { shelf('readonly').then(f => { if (f && !tape.el) setTape(f); }).catch(() => {}); } catch { /* xotira yopiq: qo'shiq shu safargagina qoladi */ }
+  return { prepare, scene, update, fight, at, hold, tape, setTape, keep: keepWave, ui, mute, settle, set, B, G, get ctx() { return C; }, get mode() { return mode; }, get motor() { return E; }, get voices() { return voices; }, get bed() { return bed; }, get live() { return live; }, get broken() { return broken; } };
 })();
 

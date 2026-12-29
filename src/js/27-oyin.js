@@ -124,7 +124,7 @@ function frame(ms) {
   for (const f of animated) f(waterTime.value, dt);
   if (playing) { if (!driving || player.act) player.update(dt); for (const q of cars) q.update(dt, driving && q === car && !player.act); if (driving && !player.act) player.ride(dt, car); }
   else player.animate(dt, 0);
-  if (playing) { vaqt.update(dt); sirli.update(dt); } updateCamera(dt); traffic.update(dt);
+  if (playing) { vaqt.update(dt); sirli.update(dt); arvoh.update(dt); } updateCamera(dt); traffic.update(dt);
   updateShadow(); foliage.update(rig.target); meadow.update(playing);
   sky.position.copy(camera.position);
   const FRESH = guard.level ? 3 : 12; let fresh = FRESH;                                 // yangi bo'laklar videokartaga birdan emas, kadrma-kadr yuklanadi
@@ -189,7 +189,7 @@ async function boot() {
   const tex = await step("Ko'chalar yotqizilmoqda…", buildRoadNetwork);
   await step('Shovot kanali toʻldirilmoqda…'.replace('ʻ', "'"), () => buildGroundMask([...buildWater(), ...buildTunnel(tex), ...buildOverpass(tex)]));
   await step('Binolar qurilmoqda…', buildBlocks);
-  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); buildUrduYangi(); buildDarital(); buildTeatr(); buildOsiyo(); buildProspekt(); buildPanjara(); buildYogdu(); sirli.build(); });
+  await step("Yodgorliklar o'rnatilmoqda…", () => { buildLandmarks(); buildDowntown(); buildSquare(); buildCanal(); buildYop(); buildVokzal(); buildXorazmiy(); buildTibbiyot(); buildMahalla(); buildUrdu(); buildUrduYangi(); buildDarital(); buildTeatr(); buildOsiyo(); buildProspekt(); buildPanjara(); buildYogdu(); sirli.build(); arvoh.build(); });
   await step('Daraxtlar ekilmoqda…', () => { buildLamps(); buildOutskirts(); buildTrees(); occupancy.close(); });
   traffic = await step("Mashina va odamlar ko'chaga chiqmoqda…", buildTraffic); t1 = buildTrolley(); belgilar = buildBelgilar();
   await step('Oxirgi tayyorgarlik…', () => { flushFootprints(); flushBatches(); foliage.ready(); meadow.ready(); nur.ready(); hud.drawBase(); nav.ready(); });
@@ -200,7 +200,7 @@ async function boot() {
   markOpaque(scene); vaqt.ready(); updateCamera(0); updateShadow(); traffic.update(0);
   do { gone.redo = false; await warmUp(k => gameMenu.status(`Grafika tayyorlanmoqda… ${Math.round(k * 100)}%`, .5 + k * .5)); while (gone.now) await new Promise(r => setTimeout(r, 200)); } while (gone.redo);
   gone.loaded = true; gameMenu.ready(back ? 'Davom etish' : undefined);
-  window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, t1, belgilar, sirli, nav, taksi, vaqt, nur, NIGHT, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
+  window.URGANCH = { CITY_CONFIG, YOP, VOKZAL, XOR, OTP, THREE, scene, renderer, camera, input, keys, touch, player, cars, traffic, t1, belgilar, sirli, arvoh, nav, taksi, vaqt, nur, NIGHT, hud, rig, ovoz, menu: gameMenu, res, gone, setTier, cullables, gpu, get tier() { return tier; }, get car() { return car; }, get driving() { return driving; } };
   requestAnimationFrame(t => { last = t; frame(t); }); ovoz.prepare();
 }
 boot().catch(err => {

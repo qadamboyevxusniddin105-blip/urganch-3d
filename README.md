@@ -78,6 +78,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `20j-prospekt` | Al-Xorazmiy shohko'chasidagi g'isht rang uylar |
 | `20k-yogdu` | Yog'du ko'chasi: beton to'siq, maysa va panjara, oq ustunlar, simlar, uylar va reklamalar |
 | `20l-sirli-uy` | sirli uy: ochiladigan eshik, to'rt xona, ramkalar, qo'lyozmalar va plastinka |
+| `20m-arvoh` | sirli uydagi arvoh: paydo bo'lishi, yo'qolishi va qo'rqinchli ovozlar |
 | `21-npc-modellari`, `22-odamlar-va-oqim` | ko'chadagi mashina va odamlarning modeli; harakati, janjali, mashina olish |
 | `21a-yengil-mashinalar` | tayyor 3D modelli yengil mashinalar: tayyor 3D modellarni o'qish, bo'yash va davlat raqamlari |
 | `21b-piyoda-yollari` | trotuarlar grafi: odam qayerda yuradi va ko'chani qayerdan kesib o'tadi |
@@ -220,6 +221,8 @@ Gurlan ko'chasi yaqinidagi bir qavatli tashlandiq hovli uyi (markazi −521,8; �
 - **Zal** → to'g'riga ketgan qorong'i yo'lak, uning chap tomonida **yotoq**; zalning o'ngida **mehmonxona**; yo'lak oxirida chapda chirigan eshik va **plastinkali xona**. Eshiklar va plastinka shu tugma bilan ishlaydi.
 - Xonalar, chiroqlar, ramkalar va yozuvlar ro'yxati `20l-sirli-uy.js` boshidagi `SIRLI` da. Yangi yozuv qo'shish uchun `yozuv` ga bitta qator qo'shiladi: xona, devor, joyi, balandligi, matn, qo'l (1 — ruchka, 2 — bo'yoq), harf bo'yi.
 - Ichkarining yorug'ligi yuklanishda nuqtalarga hisoblab yoziladi, qo'shimcha chiroq yo'q. Eshik yopiq bo'lsa, tashqaridagi shahar chizilmaydi.
+- **Arvoh** birdan chiqmaydi: xonaga kirganda avval ovozi (shivir, nafas, taqillash) eshitiladi, bir necha soniyadan keyin 5–6 soniyada asta-sekin ko'rinadi. Tanasi shaffof, goh yo'qolib, goh yaqinroqda chiqadi, ba'zan orqangizda turadi. Yaqin borilsa yoki orqada turganiga qaralsa, yo'qoladi. Vaqtlari va joylari `20m-arvoh.js` boshidagi `ARVOH` da. Tizimda «harakatni kamaytirish» yoqilgan bo'lsa, pirpirash va silkinish bo'lmaydi.
+- **O'z qo'shig'i:** Menyu → Ovoz → «Uydagi plastinka» da o'yinchi o'z faylini tanlasa, plastinkada shu chalinadi. Fayl faqat uning qurilmasida (IndexedDB) turadi.
 - Plastinkadagi kuy shu o'yin uchun yozilgan va kod bilan yaratiladi. Plastinka g'iloflari ham o'zimizda chizilgan.
 - Devordagi suratlarni o'yin egasi bergan, huquqi suratlar egalariniki: talab bo'lsa `src/rasm/suratlar.webp` dan olib tashlanadi.
 
@@ -351,6 +354,8 @@ Yengil mashinalarning hammasi tayyor 3D modellardan olingan. Menyudagi «Haqida�
 | BMW M4 | [2025 BMW M4 Competition](https://sketchfab.com/3d-models/2025-bmw-m4-competition-f8141ecd755547989c9209784b71ad43) | [Ddiaz Design](https://sketchfab.com/ddiaz-design) | 125 819 | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) |
 
 Sirli uydagi plastinka qo'yg'ich: [Tocadiscos 3 - Nirvana](https://sketchfab.com/3d-models/tocadiscos-3-nirvana-1ccf5d821f124e6aab4696f05fa086a6), muallifi [Roberto Domínguez](https://sketchfab.com/vmmaniac), [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). O'zgartirilgan joylari: 6 270 uchburchakka yengillashtirilgan, shisha qopqog'i olingan, plastinka g'iloflari boshqa rasmlarga almashtirilgan.
+
+Arvoh: [Horror Ghost Character - Blood Stained Spirit](https://sketchfab.com/3d-models/horror-ghost-character-blood-stained-spirit-ed1a90be19404450935720f7abaae471), muallifi [adhamasalah](https://sketchfab.com/adhamAsalah), [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). O'zgartirilgan joylari: 197 867 uchburchakdan 8 000 ga yengillashtirilgan, shaffof qilingan va harakat qo'shilgan.
 
 Malibu faylida muallif `slavanik24250794` deb yozilgan.
 

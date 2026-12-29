@@ -126,7 +126,8 @@ if (location.protocol === 'https:' && window === top) document.head.insertAdjace
     <div id="quality" role="radiogroup" aria-labelledby="quality-h"><button role="radio" data-q="yengil"><b>Yengil</b><span>kuchsiz telefon va kompyuter uchun, soyasiz</span></button><button role="radio" data-q="tez"><b>Tez</b><span>soya, bargli daraxt, maysa: telefonga mos</span></button><button role="radio" data-q="orta"><b>O'rtacha</b><span>silliq qirralar, uzoqroq ko'rinish</span></button><button role="radio" data-q="chiroyli"><b>Chiroyli</b><span>eng tiniq rasm, kuchli videokarta kerak</span></button></div>
     <button class="ort">Orqaga</button></section>
   <section class="oyna" id="ovoz" aria-labelledby="h-o" hidden><h2 id="h-o">Ovoz</h2>
-    <div id="ovozlar"><label for="ovoz-oyin">O'yin ovozi</label><input type="range" id="ovoz-oyin" min="0" max="100" step="5"><output for="ovoz-oyin"></output><label for="ovoz-musiqa">Menyu musiqasi</label><input type="range" id="ovoz-musiqa" min="0" max="100" step="5"><output for="ovoz-musiqa"></output><button id="jim"></button></div>
+    <div id="ovozlar"><label for="ovoz-oyin">O'yin ovozi</label><input type="range" id="ovoz-oyin" min="0" max="100" step="5"><output for="ovoz-oyin"></output><label for="ovoz-musiqa">Menyu musiqasi</label><input type="range" id="ovoz-musiqa" min="0" max="100" step="5"><output for="ovoz-musiqa"></output><label for="qoshiq">Uydagi plastinka</label><button id="qoshiq">O'z qo'shig'imni qo'yish</button><button id="qoshiq-yoq" aria-label="Qo'shiqni olib tashlash" hidden>✕</button><input type="file" id="qoshiq-fayl" accept="audio/*" hidden><button id="jim"></button></div>
+    <p id="qoshiq-izoh">Sirli uydagi plastinkada shu fayl chalinadi. U faqat shu qurilmada qoladi, saytga yuklanmaydi.</p>
     <button class="ort">Orqaga</button></section>
   <section class="oyna" id="haqida" aria-labelledby="h-h" hidden><h2 id="h-h">Haqida</h2>
     <p>Urganch markazining 2,8 × 2,8 km qismi. Ko'chalar, binolar, Shovot kanali va maydon ostidagi tunnel haqiqiy xaritadagi joyida turadi.</p>
@@ -177,6 +178,8 @@ var screenMode = (function () {
 <script type="text/plain" id="model-bmw">@@malumot/bmw.bin@@</script>
 <script type="text/plain" id="model-pleer">@@malumot/pleer.bin@@</script>
 <script type="text/plain" id="pleer-surati">@@rasm/pleer.webp@@</script>
+<script type="text/plain" id="model-arvoh">@@malumot/arvoh.bin@@</script>
+<script type="text/plain" id="arvoh-surati">@@rasm/arvoh.webp@@</script>
 <script type="text/plain" id="suratlar">@@rasm/suratlar.webp@@</script>
 <script type="application/json" id="ovoz-data">@@malumot/ovozlar.json@@</script>
 
