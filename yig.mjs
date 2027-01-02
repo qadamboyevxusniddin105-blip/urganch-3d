@@ -1,14 +1,14 @@
-// src/ dagi bo'laklarni bitta index.html ga yig'adi. Kutubxona kerak emas, faqat Node.js.
+// src/ dagi bo'laklarni bitta oyin.html ga yig'adi (index.html — uni ochadigan yengil kirish sahifasi). Kutubxona kerak emas, faqat Node.js.
 //   node yig.mjs            — yig'ish
 //   node yig.mjs --kuzat    — src/ o'zgarsa, o'zi qayta yig'adi (to'xtatish: Ctrl+C)
-//   node yig.mjs --tekshir  — index.html src/ ga mosligini tekshiradi, hech narsa yozmaydi
+//   node yig.mjs --tekshir  — ikkala fayl src/ ga mosligini tekshiradi, hech narsa yozmaydi
 import { readFileSync, writeFileSync, readdirSync, mkdtempSync, rmSync, watch } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, extname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const ILDIZ = fileURLToPath(new URL('.', import.meta.url)), SRC = join(ILDIZ, 'src'), NATIJA = join(ILDIZ, 'index.html');
+const ILDIZ = fileURLToPath(new URL('.', import.meta.url)), SRC = join(ILDIZ, 'src'), FAYLLAR = { 'oyin.html': 'sahifa.html', 'index.html': 'kirish.html' };
 const matn = yol => { const t = readFileSync(join(SRC, yol), 'utf8').replace(/\r\n/g, '\n'); return t.endsWith('\n') ? t : t + '\n'; };
 
 /* js/ dagi fayllar raqami bo'yicha ketma-ket ulanadi va bitta umumiy modul bo'ladi */
@@ -30,21 +30,22 @@ function tekshir({ js, xarita }) {
 }
 
 /* @@fayl@@ belgisi o'rniga faylning ichi qo'yiladi: rasm va shrift base64 ko'rinishida */
-function yig() {
-  const k = kod(); tekshir(k);
+function yig(manba) {
   const qoy = s => s.replace(/@@([\w./-]+)@@/g, (_, yol) => {
-    if (yol === 'js') return k.js.slice(0, -1);
+    if (yol === 'js') { const k = kod(); tekshir(k); return k.js.slice(0, -1); }
     if (/\.(webp|woff2|png|jpg|mp3|bin)$/.test(yol)) return readFileSync(join(SRC, yol)).toString('base64');
     const t = matn(yol).slice(0, -1); return extname(yol) === '.json' ? t.replaceAll('</', '<\\/') : qoy(t);
   });
-  return qoy(matn('sahifa.html'));
+  return qoy(matn(manba));
 }
 
 function ishla() {
-  const eski = (() => { try { return readFileSync(NATIJA, 'utf8'); } catch { return ''; } })(), html = yig();
-  if (process.argv.includes('--tekshir')) { if (html !== eski) throw new Error("index.html src/ ga mos emas. Yig'ing: node yig.mjs"); return console.log('index.html src/ ga mos'); }
-  if (html !== eski) writeFileSync(NATIJA, html);
-  console.log(`${html === eski ? "O'zgarish yo'q" : "Yig'ildi"}: index.html, ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB`);
+  for (const [nom, manba] of Object.entries(FAYLLAR)) {
+    const yol = join(ILDIZ, nom), eski = (() => { try { return readFileSync(yol, 'utf8'); } catch { return ''; } })(), html = yig(manba);
+    if (process.argv.includes('--tekshir')) { if (html !== eski) throw new Error(`${nom} src/ ga mos emas. Yig'ing: node yig.mjs`); console.log(`${nom} src/ ga mos`); continue; }
+    if (html !== eski) writeFileSync(yol, html);
+    console.log(`${html === eski ? "O'zgarish yo'q" : "Yig'ildi"}: ${nom}, ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB`);
+  }
 }
 
 const xavfsiz = () => { try { ishla(); return true; } catch (e) { console.error('Xato: ' + e.message); return false; } };

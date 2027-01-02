@@ -1,10 +1,10 @@
 # Urganch: ochiq dunyo
 
-Urganch markazining (2,8 × 2,8 km) unga g'arbdan tutash mahallaning (UrDU, Darital, Dehqon bozori) va janubdagi Yangiariq ko'chasining (Osiyo xalqaro universiteti) brauzerda ishlaydigan 3D prototipi. Three.js, o'yin bitta `index.html` faylda. Kodi `src/` papkasida mavzular bo'yicha ajratilgan.
+Urganch markazining (2,8 × 2,8 km) unga g'arbdan tutash mahallaning (UrDU, Darital, Dehqon bozori) va janubdagi Yangiariq ko'chasining (Osiyo xalqaro universiteti) brauzerda ishlaydigan 3D prototipi. Three.js, o'yin bitta `oyin.html` faylda. Kodi `src/` papkasida mavzular bo'yicha ajratilgan.
 
 ## Ishga tushirish
 
-`index.html` faylini brauzerda oching. Three.js va shriftlar CDN'dan yuklanadi, shuning uchun internet kerak. O'yin kompyuterda klaviatura va sichqoncha bilan, telefon va planshetda barmoq bilan boshqariladi.
+`oyin.html` faylini brauzerda oching. Three.js va shriftlar CDN'dan yuklanadi, shuning uchun internet kerak. O'yin kompyuterda klaviatura va sichqoncha bilan, telefon va planshetda barmoq bilan boshqariladi.
 
 | Tugma | Vazifasi |
 |---|---|
@@ -46,19 +46,20 @@ Brauzer paneli umuman ko'rinmasligi uchun: Chrome menyusi (⋮) → «Bosh ekran
 
 ## Kodni o'zgartirish
 
-`index.html` qo'lda tahrirlanmaydi, u `src/` dan yig'iladi. Node.js 20 yoki yangirog'i kerak, `npm install` kerak emas:
+`oyin.html` va `index.html` qo'lda tahrirlanmaydi, ular `src/` dan yig'iladi. O'yin `oyin.html` da; `index.html` — uni darrov ochadigan 3 KB li kirish sahifasi, chunki Telegram 9 MB li sahifani o'qimaydi va havola rasmsiz chiqadi. Node.js 20 yoki yangirog'i kerak, `npm install` kerak emas:
 
 ```
 node yig.mjs            # yig'ish
 node yig.mjs --kuzat    # src/ o'zgarsa, o'zi qayta yig'adi
-node yig.mjs --tekshir  # index.html src/ ga mosligini tekshirish
+node yig.mjs --tekshir  # ikkala fayl src/ ga mosligini tekshirish
 ```
 
-Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.html` esa joyida qoladi. Sayt yangilanishi uchun `src/` dagi o'zgarish bilan birga yangi `index.html` ham push qilinadi.
+Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `oyin.html` esa joyida qoladi. Sayt yangilanishi uchun `src/` dagi o'zgarish bilan birga yangi `oyin.html` va `index.html` ham push qilinadi.
 
 | Fayl | Ichida nima bor |
 |---|---|
 | `src/sahifa.html`, `src/uslub.css` | sahifa, tugmalar, menyu va ularning ko'rinishi |
+| `src/kirish.html`, `src/ulashish.html` | yengil kirish sahifasi va havola teglari (nom, tavsif, rasm) |
 | `src/js/01-sozlamalar.js` | hamma raqamlar: tezlik, kamera, grafika rejimlari, mashinalar, zarbalar |
 | `02-yordamchi`, `03-sahna`, `04-toqnashuv` | umumiy funksiyalar, yorug'lik va osmon, to'qnashuv |
 | `05-barg-maysa`, `06-nusxalar` | barg va maysa, takroriy jismlarni birdan chizish, fasad shaderi |
@@ -90,7 +91,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
 | `src/malumot/`, `src/rasm/` | xarita, ovoz, mashina va qahramon modellari (`.bin`) ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
 | `asboblar/` | og'ir 3D modelni o'yin uchun yengillashtiradigan asbob, har modelning sozlamasi `modellar/` da; qahramonni yasaydigan skriptlar `sardor/` da, piyodalarniki `odamlar/` da. O'yin yig'ilishida kerak emas |
-| `ilova/` | telefon ekraniga o'rnatish uchun belgilar; `muqova-2.jpg` — havola Telegramda yuborilganda chiqadigan rasm (teglari `src/sahifa.html` boshidagi `og:` qatorlarida) |
+| `ilova/` | telefon ekraniga o'rnatish uchun belgilar; `muqova-2.jpg` — havola Telegramda yuborilganda chiqadigan rasm (teglari `src/ulashish.html` da) |
 
 `src/js/` dagi fayllar raqami bo'yicha ketma-ket ulanib, bitta umumiy modul bo'ladi. Shuning uchun ular orasida `import` va `export` yo'q, tartib esa muhim: yangi fayl qo'shsangiz, raqamini to'g'ri tanlang.
 
