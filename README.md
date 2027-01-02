@@ -90,7 +90,7 @@ Kodda sintaksis xatosi bo'lsa, skript fayl nomi va qatorini aytadi, eski `index.
 | `25-kamera`, `26-ekran`, `27-oyin` | kamera, xarita va spidometr, yuklash va o'yin sikli |
 | `src/malumot/`, `src/rasm/` | xarita, ovoz, mashina va qahramon modellari (`.bin`) ma'lumoti; osmon, logotip, menyu rasmlari va shrifti |
 | `asboblar/` | og'ir 3D modelni o'yin uchun yengillashtiradigan asbob, har modelning sozlamasi `modellar/` da; qahramonni yasaydigan skriptlar `sardor/` da, piyodalarniki `odamlar/` da. O'yin yig'ilishida kerak emas |
-| `ilova/` | telefon ekraniga o'rnatish uchun belgilar; `muqova.jpg` — havola Telegramda yuborilganda chiqadigan rasm (teglari `src/sahifa.html` boshidagi `og:` qatorlarida) |
+| `ilova/` | telefon ekraniga o'rnatish uchun belgilar; `muqova-2.jpg` — havola Telegramda yuborilganda chiqadigan rasm (teglari `src/sahifa.html` boshidagi `og:` qatorlarida) |
 
 `src/js/` dagi fayllar raqami bo'yicha ketma-ket ulanib, bitta umumiy modul bo'ladi. Shuning uchun ular orasida `import` va `export` yo'q, tartib esa muhim: yangi fayl qo'shsangiz, raqamini to'g'ri tanlang.
 
